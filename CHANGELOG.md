@@ -6,6 +6,32 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Ubuntu top bar:** a Burner flame in the top bar with a menu (Open, Send
+  files…, Receive a code, Be visible nearby, Start with Ubuntu, Quit). Closing
+  the window keeps Burner running there (you're asked once). "Start with
+  Ubuntu" launches it hidden in the top bar at login.
+- **Nearby on the web:** your own signed-in devices find each other without
+  Bluetooth on every platform, so a browser can send to your phone and
+  receive from it. In Chrome and Edge, **Find with Bluetooth** opens the
+  browser's device list to reach other people's Burner devices nearby.
+- **Translations:** English, Español and Português, following the system
+  language, with a picker on the sign-in screen and in the account menu.
+- **Motion:** sections rise and fade in one after another, tabs slide in from
+  the side they're picked on, pages slide in, code tiles pop in, numbers count
+  up, cards respond to press and hover, and the drop zone icon floats. All of
+  it switches off with the system's reduce-motion setting.
+- Firestore TTL policies for `nearby`, `handshakes` and `drops`
+  (`firestore.indexes.json`), so expired data is deleted automatically.
+
+### Changed
+- Nearby works with Bluetooth off or unavailable: you stay visible to your
+  own devices and the app explains what Bluetooth would add.
+- The Android and Ubuntu apps now advertise as connectable and serve their
+  beacon ID on a read-only Bluetooth characteristic, so browsers can read it.
+- Firestore rules let you list your own Nearby beacons (other people's are
+  still get-by-ID only).
+
 ## [1.2.0] - 2026-12-01
 
 ### Added

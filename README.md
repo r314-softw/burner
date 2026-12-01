@@ -67,10 +67,18 @@ design are in <code>assets/prints/</code>.</sub>
   photos, text and links land on the Send page.
 - **Open With Burner (Ubuntu):** right-click a file → Open With → Burner, or
   run `burner file.pdf`; the files land on the Send page.
-- **Nearby (Android + Ubuntu apps):** the receiver taps **Be visible**, the
-  sender picks it from a list of devices around them, both screens show the
-  same check code, and the receiver accepts. Bluetooth LE is used only to find
-  and identify devices; the files still go over the internet.
+- **Nearby:** the receiver taps **Be visible**, the sender picks it from a
+  list, both screens show the same check code, and the receiver accepts.
+  Your own signed-in devices always find each other (web included, no
+  Bluetooth). The Android and Ubuntu apps also find people around you over
+  Bluetooth LE, and Chrome/Edge can too through **Find with Bluetooth**.
+  Bluetooth only finds and identifies devices; files still go over the
+  internet.
+- **Ubuntu top bar:** a flame icon with Open, Send files…, Receive a code, Be
+  visible nearby, Start with Ubuntu and Quit. Closing the window keeps Burner
+  running there.
+- **English, Español, Português:** follows the system language; change it
+  from the sign-in screen or the account menu.
 - **Text drops**: send a note, link or snippet, with or without files.
 - **Code, link and QR**: the link opens the web app with the code already
   filled in.
@@ -138,22 +146,21 @@ requires it for new buckets, and the free usage quotas still apply.
    Firestore. Answer **Y**, or public-link downloads fail with 403.
 
 7. **Auto-delete expired data.** The app cleans up a user's expired drops when
-   they open it. These two settings handle drops whose owner never comes back:
+   they open it. For everything else, Firestore TTL policies on `expiresAt`
+   (for `drops`, `nearby` and `handshakes`) are defined in
+   `firestore.indexes.json`, and a bucket lifecycle rule removes old files:
 
    ```bash
-   # Firestore: delete drop documents once expiresAt has passed
-   gcloud firestore fields ttls update expiresAt \
-     --collection-group=drops --enable-ttl --project=<project-id>
+   firebase deploy --only firestore:indexes
+   ```
 
+   ```bash
    # Storage: delete uploaded files older than 8 days (max expiry is 7)
    gcloud storage buckets update gs://<bucket> --lifecycle-file=storage-lifecycle.json
-
-   # Nearby: delete expired beacons and send requests
-   gcloud firestore fields ttls update expiresAt \
-     --collection-group=nearby --enable-ttl --project=<project-id>
-   gcloud firestore fields ttls update expiresAt \
-     --collection-group=handshakes --enable-ttl --project=<project-id>
    ```
+
+   TTL deletion runs in the background, usually within a day of expiry, so
+   the rules and app still check `expiresAt` themselves.
 
 8. **Web downloads need CORS** on the bucket. This step is required: without
    it, downloads in the browser fail with "No 'Access-Control-Allow-Origin'
@@ -184,7 +191,7 @@ requires it for new buckets, and the free usage quotas still apply.
 - **Ubuntu desktop builds:**
 
   ```bash
-  sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev zenity
+  sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev zenity libayatana-appindicator3-dev
   ```
 
   The file chooser uses `zenity`. Nearby talks to BlueZ over D-Bus, so the
@@ -280,8 +287,10 @@ flutter analyze && flutter test
   Authentication → Settings → User actions.
 - **Nearby** uses Bluetooth only to exchange a random 12-byte beacon ID; no
   name, email or file data goes over the air. The ID maps to
-  `nearby/{beaconId}`, which signed-in users can read by ID but never list, so
-  only someone in radio range can find a visible device. The rules check that
+  `nearby/{beaconId}`, which signed-in users can read by ID but never list
+  (except their own devices), so only someone in radio range can find another
+  person's visible device. The apps also serve the same ID on a read-only
+  Bluetooth characteristic for browsers that picked the device. The rules check that
   the email shown to senders is the owner's verified sign-in email. A send
   request (`handshakes/{id}`) can only be created for a live beacon, only the
   receiver can accept or decline it, and only the sender can attach the drop
@@ -292,6 +301,25 @@ flutter analyze && flutter test
 - **Burn after first open is best-effort.** Two devices opening the same code
   at the same moment can both get it, and a modified client could skip the
   burn step.
+
+## Third-party licence note
+
+Nearby uses [flutter_blue_plus](https://pub.dev/packages/flutter_blue_plus),
+which is free for personal, nonprofit and educational use; **commercial use
+needs a paid licence** from its authors (or a switch to a BSD-licensed BLE
+package such as `universal_ble`). Burner declares `License.nonprofit` when
+connecting.
+
+## Translations
+
+UI strings live in `tool/l10n_strings.py` (English, Spanish and Portuguese side
+by side). After editing, regenerate the ARB files and Dart code:
+
+```bash
+python3 tool/l10n_strings.py && flutter gen-l10n
+```
+
+`test/l10n_test.dart` fails if a language is missing a key or a placeholder.
 
 ## Limits
 

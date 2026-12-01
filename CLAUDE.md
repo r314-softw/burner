@@ -55,8 +55,10 @@ lib/
   nearby/                      Bluetooth discovery + Firestore handshake
     beacon.dart                BLE manufacturer-data payload (12-byte id)
     nearby_radio*.dart         NearbyRadio interface; native impl (FBP scan,
-                               flutter_ble_peripheral / BlueZ advertise);
-                               web = unsupported (conditional import)
+                               flutter_ble_peripheral / BlueZ advertise, both
+                               connectable with a read-only GATT char holding
+                               the beacon id); web impl = Chrome/Edge chooser
+                               via FBP + GATT read (`pick()`)
     handshake.dart             NearbyDevice, Handshake, 4-digit check code
     nearby_service.dart        nearby/{id} + handshakes/{id} REST ops,
                                NearbyLimits (shared with the rules)
@@ -95,8 +97,9 @@ Keep it that way unless the app clearly outgrows it.
   `increment` transforms in the same commit as the drop.
 - `nearby/{beaconId}`: `ownerUid`, `ownerEmail` (must equal the auth
   token's email), `deviceName`, `platform`, `createdAt`, `expiresAt` (≤ 10
-  min). Get by id only; **never listable**, since knowing the id proves you
-  heard the Bluetooth beacon.
+  min). Other people's beacons are get-by-id only (knowing the id proves you
+  heard the Bluetooth beacon); you may list **your own** (`ownerUid == uid`),
+  which is how your devices find each other without Bluetooth (web too).
 - `handshakes/{id}`: `beaconId`, `fromUid`, `fromEmail`, `fromName`, `toUid`,
   `nonce`, `fileCount`, `totalBytes`, `hasText`, `status`
   (`pending → accepted|declined → delivered`, or `cancelled`), `dropCode`,
@@ -162,6 +165,39 @@ Limits are duplicated by necessity (rules can't import Dart):
 
 If you change the drop document shape, update `firestore.rules` too or
 creates will be denied.
+
+## Ubuntu desktop integration
+
+`lib/desktop/` (conditional import; no-op on web/Android): `tray_manager`
+0.5.x (AppIndicator, needs `libayatana-appindicator3-dev` to build) +
+`window_manager` 0.5.x (close to tray). Newer versions need Dart 3.13. The
+menu labels are localized by `HomeScreen`. "Start with Ubuntu" writes
+`~/.config/autostart/com.example.burner.desktop` with `--hidden`; the Linux
+runner (`my_application.cc`) then skips showing the window on first frame.
+
+## Translations
+
+All UI text goes through `context.l10n` (`AppLocalizations`, gen-l10n).
+Strings live in `tool/l10n_strings.py` (EN/ES/PT side by side): add or change
+them there, then `python3 tool/l10n_strings.py && flutter gen-l10n`. The
+generated `lib/l10n/*.dart` and `*.arb` are committed. Services never return
+English sentences: they throw/return typed values (`DropProblem`,
+`NearbyNotice`, `SavedFile`, `FirebaseRestException.code`) and
+`ui/errors.dart` translates them. `LocaleController` holds the user's choice.
+
+## Motion
+
+Use the ui_kit pieces: `StaggeredColumn` / `FadeSlideIn` (bottom-up entrance),
+`AnimatedTabStack` (tab slides), `Pressable` (press/hover), `PopIn`,
+`Floating`, `CountUp`, `SuccessCheck`; page routes use
+`SlideFadePageTransitionsBuilder`. Each respects `Motion.reduced`. Delays use
+cancellable `Timer`s (tests fail on pending timers). Some elements loop
+(`Floating`, `PulseRings`), so `pumpAndSettle` never settles: pump in steps.
+
+## Third-party licences
+
+`flutter_blue_plus` is free for personal/nonprofit use only; commercial use
+needs its paid licence. `connect()` declares `License.nonprofit`.
 
 ## Feature flags
 

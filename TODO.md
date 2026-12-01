@@ -11,27 +11,15 @@ it from here and add it to [CHANGELOG.md](CHANGELOG.md).
 utility, instead of a window you have to open first.
 
 ### 1a. Status bar (tray) icon
-- Show a Burner flame in the Ubuntu top bar. Ubuntu ships the AppIndicator
-  extension enabled; vanilla GNOME needs it installed.
-- **Menu:**
-  - **Open Burner**
-  - **Send files…** (opens the file chooser and creates a drop)
-  - **Send clipboard** (makes a text drop from the clipboard and copies the
-    code back)
-  - **Receive code…** (opens Receive with the input focused)
-  - **Recent drops** (the last few codes; clicking one copies it)
-  - **Quit**
-- **Close to tray:** closing the window hides it; Burner keeps running in the
-  tray. Add a setting to turn this off.
-- **Autostart (optional):** a setting that writes
-  `~/.config/autostart/com.example.burner.desktop` with a "start minimized"
-  flag.
+*Done:* top-bar icon and menu (Open, Send files…, Receive a code, Be visible
+nearby, Start with Ubuntu, Quit), close to tray, start hidden at login.
+
+Still to do:
+- **Send clipboard** and **Recent drops** menu items.
 - **Notifications:** a desktop notification when a drop is ready ("Code
-  ABC-234 copied"), and when a download is saved.
-- **Packages to evaluate:** `tray_manager` or `system_tray` (they need
-  `libayatana-appindicator3-dev`), `window_manager` (close-to-tray and
-  show/hide), `local_notifier` (notifications). Add the new apt packages to
-  the README prerequisites.
+  ABC-234 copied"), when a download is saved, and for Nearby requests while
+  the window is hidden (`local_notifier`).
+- A setting to change the close behaviour after the first answer.
 
 ### 1b. File manager integration
 *Done in 1.2.0:* command-line files open on Send, and the desktop entry from
@@ -70,9 +58,12 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
   screen doesn't have to stay on Receive.
 - **Remember trusted devices:** auto-accept from your own other devices (same
   account) after the first confirmation.
-- **Web:** revisit if Web Bluetooth's `requestLEScan` ships without a flag.
-- **Firestore TTL** on `nearby.expiresAt` and `handshakes.expiresAt` is
-  documented in the README; consider a client sweep as a fallback.
+- **Web:** own devices work everywhere and Chrome/Edge can pick nearby
+  devices; revisit passive scanning if Web Bluetooth's `requestLEScan` ships
+  without a flag. A browser can't be found by other people (it can't
+  advertise).
+- **BLE licence:** move from flutter_blue_plus to a BSD-licensed package
+  (e.g. `universal_ble`) if Burner goes commercial.
 
 ---
 
