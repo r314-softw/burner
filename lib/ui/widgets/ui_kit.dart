@@ -63,7 +63,7 @@ class GradientButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
     final c = BurnerColors.of(context);
-    const onGradient = Color(0xFF1C0F06);
+    const onGradient = Color.fromARGB(255, 15, 8, 3);
     return Semantics(
       button: true,
       enabled: enabled,
@@ -72,60 +72,71 @@ class GradientButton extends StatelessWidget {
         enabled: enabled,
         hoverLift: false,
         child: AnimatedOpacity(
-        duration: Motion.of(context, Motion.fast),
-        opacity: enabled || busy ? 1 : 0.45,
-        child: Material(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.md)),
-          clipBehavior: Clip.antiAlias,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: enabled || busy ? BurnerColors.emberGradient : null,
-              color: enabled || busy ? null : c.surfaceRaised,
+          duration: Motion.of(context, Motion.fast),
+          opacity: enabled || busy ? 1 : 0.45,
+          child: Material(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(Radii.xl * 0.8),
             ),
-            child: InkWell(
-              onTap: enabled ? onPressed : null,
-              child: SizedBox(
-                height: height,
-                child: Center(
-                  child: busy
-                      ? const SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.5, color: onGradient),
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (icon != null) ...[
-                              Icon(icon, size: 20, color: onGradient),
-                              const SizedBox(width: Space.sm),
-                            ],
-                            Flexible(
-                              child: Text(
-                                label,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                      color: onGradient,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
+            clipBehavior: Clip.antiAlias,
+            child: Ink(
+              decoration: BoxDecoration(
+                gradient: enabled || busy ? BurnerColors.emberGradient : null,
+                color: enabled || busy ? null : c.surfaceRaised,
+              ),
+              child: InkWell(
+                onTap: enabled ? onPressed : null,
+                child: SizedBox(
+                  height: height,
+                  child: Center(
+                    child: busy
+                        ? const SizedBox.square(
+                            dimension: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: onGradient,
                             ),
-                          ],
-                        ),
+                          )
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (icon != null) ...[
+                                Icon(icon, size: 20, color: onGradient),
+                                const SizedBox(width: Space.sm),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: onGradient,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
               ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }
 
 /// Page title with a short supporting line and optional trailing action.
 class PageHeader extends StatelessWidget {
-  const PageHeader({super.key, required this.title, this.subtitle, this.trailing});
+  const PageHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
 
   final String title;
   final String? subtitle;
@@ -144,10 +155,16 @@ class PageHeader extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(header: true, child: Text(title, style: t.headlineMedium)),
+                Semantics(
+                  header: true,
+                  child: Text(title, style: t.headlineMedium),
+                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: Space.xs),
-                  Text(subtitle!, style: t.bodyMedium?.copyWith(color: c.textMuted)),
+                  Text(
+                    subtitle!,
+                    style: t.bodyMedium?.copyWith(color: c.textMuted),
+                  ),
                 ],
               ],
             ),
@@ -177,10 +194,10 @@ class SectionLabel extends StatelessWidget {
             child: Text(
               text.toUpperCase(),
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: c.textFaint,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: c.textFaint,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           ?trailing,
@@ -194,7 +211,12 @@ enum PillTone { accent, success, danger, neutral }
 
 /// Compact status chip, e.g. "Active", "Burned", "Public".
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, this.tone = PillTone.neutral, this.icon});
+  const StatusPill({
+    super.key,
+    required this.label,
+    this.tone = PillTone.neutral,
+    this.icon,
+  });
 
   final String label;
   final PillTone tone;
@@ -211,7 +233,10 @@ class StatusPill extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.pill)),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(Radii.pill),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -221,10 +246,10 @@ class StatusPill extends StatelessWidget {
           ],
           Text(
             label,
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
-                ?.copyWith(color: fg, fontWeight: FontWeight.w700),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: fg,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
@@ -234,7 +259,12 @@ class StatusPill extends StatelessWidget {
 
 /// Icon in a tinted rounded square, used as a leading visual.
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this.size = 44, this.tone = PillTone.accent});
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this.size = 44,
+    this.tone = PillTone.accent,
+  });
 
   final IconData icon;
   final double size;
@@ -253,7 +283,10 @@ class IconBadge extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size * 0.32)),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(size * 0.32),
+        ),
         child: Icon(icon, color: fg, size: size * 0.5),
       ),
     );
@@ -280,15 +313,21 @@ class EmptyState extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xxxl, horizontal: Space.xl),
+      padding: const EdgeInsets.symmetric(
+        vertical: Space.xxxl,
+        horizontal: Space.xl,
+      ),
       child: Column(
         children: [
           IconBadge(icon, size: 64),
           const SizedBox(height: Space.lg),
           Text(title, style: t.titleLarge, textAlign: TextAlign.center),
           const SizedBox(height: Space.sm),
-          Text(message,
-              style: t.bodyMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
+          Text(
+            message,
+            style: t.bodyMedium?.copyWith(color: c.textMuted),
+            textAlign: TextAlign.center,
+          ),
           if (action != null) ...[const SizedBox(height: Space.xl), action!],
         ],
       ),
@@ -298,7 +337,12 @@ class EmptyState extends StatelessWidget {
 
 /// A drop code as individual character tiles: `ABC-234`.
 class CodeTiles extends StatelessWidget {
-  const CodeTiles({super.key, required this.code, this.tileSize = 48, this.semanticsLabel});
+  const CodeTiles({
+    super.key,
+    required this.code,
+    this.tileSize = 48,
+    this.semanticsLabel,
+  });
 
   final String code;
   final double tileSize;
@@ -311,17 +355,22 @@ class CodeTiles extends StatelessWidget {
     final c = BurnerColors.of(context);
     final chars = code.split('');
     Widget tile(String ch) => Container(
-          width: tileSize,
-          height: tileSize * 1.18,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: c.surfaceSunken,
-            borderRadius: BorderRadius.circular(Radii.md),
-            border: Border.all(color: c.border),
-          ),
-          child: Text(ch, style: BurnerTheme.codeStyle(context, size: tileSize * 0.58)
-              .copyWith(letterSpacing: 0)),
-        );
+      width: tileSize,
+      height: tileSize * 1.18,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.surfaceSunken,
+        borderRadius: BorderRadius.circular(Radii.md),
+        border: Border.all(color: c.border),
+      ),
+      child: Text(
+        ch,
+        style: BurnerTheme.codeStyle(
+          context,
+          size: tileSize * 0.58,
+        ).copyWith(letterSpacing: 0),
+      ),
+    );
     final gap = tileSize * 0.12;
     return Semantics(
       label: semanticsLabel ?? chars.join(' '),
@@ -335,10 +384,17 @@ class CodeTiles extends StatelessWidget {
               for (var i = 0; i < chars.length; i++) ...[
                 if (i > 0) SizedBox(width: gap),
                 if (i == chars.length ~/ 2 && chars.length >= 6) ...[
-                  Container(width: tileSize * 0.22, height: 3, color: c.borderStrong),
+                  Container(
+                    width: tileSize * 0.22,
+                    height: 3,
+                    color: c.borderStrong,
+                  ),
                   SizedBox(width: gap),
                 ],
-                PopIn(delay: Duration(milliseconds: 60 * i), child: tile(chars[i])),
+                PopIn(
+                  delay: Duration(milliseconds: 60 * i),
+                  child: tile(chars[i]),
+                ),
               ],
             ],
           ),
@@ -356,7 +412,7 @@ class FadeSlideIn extends StatefulWidget {
     required this.child,
     this.index = 0,
     this.rise = 24,
-    this.delay = Duration.zero,
+    this.delay = const Duration(milliseconds: 300),
   });
 
   final Widget child;
@@ -372,11 +428,16 @@ class FadeSlideIn extends StatefulWidget {
   State<FadeSlideIn> createState() => _FadeSlideInState();
 }
 
-class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final Animation<double> _curve =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutQuart);
+class _FadeSlideInState extends State<FadeSlideIn>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutQuart,
+  );
   bool _scheduled = false;
   Timer? _start;
 
@@ -387,7 +448,9 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
       _c.value = 1;
     } else if (!_scheduled) {
       _scheduled = true;
-      final wait = widget.delay + Duration(milliseconds: 70 * math.min(widget.index, 10));
+      final wait =
+          widget.delay +
+          Duration(milliseconds: 70 * math.min(widget.index, 10));
       _start = Timer(wait, _c.forward);
     }
   }
@@ -434,7 +497,9 @@ class StaggeredColumn extends StatelessWidget {
       crossAxisAlignment: crossAxisAlignment,
       children: [
         for (final child in children)
-          child is SizedBox || child is Spacer ? child : FadeSlideIn(index: i++, child: child),
+          child is SizedBox || child is Spacer
+              ? child
+              : FadeSlideIn(index: i++, child: child),
       ],
     );
   }
@@ -443,7 +508,12 @@ class StaggeredColumn extends StatelessWidget {
 /// Scales down slightly while pressed and lifts on hover (desktop/web), for
 /// tappable cards and buttons. No-op under reduced motion.
 class Pressable extends StatefulWidget {
-  const Pressable({super.key, required this.child, this.enabled = true, this.hoverLift = true});
+  const Pressable({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.hoverLift = true,
+  });
 
   final Widget child;
   final bool enabled;
@@ -491,8 +561,10 @@ class PopIn extends StatefulWidget {
 }
 
 class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 460),
+  );
   bool _scheduled = false;
   Timer? _start;
 
@@ -538,9 +610,12 @@ class Floating extends StatefulWidget {
   State<Floating> createState() => _FloatingState();
 }
 
-class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+class _FloatingState extends State<Floating>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3600),
+  );
 
   @override
   void didChangeDependencies() {
@@ -564,7 +639,10 @@ class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin
       animation: _c,
       child: widget.child,
       builder: (context, child) => Transform.translate(
-        offset: Offset(0, -widget.distance * Curves.easeInOut.transform(_c.value)),
+        offset: Offset(
+          -8,
+          -widget.distance * Curves.easeInOut.transform(_c.value),
+        ),
         child: child,
       ),
     );
@@ -573,7 +651,12 @@ class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin
 
 /// A number that counts up to [value] the first time it appears.
 class CountUp extends StatelessWidget {
-  const CountUp({super.key, required this.value, required this.format, this.style});
+  const CountUp({
+    super.key,
+    required this.value,
+    required this.format,
+    this.style,
+  });
 
   final int value;
   final String Function(int) format;
@@ -604,8 +687,11 @@ class SuccessCheck extends StatelessWidget {
       duration: Motion.of(context, const Duration(milliseconds: 650)),
       curve: Curves.elasticOut,
       builder: (context, v, child) => Transform.scale(scale: v, child: child),
-      child: Icon(Icons.check_circle_rounded,
-          size: size, color: color ?? BurnerColors.of(context).success),
+      child: Icon(
+        Icons.check_circle_rounded,
+        size: size,
+        color: color ?? BurnerColors.of(context).success,
+      ),
     );
   }
 }
@@ -613,7 +699,11 @@ class SuccessCheck extends StatelessWidget {
 /// Keeps every tab alive (like IndexedStack) but slides and fades the
 /// incoming tab in from the side it was navigated from.
 class AnimatedTabStack extends StatefulWidget {
-  const AnimatedTabStack({super.key, required this.index, required this.children});
+  const AnimatedTabStack({
+    super.key,
+    required this.index,
+    required this.children,
+  });
 
   final int index;
   final List<Widget> children;
@@ -622,9 +712,13 @@ class AnimatedTabStack extends StatefulWidget {
   State<AnimatedTabStack> createState() => _AnimatedTabStackState();
 }
 
-class _AnimatedTabStackState extends State<AnimatedTabStack> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1);
+class _AnimatedTabStackState extends State<AnimatedTabStack>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+    value: 1,
+  );
   int _direction = 1;
 
   @override
@@ -664,7 +758,10 @@ class _AnimatedTabStackState extends State<AnimatedTabStack> with SingleTickerPr
                       builder: (context, child) => Opacity(
                         opacity: curve.value,
                         child: FractionalTranslation(
-                          translation: Offset(0.06 * _direction * (1 - curve.value), 0),
+                          translation: Offset(
+                            0.06 * _direction * (1 - curve.value),
+                            0,
+                          ),
                           child: child,
                         ),
                       ),
@@ -680,7 +777,12 @@ class _AnimatedTabStackState extends State<AnimatedTabStack> with SingleTickerPr
 /// Animated concentric rings, used for "scanning" and "visible nearby".
 /// Static when reduced motion is on.
 class PulseRings extends StatefulWidget {
-  const PulseRings({super.key, required this.child, this.size = 160, this.active = true});
+  const PulseRings({
+    super.key,
+    required this.child,
+    this.size = 160,
+    this.active = true,
+  });
 
   final Widget child;
   final double size;
@@ -690,9 +792,12 @@ class PulseRings extends StatefulWidget {
   State<PulseRings> createState() => _PulseRingsState();
 }
 
-class _PulseRingsState extends State<PulseRings> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+class _PulseRingsState extends State<PulseRings>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
 
   @override
   void didChangeDependencies() {
@@ -770,7 +875,8 @@ class _RingsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingsPainter old) => old.progress != progress || old.color != color;
+  bool shouldRepaint(_RingsPainter old) =>
+      old.progress != progress || old.color != color;
 }
 
 /// Rounded rectangle with a dashed border (drop zones).
@@ -807,7 +913,8 @@ class _DashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(strokeWidth / 2);
-    final path = Path()..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
+    final path = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -823,7 +930,9 @@ class _DashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DashPainter old) =>
-      old.color != color || old.radius != radius || old.strokeWidth != strokeWidth;
+      old.color != color ||
+      old.radius != radius ||
+      old.strokeWidth != strokeWidth;
 }
 
 /// Icon for a file, picked from its MIME type / extension.
@@ -832,12 +941,15 @@ IconData fileIcon(String name, String contentType) {
   if (contentType.startsWith('video/')) return Icons.movie_outlined;
   if (contentType.startsWith('audio/')) return Icons.audiotrack_outlined;
   if (contentType == 'application/pdf') return Icons.picture_as_pdf_outlined;
-  if (contentType.contains('zip') || contentType.contains('tar') || contentType.contains('gzip')) {
+  if (contentType.contains('zip') ||
+      contentType.contains('tar') ||
+      contentType.contains('gzip')) {
     return Icons.folder_zip_outlined;
   }
   if (contentType.startsWith('text/') || contentType.contains('json')) {
     return Icons.description_outlined;
   }
-  if (name.endsWith('.apk') || name.endsWith('.deb')) return Icons.install_desktop_outlined;
+  if (name.endsWith('.apk') || name.endsWith('.deb'))
+    return Icons.install_desktop_outlined;
   return Icons.insert_drive_file_outlined;
 }

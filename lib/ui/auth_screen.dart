@@ -91,16 +91,21 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
               ),
-              const Positioned(top: Space.sm, right: Space.sm, child: LanguageMenuButton()),
+              const Positioned(
+                top: Space.sm,
+                right: Space.sm,
+                child: LanguageMenuButton(),
+              ),
             ],
           ),
         ),
       );
     }
     return Scaffold(
+      backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
       body: Row(
         children: [
-          const Expanded(flex: 5, child: _BrandPanel()),
+          const Expanded(flex: 6, child: _BrandPanel()),
           Expanded(
             flex: 4,
             child: SafeArea(
@@ -115,7 +120,11 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                     ),
                   ),
-                  const Positioned(top: Space.md, right: Space.md, child: LanguageMenuButton()),
+                  const Positioned(
+                    top: Space.md,
+                    right: Space.md,
+                    child: LanguageMenuButton(),
+                  ),
                 ],
               ),
             ),
@@ -134,50 +143,67 @@ class _AuthScreenState extends State<AuthScreen> {
       child: AutofillGroup(
         child: StaggeredColumn(
           children: [
-            Text(_signUp ? l.authCreateTitle : l.authWelcomeBack,
-                style: t.headlineMedium, textAlign: TextAlign.center),
+            Text(
+              _signUp ? l.authCreateTitle : l.authWelcomeBack,
+              style: t.headlineMedium,
+              textAlign: TextAlign.left,
+            ),
             const SizedBox(height: Space.sm),
             Text(
               _signUp ? l.authSignUpSubtitle : l.authSignInSubtitle,
               style: t.bodyMedium?.copyWith(color: c.textMuted),
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.left,
             ),
             const SizedBox(height: Space.xxl),
             TextFormField(
               controller: _email,
+              style: TextStyle(fontSize: 12),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: l.email,
-                prefixIcon: const Icon(Icons.alternate_email_rounded),
+                hintStyle: TextStyle(fontSize: 12),
+                constraints: BoxConstraints(maxHeight: 48),
+                prefixIcon: const Icon(Icons.alternate_email_rounded, size: 16),
               ),
-              validator: (v) => (v == null || !v.contains('@')) ? l.invalidEmail : null,
+              validator: (v) =>
+                  (v == null || !v.contains('@')) ? l.invalidEmail : null,
             ),
             const SizedBox(height: Space.md),
             TextFormField(
               controller: _password,
               obscureText: _obscure,
-              autofillHints: [_signUp ? AutofillHints.newPassword : AutofillHints.password],
+              style: TextStyle(fontSize: 12),
+              autofillHints: [
+                _signUp ? AutofillHints.newPassword : AutofillHints.password,
+              ],
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _busy ? null : _submit(),
               decoration: InputDecoration(
                 labelText: l.password,
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                constraints: BoxConstraints(maxHeight: 48),
+                prefixIcon: const Icon(Icons.lock_outline_rounded, size: 16),
                 suffixIcon: IconButton(
                   tooltip: _obscure ? l.showPassword : l.hidePassword,
-                  icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 16,
+                  ),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
-              validator: (v) => (v == null || v.length < 6) ? l.passwordTooShort : null,
+              validator: (v) =>
+                  (v == null || v.length < 6) ? l.passwordTooShort : null,
             ),
             if (!_signUp)
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _busy ? null : _resetPassword,
-                  child: Text(l.forgotPassword),
+                  child: Text(l.forgotPassword, style: TextStyle(fontSize: 12)),
                 ),
               )
             else
@@ -196,10 +222,17 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.error_outline_rounded, color: c.danger, size: 20),
+                          Icon(
+                            Icons.error_outline_rounded,
+                            color: c.danger,
+                            size: 16,
+                          ),
                           const SizedBox(width: Space.sm),
                           Expanded(
-                            child: Text(_error!, style: t.bodySmall?.copyWith(color: c.text)),
+                            child: Text(
+                              _error!,
+                              style: t.bodySmall?.copyWith(color: c.text),
+                            ),
                           ),
                         ],
                       ),
@@ -214,14 +247,14 @@ class _AuthScreenState extends State<AuthScreen> {
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),
                 child: TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
+                  onPressed: _busy
+                      ? null
+                      : () => setState(() {
                           _signUp = !_signUp;
                           _error = null;
                         }),
-                child: Text(_signUp ? l.haveAccount : l.newHere),
-              ),
+                  child: Text(_signUp ? l.haveAccount : l.newHere),
+                ),
               ),
           ],
         ),
@@ -237,15 +270,10 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: BurnerTheme.splashBackground,
-        borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: BurnerTheme.seed.withValues(alpha: 0.35)),
-      ),
-      child: Center(child: BurnerFlame(size: size * 0.62)),
+      child: Center(child: BurnerFlame(size: size)),
     );
   }
 }
@@ -261,11 +289,15 @@ class _BrandPanel extends StatelessWidget {
     const ink = Color(0xFFF7F1EC);
     const muted = Color(0xFFC9B9AE);
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2A1A11), BurnerTheme.splashBackground, Color(0xFF14100E)],
+          colors: [
+            Color(0xFF2A1A11),
+            BurnerTheme.splashBackground,
+            Color(0xFF14100E),
+          ],
         ),
       ),
       child: Stack(
@@ -283,10 +315,15 @@ class _BrandPanel extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const _Logo(size: 44),
+                      const _Logo(size: 60),
                       const SizedBox(width: Space.md),
-                      Text(l.appTitle,
-                          style: t.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700)),
+                      Text(
+                        l.appTitle,
+                        style: t.titleLarge?.copyWith(
+                          color: BurnerColors.dark.accentStrong,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                   const Spacer(),
@@ -302,44 +339,63 @@ class _BrandPanel extends StatelessWidget {
                     index: 1,
                     child: Text(
                       l.heroSubtitle,
-                      style: t.titleMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+                      style: t.titleMedium?.copyWith(
+                        color: muted,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                   const SizedBox(height: Space.xxl),
                   for (final (i, (icon, title, body)) in [
                     (Icons.bolt_rounded, l.featureCodeTitle, l.featureCodeBody),
-                    (Icons.bluetooth_searching_rounded, l.featureNearbyTitle, l.featureNearbyBody),
-                    (Icons.local_fire_department_rounded, l.featureBurnTitle, l.featureBurnBody),
+                    (
+                      Icons.bluetooth_searching_rounded,
+                      l.featureNearbyTitle,
+                      l.featureNearbyBody,
+                    ),
+                    (
+                      Icons.local_fire_department_rounded,
+                      l.featureBurnTitle,
+                      l.featureBurnBody,
+                    ),
                   ].indexed)
                     FadeSlideIn(
                       index: 2 + i,
                       child: Padding(
-                      padding: const EdgeInsets.only(bottom: Space.lg),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              color: BurnerTheme.seed.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(10),
+                        padding: const EdgeInsets.only(bottom: Space.lg),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: BurnerTheme.seed.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(icon, color: ink, size: 20),
                             ),
-                            child: Icon(icon, color: BurnerTheme.flameBottom, size: 20),
-                          ),
-                          const SizedBox(width: Space.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(title, style: t.titleSmall?.copyWith(color: ink)),
-                                Text(body, style: t.bodyMedium?.copyWith(color: muted)),
-                              ],
+                            const SizedBox(width: Space.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    title,
+                                    style: t.titleSmall?.copyWith(
+                                      color: BurnerTheme.flameBottom,
+                                    ),
+                                  ),
+                                  Text(
+                                    body,
+                                    style: t.bodyMedium?.copyWith(color: muted),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
                     ),
                   const Spacer(),
                 ],
@@ -360,9 +416,12 @@ class _BreathingFlame extends StatefulWidget {
   State<_BreathingFlame> createState() => _BreathingFlameState();
 }
 
-class _BreathingFlameState extends State<_BreathingFlame> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(seconds: 6));
+class _BreathingFlameState extends State<_BreathingFlame>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 3),
+  );
 
   @override
   void didChangeDependencies() {

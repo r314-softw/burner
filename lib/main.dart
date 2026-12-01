@@ -42,21 +42,24 @@ Future<void> main(List<String> args) async {
   // Uri.base is a file URI without a query, so this is null.
   final initialCode = DropCodes.parse(Uri.base.queryParameters['code'] ?? '');
   // Public links look like https://host/?p=<24-char token>; no sign-in.
-  final publicToken =
-      DropCodes.parsePublicToken(Uri.base.queryParameters['p'] ?? '');
+  final publicToken = DropCodes.parsePublicToken(
+    Uri.base.queryParameters['p'] ?? '',
+  );
 
-  runApp(BurnerApp(
-    config: config,
-    auth: auth,
-    drops: drops,
-    initialCode: initialCode,
-    publicToken: publicToken,
-    shareIntake: shareIntake,
-    nearby: nearby,
-    radio: createNearbyRadio(),
-    identity: identity,
-    // Ubuntu: top-bar icon, close to tray, start with Ubuntu (no-op elsewhere).
-    desktop: createDesktopIntegration(),
-  ));
+  runApp(
+    BurnerApp(
+      config: config,
+      auth: auth,
+      drops: drops,
+      initialCode: initialCode,
+      publicToken: publicToken,
+      shareIntake: shareIntake,
+      nearby: nearby,
+      radio: createNearbyRadio(),
+      identity: identity,
+      // Ubuntu: top-bar icon, close to tray, start with Ubuntu (no-op elsewhere).
+      desktop: createDesktopIntegration(),
+    ),
+  );
   await auth.restore();
 }

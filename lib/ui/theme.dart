@@ -13,8 +13,14 @@ class BurnerTheme {
   /// Splash/icon colours. Keep in sync with tool/generate_icons.py,
   /// android/app/src/main/res/values/colors.xml, web/index.html and
   /// linux/runner/my_application.cc.
-  static const splashBackground = Color(0xFF201A17);
+  static const splashBackground = Color.fromARGB(255, 3, 3, 3);
   static const flameBottom = Color(0xFFFFB04D);
+
+  static const flamePallet0 = Color.fromARGB(255, 37, 68, 141);
+  static const flamePallet1 = Color(0xFF8E1523);
+  static const flamePallet2 = Color(0xFF86396E);
+  static const flamePallet3 = Color(0xFFC23E73);
+  static const flamePallet4 = Color(0xFFCE4F2F);
 
   static const fontFamily = 'Inter';
   static const monoFamily = 'JetBrainsMono';
@@ -55,7 +61,7 @@ class BurnerTheme {
       onInverseSurface: tokens.background,
       inversePrimary: tokens.accentStrong,
       shadow: Colors.black,
-      scrim: Colors.black,
+      scrim: const Color.fromARGB(255, 14, 13, 13),
     );
 
     final base = ThemeData(
@@ -68,19 +74,41 @@ class BurnerTheme {
       extensions: [tokens],
     );
     final text = base.textTheme.copyWith(
-      displaySmall: base.textTheme.displaySmall
-          ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -1),
-      headlineMedium: base.textTheme.headlineMedium
-          ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.6),
-      headlineSmall: base.textTheme.headlineSmall
-          ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.4),
-      titleLarge: base.textTheme.titleLarge
-          ?.copyWith(fontWeight: FontWeight.w600, letterSpacing: -0.2),
-      titleMedium: base.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-      titleSmall: base.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      displaySmall: base.textTheme.displaySmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        fontSize: 28,
+        letterSpacing: -2,
+      ),
+      headlineMedium: base.textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 24,
+        letterSpacing: -0.6,
+      ),
+      headlineSmall: base.textTheme.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.4,
+      ),
+      titleLarge: base.textTheme.titleLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 30,
+        letterSpacing: -0.2,
+      ),
+      titleMedium: base.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+      ),
+      titleSmall: base.textTheme.titleSmall?.copyWith(
+        fontWeight: FontWeight.w500,
+        fontSize: 14,
+      ),
       bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.5),
-      bodyMedium: base.textTheme.bodyMedium?.copyWith(height: 1.45),
-      labelLarge: base.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+      bodyMedium: base.textTheme.bodyMedium?.copyWith(
+        height: 1.45,
+        fontSize: 12,
+      ),
+      labelLarge: base.textTheme.labelLarge?.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
     );
 
     final radius = BorderRadius.circular(Radii.md);
@@ -104,21 +132,38 @@ class BurnerTheme {
           side: BorderSide(color: tokens.border),
         ),
       ),
-      dividerTheme: DividerThemeData(color: tokens.border, thickness: 1, space: 1),
+      dividerTheme: DividerThemeData(
+        color: tokens.border,
+        thickness: 1,
+        space: 1,
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: tokens.surfaceSunken,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
-            borderRadius: radius, borderSide: BorderSide(color: tokens.border)),
+          borderRadius: radius,
+          borderSide: BorderSide(color: tokens.border),
+        ),
         enabledBorder: OutlineInputBorder(
-            borderRadius: radius, borderSide: BorderSide(color: tokens.border)),
+          borderRadius: radius,
+          borderSide: BorderSide(color: tokens.border),
+        ),
         focusedBorder: OutlineInputBorder(
-            borderRadius: radius, borderSide: BorderSide(color: tokens.accent, width: 2)),
+          borderRadius: radius,
+          borderSide: BorderSide(color: tokens.accent, width: 2),
+        ),
         errorBorder: OutlineInputBorder(
-            borderRadius: radius, borderSide: BorderSide(color: tokens.danger)),
+          borderRadius: radius,
+          borderSide: BorderSide(color: tokens.danger),
+        ),
         focusedErrorBorder: OutlineInputBorder(
-            borderRadius: radius, borderSide: BorderSide(color: tokens.danger, width: 2)),
+          borderRadius: radius,
+          borderSide: BorderSide(color: tokens.danger, width: 2),
+        ),
         labelStyle: TextStyle(color: tokens.textMuted),
         hintStyle: TextStyle(color: tokens.textFaint),
         prefixIconColor: tokens.textMuted,
@@ -156,43 +201,72 @@ class BurnerTheme {
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
           side: WidgetStatePropertyAll(BorderSide(color: tokens.border)),
-          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: radius)),
-          backgroundColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? tokens.accentSoft : tokens.surfaceSunken),
-          foregroundColor: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected) ? tokens.accentStrong : tokens.textMuted),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: radius),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? tokens.accentSoft
+                : tokens.surfaceSunken,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? tokens.accentStrong
+                : tokens.textMuted,
+          ),
           textStyle: WidgetStatePropertyAll(text.labelLarge),
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? Colors.white : tokens.textMuted),
-        trackColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? tokens.accent : tokens.surfaceRaised),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected) ? Colors.transparent : tokens.borderStrong),
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.white
+              : tokens.textMuted,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? tokens.accent
+              : tokens.surfaceRaised,
+        ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : tokens.borderStrong,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: tokens.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: tokens.accentSoft,
         height: 68,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) => text.labelMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: states.contains(WidgetState.selected) ? tokens.text : tokens.textMuted,
-            )),
-        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
-              color: states.contains(WidgetState.selected) ? tokens.accentStrong : tokens.textMuted,
-            )),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => text.labelMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: states.contains(WidgetState.selected)
+                ? tokens.text
+                : tokens.textMuted,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? tokens.accentStrong
+                : tokens.textMuted,
+          ),
+        ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: tokens.surface,
         indicatorColor: tokens.accentSoft,
         selectedIconTheme: IconThemeData(color: tokens.accentStrong),
         unselectedIconTheme: IconThemeData(color: tokens.textMuted),
-        selectedLabelTextStyle:
-            text.labelMedium?.copyWith(fontWeight: FontWeight.w600, color: tokens.text),
-        unselectedLabelTextStyle: text.labelMedium?.copyWith(color: tokens.textMuted),
+        selectedLabelTextStyle: text.labelMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: tokens.text,
+        ),
+        unselectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: tokens.textMuted,
+        ),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: tokens.textMuted,
@@ -201,7 +275,9 @@ class BurnerTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: tokens.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.xl)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.xl),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: tokens.surface,
@@ -209,14 +285,17 @@ class BurnerTheme {
         showDragHandle: true,
         dragHandleColor: tokens.borderStrong,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl)),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: tokens.surfaceRaised,
         contentTextStyle: text.bodyMedium?.copyWith(color: tokens.text),
         shape: RoundedRectangleBorder(
-            borderRadius: radius, side: BorderSide(color: tokens.borderStrong)),
+          borderRadius: radius,
+          side: BorderSide(color: tokens.borderStrong),
+        ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: tokens.accent,
@@ -230,14 +309,16 @@ class BurnerTheme {
         ),
         textStyle: text.bodySmall?.copyWith(color: tokens.background),
       ),
-      pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: SlideFadePageTransitionsBuilder(),
-        TargetPlatform.linux: SlideFadePageTransitionsBuilder(),
-        TargetPlatform.windows: SlideFadePageTransitionsBuilder(),
-        TargetPlatform.macOS: SlideFadePageTransitionsBuilder(),
-        TargetPlatform.iOS: SlideFadePageTransitionsBuilder(),
-        TargetPlatform.fuchsia: SlideFadePageTransitionsBuilder(),
-      }),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.linux: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.windows: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.macOS: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.iOS: SlideFadePageTransitionsBuilder(),
+          TargetPlatform.fuchsia: SlideFadePageTransitionsBuilder(),
+        },
+      ),
     );
   }
 
@@ -245,7 +326,11 @@ class BurnerTheme {
   static TextStyle codeStyle(BuildContext context, {double size = 40}) =>
       TextStyle(
         fontFamily: monoFamily,
-        fontFamilyFallback: const ['Ubuntu Mono', 'DejaVu Sans Mono', 'monospace'],
+        fontFamilyFallback: const [
+          'Ubuntu Mono',
+          'DejaVu Sans Mono',
+          'monospace',
+        ],
         fontSize: size,
         fontWeight: FontWeight.w700,
         letterSpacing: size * 0.08,
@@ -266,15 +351,29 @@ class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final enter = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
-    if (Motion.reduced(context)) return FadeTransition(opacity: enter, child: child);
-    final under = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    final enter = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    if (Motion.reduced(context))
+      return FadeTransition(opacity: enter, child: child);
+    final under = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.easeOutCubic,
+    );
     return SlideTransition(
-      position: Tween(begin: Offset.zero, end: const Offset(-0.06, 0)).animate(under),
+      position: Tween(
+        begin: Offset.zero,
+        end: const Offset(-0.06, 0),
+      ).animate(under),
       child: FadeTransition(
         opacity: enter,
         child: SlideTransition(
-          position: Tween(begin: const Offset(0.12, 0), end: Offset.zero).animate(enter),
+          position: Tween(
+            begin: const Offset(0.12, 0),
+            end: Offset.zero,
+          ).animate(enter),
           child: child,
         ),
       ),
@@ -454,16 +553,21 @@ void showMessage(BuildContext context, String text, {bool error = false}) {
   final colors = BurnerColors.of(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      content: Row(
-        children: [
-          Icon(error ? Icons.error_outline : Icons.check_circle_outline,
-              size: 20, color: error ? colors.danger : colors.success),
-          const SizedBox(width: Space.md),
-          Expanded(child: Text(text)),
-        ],
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              error ? Icons.error_outline : Icons.check_circle_outline,
+              size: 20,
+              color: error ? colors.danger : colors.success,
+            ),
+            const SizedBox(width: Space.md),
+            Expanded(child: Text(text)),
+          ],
+        ),
       ),
-    ));
+    );
 }
 
 /// Centers [child] and caps its width, with padding that suits phones.
@@ -478,7 +582,9 @@ class ContentWidth extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth ?? Breakpoints.maxContent),
+        constraints: BoxConstraints(
+          maxWidth: maxWidth ?? Breakpoints.maxContent,
+        ),
         child: child,
       ),
     );
