@@ -15,6 +15,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fakes.dart';
+
 const config = FirebaseConfig(apiKey: 'k', projectId: 'p', storageBucket: 'b');
 
 final client = MockClient((request) async {
@@ -52,9 +54,23 @@ Future<AuthService> pumpApp(WidgetTester tester, Size size, {bool signIn = true}
     await auth.restore();
     if (signIn) await auth.signIn('me@example.com', 'secret1');
   });
-  await tester.pumpWidget(BurnerApp(config: config, auth: auth, drops: drops));
+  await tester.pumpWidget(_app(auth, drops));
   await tester.pump();
   return auth;
+}
+
+BurnerApp _app(AuthService auth, DropService drops, {String? publicToken}) {
+  final x = appExtras(config, auth, client);
+  return BurnerApp(
+    config: config,
+    auth: auth,
+    drops: drops,
+    publicToken: publicToken,
+    shareIntake: x.shareIntake,
+    nearby: x.nearby,
+    radio: x.radio,
+    identity: x.identity,
+  );
 }
 
 void main() {
@@ -76,12 +92,7 @@ void main() {
       publicFirestore: FirestoreClient.anonymous(config, client: client),
       publicStorage: StorageClient.anonymous(config, client: client),
     );
-    await tester.pumpWidget(BurnerApp(
-      config: config,
-      auth: auth,
-      drops: drops,
-      publicToken: 'a' * 24,
-    ));
+    await tester.pumpWidget(_app(auth, drops, publicToken: 'a' * 24));
     expect(find.byType(PublicReceiveScreen), findsOneWidget);
     expect(find.byType(AuthScreen), findsNothing);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -114,7 +125,7 @@ void main() {
       publicFirestore: FirestoreClient.anonymous(config, client: client),
       publicStorage: StorageClient.anonymous(config, client: client),
     );
-    await tester.pumpWidget(BurnerApp(config: config, auth: auth, drops: drops));
+    await tester.pumpWidget(_app(auth, drops));
     expect(find.byType(SplashScreen), findsOneWidget);
     expect(find.text('Burner'), findsOneWidget);
     await tester.runAsync(auth.restore);

@@ -3,7 +3,11 @@ import 'package:flutter/widgets.dart';
 import '../config/firebase_config.dart';
 import '../models/drop.dart';
 import '../services/auth_service.dart';
+import '../nearby/device_identity.dart';
+import '../nearby/nearby_radio.dart';
+import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
+import '../services/share_intake.dart';
 
 /// Makes the app services available to the widget tree.
 class ServicesScope extends InheritedWidget {
@@ -12,12 +16,24 @@ class ServicesScope extends InheritedWidget {
     required this.config,
     required this.auth,
     required this.drops,
+    required this.shareIntake,
+    required this.nearby,
+    required this.radio,
+    required this.identity,
     required super.child,
   });
 
   final FirebaseConfig config;
   final AuthService auth;
   final DropService drops;
+
+  /// Files/text shared into Burner (Android share sheet, Linux arguments).
+  final ShareIntake shareIntake;
+
+  /// Nearby: Firestore side, Bluetooth radio and this device's name.
+  final NearbyService nearby;
+  final NearbyRadio radio;
+  final DeviceIdentity identity;
 
   static ServicesScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ServicesScope>();
@@ -66,5 +82,9 @@ class ServicesScope extends InheritedWidget {
   bool updateShouldNotify(ServicesScope oldWidget) =>
       config != oldWidget.config ||
       auth != oldWidget.auth ||
-      drops != oldWidget.drops;
+      drops != oldWidget.drops ||
+      shareIntake != oldWidget.shareIntake ||
+      nearby != oldWidget.nearby ||
+      radio != oldWidget.radio ||
+      identity != oldWidget.identity;
 }

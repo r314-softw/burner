@@ -1,5 +1,8 @@
 import 'package:burner/config/firebase_config.dart';
 import 'package:burner/models/drop.dart';
+import 'package:burner/nearby/device_identity.dart';
+import 'package:burner/nearby/nearby_service.dart';
+import 'package:burner/services/share_intake.dart';
 import 'package:burner/services/auth_service.dart';
 import 'package:burner/services/drop_service.dart';
 import 'package:burner/services/firestore_client.dart';
@@ -7,6 +10,8 @@ import 'package:burner/services/storage_client.dart';
 import 'package:burner/ui/services_scope.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'support/fakes.dart';
 
 ServicesScope scope(String webUrl) {
   final config = FirebaseConfig(
@@ -22,6 +27,10 @@ ServicesScope scope(String webUrl) {
       publicFirestore: FirestoreClient.anonymous(config),
       publicStorage: StorageClient.anonymous(config),
     ),
+    shareIntake: ShareIntake(isAndroid: false),
+    nearby: NearbyService(auth: auth, firestore: FirestoreClient(config, auth.idToken)),
+    radio: FakeRadio(),
+    identity: DeviceIdentity(platform: 'linux'),
     child: const SizedBox(),
   );
 }

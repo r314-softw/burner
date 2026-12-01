@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'config/firebase_config.dart';
+import 'nearby/device_identity.dart';
+import 'nearby/nearby_radio.dart';
+import 'nearby/nearby_service.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/firestore_client.dart';
+import 'services/share_intake.dart';
 import 'services/storage_client.dart';
 import 'util/codes.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
 
   const config = FirebaseConfig.fromEnvironment;
@@ -25,6 +29,13 @@ Future<void> main() async {
     publicFirestore: FirestoreClient.anonymous(config),
     publicStorage: StorageClient.anonymous(config),
   );
+  final nearby = NearbyService(
+    auth: auth,
+    firestore: FirestoreClient(config, auth.idToken),
+  );
+  final identity = DeviceIdentity()..load();
+  // Android share sheet + Linux "burner file.pdf" / Open With.
+  final shareIntake = ShareIntake()..start(args: args);
 
   // Web links look like https://host/?code=ABC234. On native builds
   // Uri.base is a file URI without a query, so this is null.
@@ -39,6 +50,10 @@ Future<void> main() async {
     drops: drops,
     initialCode: initialCode,
     publicToken: publicToken,
+    shareIntake: shareIntake,
+    nearby: nearby,
+    radio: createNearbyRadio(),
+    identity: identity,
   ));
   await auth.restore();
 }

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'config/firebase_config.dart';
+import 'nearby/device_identity.dart';
+import 'nearby/nearby_radio.dart';
+import 'nearby/nearby_service.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
+import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/public_receive_screen.dart';
@@ -18,7 +22,16 @@ class BurnerApp extends StatefulWidget {
     required this.drops,
     this.initialCode,
     this.publicToken,
+    required this.shareIntake,
+    required this.nearby,
+    required this.radio,
+    required this.identity,
   });
+
+  final ShareIntake shareIntake;
+  final NearbyService nearby;
+  final NearbyRadio radio;
+  final DeviceIdentity identity;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -43,6 +56,10 @@ class _BurnerAppState extends State<BurnerApp> {
       config: widget.config,
       auth: auth,
       drops: widget.drops,
+      shareIntake: widget.shareIntake,
+      nearby: widget.nearby,
+      radio: widget.radio,
+      identity: widget.identity,
       child: MaterialApp(
         title: 'Burner',
         debugShowCheckedModeBanner: false,
