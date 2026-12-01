@@ -231,10 +231,12 @@ class BurnerTheme {
         textStyle: text.bodySmall?.copyWith(color: tokens.background),
       ),
       pageTransitionsTheme: const PageTransitionsTheme(builders: {
-        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-        TargetPlatform.macOS: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.android: SlideFadePageTransitionsBuilder(),
+        TargetPlatform.linux: SlideFadePageTransitionsBuilder(),
+        TargetPlatform.windows: SlideFadePageTransitionsBuilder(),
+        TargetPlatform.macOS: SlideFadePageTransitionsBuilder(),
+        TargetPlatform.iOS: SlideFadePageTransitionsBuilder(),
+        TargetPlatform.fuchsia: SlideFadePageTransitionsBuilder(),
       }),
     );
   }
@@ -249,6 +251,35 @@ class BurnerTheme {
         letterSpacing: size * 0.08,
         color: BurnerColors.of(context).accentStrong,
       );
+}
+
+/// New pages slide in from the side while fading in; the page underneath
+/// drifts the other way. Plain fade under reduced motion.
+class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
+  const SlideFadePageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final enter = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    if (Motion.reduced(context)) return FadeTransition(opacity: enter, child: child);
+    final under = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    return SlideTransition(
+      position: Tween(begin: Offset.zero, end: const Offset(-0.06, 0)).animate(under),
+      child: FadeTransition(
+        opacity: enter,
+        child: SlideTransition(
+          position: Tween(begin: const Offset(0.12, 0), end: Offset.zero).animate(enter),
+          child: child,
+        ),
+      ),
+    );
+  }
 }
 
 /// Semantic colour tokens beyond [ColorScheme] (surface tiers, gradient,

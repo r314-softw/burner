@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -28,7 +29,7 @@ class BurnerCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.lg),
       side: BorderSide(color: borderColor ?? c.border),
     );
-    return Material(
+    final card = Material(
       color: color ?? c.surface,
       shape: shape,
       clipBehavior: Clip.antiAlias,
@@ -37,6 +38,7 @@ class BurnerCard extends StatelessWidget {
         child: Padding(padding: padding, child: child),
       ),
     );
+    return onTap == null ? card : Pressable(child: card);
   }
 }
 
@@ -66,7 +68,10 @@ class GradientButton extends StatelessWidget {
       button: true,
       enabled: enabled,
       label: label,
-      child: AnimatedOpacity(
+      child: Pressable(
+        enabled: enabled,
+        hoverLift: false,
+        child: AnimatedOpacity(
         duration: Motion.of(context, Motion.fast),
         opacity: enabled || busy ? 1 : 0.45,
         child: Material(
@@ -113,6 +118,7 @@ class GradientButton extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -292,10 +298,13 @@ class EmptyState extends StatelessWidget {
 
 /// A drop code as individual character tiles: `ABC-234`.
 class CodeTiles extends StatelessWidget {
-  const CodeTiles({super.key, required this.code, this.tileSize = 48});
+  const CodeTiles({super.key, required this.code, this.tileSize = 48, this.semanticsLabel});
 
   final String code;
   final double tileSize;
+
+  /// Screen-reader label, e.g. "Code A B C 2 3 4" (localized by the caller).
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -315,7 +324,7 @@ class CodeTiles extends StatelessWidget {
         );
     final gap = tileSize * 0.12;
     return Semantics(
-      label: 'Code ${chars.join(' ')}',
+      label: semanticsLabel ?? chars.join(' '),
       child: ExcludeSemantics(
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -329,7 +338,7 @@ class CodeTiles extends StatelessWidget {
                   Container(width: tileSize * 0.22, height: 3, color: c.borderStrong),
                   SizedBox(width: gap),
                 ],
-                tile(chars[i]),
+                PopIn(delay: Duration(milliseconds: 60 * i), child: tile(chars[i])),
               ],
             ],
           ),
@@ -342,10 +351,22 @@ class CodeTiles extends StatelessWidget {
 /// Fades and slides its child in once, staggered by [index].
 /// Renders immediately when reduced motion is on.
 class FadeSlideIn extends StatefulWidget {
-  const FadeSlideIn({super.key, required this.child, this.index = 0});
+  const FadeSlideIn({
+    super.key,
+    required this.child,
+    this.index = 0,
+    this.rise = 24,
+    this.delay = Duration.zero,
+  });
 
   final Widget child;
+
+  /// Position in a staggered group: each step waits a little longer.
   final int index;
+
+  /// How far (logical px) the child travels up while fading in.
+  final double rise;
+  final Duration delay;
 
   @override
   State<FadeSlideIn> createState() => _FadeSlideInState();
@@ -353,17 +374,181 @@ class FadeSlideIn extends StatefulWidget {
 
 class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
   late final AnimationController _c =
-      AnimationController(vsync: this, duration: Motion.slow);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final Animation<double> _curve =
+      CurvedAnimation(parent: _c, curve: Curves.easeOutQuart);
+  bool _scheduled = false;
+  Timer? _start;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (Motion.reduced(context)) {
       _c.value = 1;
-    } else if (!_c.isAnimating && _c.value == 0) {
-      Future.delayed(Duration(milliseconds: 50 * math.min(widget.index, 8)), () {
-        if (mounted) _c.forward();
-      });
+    } else if (!_scheduled) {
+      _scheduled = true;
+      final wait = widget.delay + Duration(milliseconds: 70 * math.min(widget.index, 10));
+      _start = Timer(wait, _c.forward);
+    }
+  }
+
+  @override
+  void dispose() {
+    _start?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _curve,
+      child: widget.child,
+      builder: (context, child) => Opacity(
+        opacity: _curve.value,
+        child: Transform.translate(
+          offset: Offset(0, widget.rise * (1 - _curve.value)),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades and slides a list of children in from the bottom, one after the
+/// other. The building block for "alive" page entrances.
+class StaggeredColumn extends StatelessWidget {
+  const StaggeredColumn({
+    super.key,
+    required this.children,
+    this.crossAxisAlignment = CrossAxisAlignment.stretch,
+  });
+
+  final List<Widget> children;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  Widget build(BuildContext context) {
+    var i = 0;
+    return Column(
+      crossAxisAlignment: crossAxisAlignment,
+      children: [
+        for (final child in children)
+          child is SizedBox || child is Spacer ? child : FadeSlideIn(index: i++, child: child),
+      ],
+    );
+  }
+}
+
+/// Scales down slightly while pressed and lifts on hover (desktop/web), for
+/// tappable cards and buttons. No-op under reduced motion.
+class Pressable extends StatefulWidget {
+  const Pressable({super.key, required this.child, this.enabled = true, this.hoverLift = true});
+
+  final Widget child;
+  final bool enabled;
+  final bool hoverLift;
+
+  @override
+  State<Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<Pressable> {
+  bool _down = false;
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || Motion.reduced(context)) return widget.child;
+    final scale = _down ? 0.97 : (_hover && widget.hoverLift ? 1.012 : 1.0);
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Listener(
+        onPointerDown: (_) => setState(() => _down = true),
+        onPointerUp: (_) => setState(() => _down = false),
+        onPointerCancel: (_) => setState(() => _down = false),
+        child: AnimatedScale(
+          scale: scale,
+          duration: _down ? const Duration(milliseconds: 90) : Motion.medium,
+          curve: _down ? Curves.easeOut : Curves.easeOutBack,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Pops a child in (scale + fade) after [delay]; used for code tiles.
+class PopIn extends StatefulWidget {
+  const PopIn({super.key, required this.child, this.delay = Duration.zero});
+
+  final Widget child;
+  final Duration delay;
+
+  @override
+  State<PopIn> createState() => _PopInState();
+}
+
+class _PopInState extends State<PopIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 460));
+  bool _scheduled = false;
+  Timer? _start;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context)) {
+      _c.value = 1;
+    } else if (!_scheduled) {
+      _scheduled = true;
+      _start = Timer(widget.delay, _c.forward);
+    }
+  }
+
+  @override
+  void dispose() {
+    _start?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = CurvedAnimation(parent: _c, curve: Curves.easeOutBack);
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: _c, curve: Curves.easeOut),
+      child: ScaleTransition(
+        scale: Tween(begin: 0.6, end: 1.0).animate(scale),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// Gentle up-and-down float, for hero icons. Static under reduced motion.
+class Floating extends StatefulWidget {
+  const Floating({super.key, required this.child, this.distance = 5});
+
+  final Widget child;
+  final double distance;
+
+  @override
+  State<Floating> createState() => _FloatingState();
+}
+
+class _FloatingState extends State<Floating> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context)) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
     }
   }
 
@@ -375,13 +560,119 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final curve = CurvedAnimation(parent: _c, curve: Motion.enter);
-    return FadeTransition(
-      opacity: curve,
-      child: SlideTransition(
-        position: Tween(begin: const Offset(0, 0.04), end: Offset.zero).animate(curve),
-        child: widget.child,
+    return AnimatedBuilder(
+      animation: _c,
+      child: widget.child,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -widget.distance * Curves.easeInOut.transform(_c.value)),
+        child: child,
       ),
+    );
+  }
+}
+
+/// A number that counts up to [value] the first time it appears.
+class CountUp extends StatelessWidget {
+  const CountUp({super.key, required this.value, required this.format, this.style});
+
+  final int value;
+  final String Function(int) format;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value.toDouble()),
+      duration: Motion.of(context, const Duration(milliseconds: 900)),
+      curve: Curves.easeOutCubic,
+      builder: (context, v, _) => Text(format(v.round()), style: style),
+    );
+  }
+}
+
+/// A check mark that springs in: success moments.
+class SuccessCheck extends StatelessWidget {
+  const SuccessCheck({super.key, this.size = 20, this.color});
+
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Motion.of(context, const Duration(milliseconds: 650)),
+      curve: Curves.elasticOut,
+      builder: (context, v, child) => Transform.scale(scale: v, child: child),
+      child: Icon(Icons.check_circle_rounded,
+          size: size, color: color ?? BurnerColors.of(context).success),
+    );
+  }
+}
+
+/// Keeps every tab alive (like IndexedStack) but slides and fades the
+/// incoming tab in from the side it was navigated from.
+class AnimatedTabStack extends StatefulWidget {
+  const AnimatedTabStack({super.key, required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<AnimatedTabStack> createState() => _AnimatedTabStackState();
+}
+
+class _AnimatedTabStackState extends State<AnimatedTabStack> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1);
+  int _direction = 1;
+
+  @override
+  void didUpdateWidget(AnimatedTabStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) {
+      _direction = widget.index > old.index ? 1 : -1;
+      if (Motion.reduced(context)) {
+        _c.value = 1;
+      } else {
+        _c.forward(from: 0);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          Offstage(
+            offstage: i != widget.index,
+            child: TickerMode(
+              enabled: i == widget.index,
+              child: i == widget.index
+                  ? AnimatedBuilder(
+                      animation: curve,
+                      child: widget.children[i],
+                      builder: (context, child) => Opacity(
+                        opacity: curve.value,
+                        child: FractionalTranslation(
+                          translation: Offset(0.06 * _direction * (1 - curve.value), 0),
+                          child: child,
+                        ),
+                      ),
+                    )
+                  : widget.children[i],
+            ),
+          ),
+      ],
     );
   }
 }
