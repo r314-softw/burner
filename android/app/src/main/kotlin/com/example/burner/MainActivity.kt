@@ -1,5 +1,161 @@
 package com.example.burner
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.OpenableColumns
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.util.concurrent.Executors
 
-class MainActivity : FlutterActivity()
+/**
+ * Receives "Share → Burner" from other apps (ACTION_SEND / ACTION_SEND_MULTIPLE)
+ * and hands the content to Dart over the `burner/share` channel.
+ *
+ * Shared files arrive as content:// URIs that may stop being readable once the
+ * sending app's grant expires, so they are copied into the cache first and
+ * Dart receives plain file paths.
+ */
+class MainActivity : FlutterActivity() {
+    private val main = Handler(Looper.getMainLooper())
+    private val io = Executors.newSingleThreadExecutor()
+    private var channel: MethodChannel? = null
+
+    /** Share that arrived before Dart asked for it (cold start). */
+    private var pending: Map<String, Any?>? = null
+    private var pendingReady = false
+    private var waiting: MethodChannel.Result? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "takeInitialShare" -> {
+                        if (pendingReady) {
+                            result.success(pending)
+                            pending = null
+                        } else {
+                            waiting = result
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
+        clearOldShares()
+        readShare(intent) { payload ->
+            pending = payload
+            pendingReady = true
+            waiting?.let {
+                it.success(payload)
+                pending = null
+                waiting = null
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readShare(intent) { payload ->
+            if (payload != null) channel?.invokeMethod("onShare", payload)
+        }
+    }
+
+    override fun onDestroy() {
+        io.shutdown()
+        super.onDestroy()
+    }
+
+    /** Parses [intent] off the main thread and calls [done] on it. */
+    private fun readShare(intent: Intent?, done: (Map<String, Any?>?) -> Unit) {
+        val action = intent?.action
+        if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) {
+            done(null)
+            return
+        }
+        // Don't replay the same share after a configuration change.
+        intent.action = null
+        io.execute {
+            val payload = try {
+                buildPayload(intent, action)
+            } catch (e: Exception) {
+                mapOf("error" to (e.message ?: "Could not read the shared content"))
+            }
+            main.post { done(payload) }
+        }
+    }
+
+    private fun buildPayload(intent: Intent, action: String): Map<String, Any?> {
+        val uris = mutableListOf<Uri>()
+        if (action == Intent.ACTION_SEND) {
+            streamExtra(intent)?.let { uris.add(it) }
+        } else {
+            uris.addAll(streamListExtra(intent))
+        }
+        val dir = File(cacheDir, "shared/${System.currentTimeMillis()}").apply { mkdirs() }
+        val files = uris.mapIndexedNotNull { i, uri -> copyToCache(uri, dir, i) }
+
+        val text = listOfNotNull(
+            intent.getStringExtra(Intent.EXTRA_SUBJECT),
+            intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString(),
+        ).filter { it.isNotBlank() }.distinct().joinToString("\n")
+
+        return mapOf("files" to files, "text" to text)
+    }
+
+    private fun copyToCache(uri: Uri, dir: File, index: Int): Map<String, Any?>? {
+        var name = "shared_$index"
+        var size = -1L
+        contentResolver.query(uri, null, null, null, null)?.use { c ->
+            if (c.moveToFirst()) {
+                val n = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                val s = c.getColumnIndex(OpenableColumns.SIZE)
+                if (n >= 0 && !c.isNull(n)) name = c.getString(n)
+                if (s >= 0 && !c.isNull(s)) size = c.getLong(s)
+            }
+        }
+        val safe = name.replace(Regex("[/\\\\\\u0000]"), "_").ifBlank { "shared_$index" }
+        // One folder per file keeps the original name (Dart's XFile.name is
+        // derived from the path) even when two shared files share a name.
+        val target = File(File(dir, "$index").apply { mkdirs() }, safe)
+        val input = contentResolver.openInputStream(uri) ?: return null
+        input.use { src -> target.outputStream().use { dst -> src.copyTo(dst) } }
+        return mapOf(
+            "path" to target.absolutePath,
+            "name" to safe,
+            "size" to if (size >= 0) size else target.length(),
+            "mimeType" to contentResolver.getType(uri),
+        )
+    }
+
+    /** Removes copies from earlier sessions; they were only needed to upload. */
+    private fun clearOldShares() {
+        io.execute { File(cacheDir, "shared").deleteRecursively() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun streamExtra(intent: Intent): Uri? =
+        if (Build.VERSION.SDK_INT >= 33) {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            intent.getParcelableExtra(Intent.EXTRA_STREAM)
+        }
+
+    @Suppress("DEPRECATION")
+    private fun streamListExtra(intent: Intent): List<Uri> =
+        if (Build.VERSION.SDK_INT >= 33) {
+            intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) ?: emptyList()
+        } else {
+            intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM) ?: emptyList()
+        }
+
+    companion object {
+        private const val CHANNEL = "burner/share"
+    }
+}
