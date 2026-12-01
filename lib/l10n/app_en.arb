@@ -1,0 +1,553 @@
+{
+  "@@locale": "en",
+  "appTitle": "Burner",
+  "navSend": "Send",
+  "navReceive": "Receive",
+  "navMyDrops": "My drops",
+  "account": "Account",
+  "signedInAs": "Signed in as",
+  "signOut": "Sign out",
+  "language": "Language",
+  "languageSystem": "System default",
+  "cancel": "Cancel",
+  "close": "Close",
+  "delete": "Delete",
+  "retry": "Retry",
+  "tryAgain": "Try again",
+  "done": "Done",
+  "save": "Save",
+  "copy": "Copy",
+  "refresh": "Refresh",
+  "codeCopied": "Code copied",
+  "linkCopied": "Link copied",
+  "textCopied": "Text copied",
+  "expired": "Expired",
+  "expiresIn": "Expires in {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ending": "ending…",
+  "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@fileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aTextNote": "a text note",
+  "joinAnd": "{a} and {b}",
+  "@joinAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "contentText": "text",
+  "setupTitle": "Firebase is not configured",
+  "setupBody": "Copy config/firebase.env.example.json to config/firebase.env.json, fill in your project values, and run:",
+  "authWelcomeBack": "Welcome back",
+  "authCreateTitle": "Create your account",
+  "authSignInSubtitle": "Sign in to send and receive between your devices.",
+  "authSignUpSubtitle": "One account for all your devices.",
+  "email": "Email",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "invalidEmail": "Enter a valid email",
+  "passwordTooShort": "At least 6 characters",
+  "forgotPassword": "Forgot password?",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "haveAccount": "Already have an account? Sign in",
+  "newHere": "New here? Create an account",
+  "resetEnterEmail": "Enter your email first, then tap \"Forgot password?\".",
+  "resetSent": "Password reset email sent to {email}",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "heroTitle": "Move files between\nyour devices in seconds.",
+  "heroSubtitle": "Drop a file, get a code. Open it anywhere. Then it burns.",
+  "featureCodeTitle": "Code, link or QR",
+  "featureCodeBody": "Pick it up on any device, no cables.",
+  "featureNearbyTitle": "Nearby",
+  "featureNearbyBody": "Find devices around you over Bluetooth, confirm with a code.",
+  "featureBurnTitle": "Burns on its own",
+  "featureBurnBody": "Drops expire, and can vanish after the first open.",
+  "sendTitle": "Send",
+  "sendSubtitleMobile": "Pick files or share them to Burner from any app.",
+  "sendSubtitleDesktop": "Drop files or text, then share a code, link or QR.",
+  "newDrop": "New drop",
+  "dropZoneRelease": "Release to add",
+  "dropZoneMobile": "Choose files to send",
+  "dropZoneDesktop": "Drag files here",
+  "dropZoneHintMobile": "Up to 100 MB each · or Share → Burner from any app",
+  "dropZoneHintDesktop": "or browse · up to 100 MB each",
+  "browseFiles": "Browse files",
+  "filesSummary": "{count, plural, =1{1 file} other{{count} files}} · {size}",
+  "@filesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAll": "Clear all",
+  "removeFile": "Remove {name}",
+  "@removeFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textLabel": "Text (optional)",
+  "textHint": "A note, link or snippet…",
+  "options": "Options",
+  "expiresAfter": "Expires after",
+  "publicLink": "Public link",
+  "publicLinkHint": "Anyone with the link can open it once, without signing in.",
+  "burnAfterOpen": "Burn after first open",
+  "burnHintPublic": "Public links always burn when opened.",
+  "burnHint": "Only the first device to open the code gets it.",
+  "creatingDrop": "Creating drop…",
+  "uploadingPercent": "Uploading… {percent}%",
+  "@uploadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "createPublicLink": "Create public link",
+  "createDrop": "Create drop · {duration}",
+  "@createDrop": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sendNearby": "Send to a nearby device",
+  "nearbyPublicNote": "Nearby sends privately to one device. Turn off Public link to use it.",
+  "deliveredBurns": "Delivered. It burns after they open it.",
+  "addedShared": "{count, plural, =1{Added 1 shared file. Choose how to send.} other{Added {count} shared files. Choose how to send.}}",
+  "@addedShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skippedFolders": "{count, plural, =1{Skipped 1 item that isn't a file (folders aren't supported yet).} other{Skipped {count} items that aren't files (folders aren't supported yet).}}",
+  "@skippedFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filePickerError": "Could not open the file picker: {error}",
+  "@filePickerError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dropReady": "Drop ready",
+  "publicLinkReady": "Public link ready",
+  "burnsAfterFirstOpen": "Burns after first open",
+  "publicLinkOnce": "Anyone with the link can open it once, no sign-in needed.",
+  "setWebUrl": "Set BURNER_WEB_URL to create public links.",
+  "copyCode": "Copy code",
+  "copyLink": "Copy link",
+  "qrLabel": "QR code for this drop",
+  "codeSemantics": "Code {code}",
+  "@codeSemantics": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveTitle": "Receive",
+  "receiveSubtitle": "Enter a code, paste a link, or let a nearby device find you.",
+  "pasteAndOpen": "Paste and open",
+  "openDrop": "Open drop",
+  "codeInvalid": "Enter a 6-character code like ABC-234, or paste a Burner link.",
+  "noDropFound": "No drop found for {code}. It may have expired or already been burned.",
+  "@noDropFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "burnFailed": "Could not burn this drop: {error}",
+  "@burnFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionNearby": "Nearby",
+  "savedTo": "Saved to {path}",
+  "@savedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "savedFile": "Saved {name}",
+  "@savedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadedFile": "Downloaded {name}",
+  "@downloadedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedWithYou": "Shared with you",
+  "burnedTitle": "This drop is now burned",
+  "burnedBody": "Nobody else can open it. Save what you need before leaving this page.",
+  "textSection": "Text",
+  "downloadAll": "Download all",
+  "downloadFile": "Download {name}",
+  "@downloadFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved",
+  "historyTitle": "My drops",
+  "historySubtitle": "Everything you sent, and how it was used.",
+  "statSent": "Sent",
+  "statUploaded": "Uploaded",
+  "statReceived": "Received",
+  "statDownloaded": "Downloaded",
+  "noDropsTitle": "No drops yet",
+  "noDropsBody": "Files and notes you send show up here until they expire.",
+  "activeSection": "Active · {count}",
+  "@activeSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pastSection": "Expired or burned · {count}",
+  "@pastSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanUp": "Clean up",
+  "nothingToClean": "Nothing to clean up",
+  "removedOld": "{count, plural, =1{Removed 1 old drop} other{Removed {count} old drops}}",
+  "@removedOld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePublicTitle": "Delete this public link?",
+  "deleteDropTitle": "Delete {code}?",
+  "@deleteDropTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBody": "The code stops working and its files are deleted. This cannot be undone.",
+  "dropDeleted": "Drop deleted",
+  "statusBurned": "Burned",
+  "openedTimes": "Opened {count}×",
+  "@openedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnOnOpen": "Burn on open",
+  "showLink": "Show link",
+  "showCode": "Show code",
+  "nothingHere": "Nothing here",
+  "linkUsedOrExpired": "This link has expired or was already opened.",
+  "linkJustOpened": "This link was just opened by someone else, or it expired.",
+  "openBurner": "Open Burner",
+  "getBurner": "Get Burner",
+  "someoneSentYou": "Someone sent you a burner",
+  "opensOnce": "It opens only once. After you open it the link stops working, so open it on the device where you want to keep it.",
+  "open": "Open",
+  "publicBurned": "The link no longer works.",
+  "publicDownloadWithin": "Download the files within {minutes} minutes.",
+  "@publicDownloadWithin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "publicSaveBefore": "Save what you need before leaving this page.",
+  "nearbyReceiveTitle": "Receive from nearby",
+  "nearbyReceiveBody": "Let Burner devices around you find this one for 10 minutes.",
+  "beVisible": "Be visible",
+  "visible": "Visible",
+  "visibleAs": "Visible as {name}",
+  "@visibleAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visibleBody": "Nearby Burner devices can ask to send you files. You always choose whether to accept.",
+  "visibleAccountOnly": "Your other signed-in devices can find this one. Turn on Bluetooth so people nearby can too.",
+  "visibleWeb": "Your other signed-in devices can find this one. To be found by people nearby, use the Burner app on Ubuntu or Android.",
+  "stop": "Stop",
+  "receivingFrom": "Receiving from {name}",
+  "@receivingFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receivingBody": "It opens here automatically when the upload finishes.",
+  "deviceName": "Device name",
+  "deviceDefaultPhone": "Android phone",
+  "deviceDefaultComputer": "Ubuntu computer",
+  "deviceDefaultBrowser": "Web browser",
+  "deviceNameLabel": "Shown to nearby devices",
+  "deviceNameHelper": "Your account email is shown next to it.",
+  "wantsToSend": "{name} wants to send you {what}",
+  "@wantsToSend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "filesWithSize": "{count, plural, =1{1 file} other{{count} files}} ({size})",
+  "@filesWithSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptOnlyIf": "Accept only if {name} shows this same code.",
+  "@acceptOnlyIf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decline": "Decline",
+  "accept": "Accept",
+  "checkCodeSemantics": "Check code {digits}",
+  "@checkCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbySendTitle": "Send to a nearby device",
+  "nearbySendBody": "Your signed-in devices and Burner devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
+  "nearbyEmptyHint": "On the other device, open Burner → Receive → Be visible.",
+  "findWithBluetooth": "Find with Bluetooth",
+  "findWithBluetoothHint": "Chrome and Edge can find Burner devices around you. Pick one in the browser's list.",
+  "sectionYourDevices": "Your devices",
+  "sectionAround": "Around you",
+  "proximityVeryClose": "Very close",
+  "proximityClose": "Close",
+  "proximityInRange": "In range",
+  "proximityYourDevice": "Your device",
+  "waitingFor": "Waiting for {name}",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkThat": "Check that {name} shows this code, then tap Accept there.",
+  "@checkThat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequest": "Cancel request",
+  "acceptedSending": "Accepted, sending…",
+  "preparing": "Preparing",
+  "percentUploaded": "{percent}% uploaded",
+  "@percentUploaded": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sentTo": "Sent to {name}",
+  "@sentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openingOnTheirScreen": "It's opening on their screen now.",
+  "declinedBy": "{name} declined",
+  "@declinedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingUploaded": "Nothing was uploaded.",
+  "chooseAnother": "Choose another device",
+  "couldntSend": "Couldn't send",
+  "somethingWrong": "Something went wrong.",
+  "theOtherDevice": "the other device",
+  "noAnswer": "No answer from {name}. The request expired.",
+  "@noAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "senderCancelled": "The sender cancelled.",
+  "btOffTitle": "Bluetooth is off",
+  "btOffBody": "Turn on Bluetooth so nearby devices can find each other. Files still travel over the internet.",
+  "btDeniedTitle": "Bluetooth permission needed",
+  "btDeniedBody": "Allow \"Nearby devices\" for Burner in your system settings, then try again.",
+  "btUnsupportedTitle": "Bluetooth isn't available here",
+  "btUnsupportedBody": "You can still send to your own signed-in devices, or with a code or link.",
+  "turnOnBluetooth": "Turn on Bluetooth",
+  "errWrongCredentials": "Wrong email or password.",
+  "errEmailExists": "An account with this email already exists.",
+  "errInvalidEmail": "That email address is not valid.",
+  "errSignInDisabled": "Email/password sign-in is disabled in the Firebase console.",
+  "errTooManyAttempts": "Too many attempts. Try again later.",
+  "errUserDisabled": "This account has been disabled.",
+  "errPermissionDenied": "Permission denied. Check that the Firebase rules are deployed.",
+  "errNotFound": "Not found. The code may be wrong, expired or already burned.",
+  "errNotSignedIn": "You are not signed in.",
+  "errWeakPassword": "Password must be at least 6 characters.",
+  "errNetwork": "Network error. Check your connection and try again.",
+  "errEmptyDrop": "Add some text or at least one file.",
+  "errTextTooLong": "Text is too long (max {max} characters).",
+  "@errTextTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errTooManyFiles": "Too many files (max {max} per drop).",
+  "@errTooManyFiles": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errTtlTooLong": "Expiry can be at most 7 days.",
+  "errFileTooLarge": "\"{name}\" is larger than {mb} MB.",
+  "@errFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "trayOpen": "Open Burner",
+  "traySendFiles": "Send files…",
+  "trayReceive": "Receive a code",
+  "trayBeVisible": "Be visible nearby",
+  "trayStartAtLogin": "Start with Ubuntu",
+  "trayQuit": "Quit Burner",
+  "closeTitle": "Keep Burner in the top bar?",
+  "closeBody": "Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
+  "closeKeep": "Keep in top bar",
+  "closeQuit": "Quit"
+}

@@ -1,0 +1,889 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Burner';
+
+  @override
+  String get navSend => 'Send';
+
+  @override
+  String get navReceive => 'Receive';
+
+  @override
+  String get navMyDrops => 'My drops';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get signedInAs => 'Signed in as';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System default';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get tryAgain => 'Try again';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get codeCopied => 'Code copied';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get textCopied => 'Text copied';
+
+  @override
+  String get expired => 'Expired';
+
+  @override
+  String expiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return '$time left';
+  }
+
+  @override
+  String get ending => 'ending…';
+
+  @override
+  String durationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aTextNote => 'a text note';
+
+  @override
+  String joinAnd(String a, String b) {
+    return '$a and $b';
+  }
+
+  @override
+  String get contentText => 'text';
+
+  @override
+  String get setupTitle => 'Firebase is not configured';
+
+  @override
+  String get setupBody =>
+      'Copy config/firebase.env.example.json to config/firebase.env.json, fill in your project values, and run:';
+
+  @override
+  String get authWelcomeBack => 'Welcome back';
+
+  @override
+  String get authCreateTitle => 'Create your account';
+
+  @override
+  String get authSignInSubtitle =>
+      'Sign in to send and receive between your devices.';
+
+  @override
+  String get authSignUpSubtitle => 'One account for all your devices.';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get invalidEmail => 'Enter a valid email';
+
+  @override
+  String get passwordTooShort => 'At least 6 characters';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get haveAccount => 'Already have an account? Sign in';
+
+  @override
+  String get newHere => 'New here? Create an account';
+
+  @override
+  String get resetEnterEmail =>
+      'Enter your email first, then tap \"Forgot password?\".';
+
+  @override
+  String resetSent(String email) {
+    return 'Password reset email sent to $email';
+  }
+
+  @override
+  String get heroTitle => 'Move files between\nyour devices in seconds.';
+
+  @override
+  String get heroSubtitle =>
+      'Drop a file, get a code. Open it anywhere. Then it burns.';
+
+  @override
+  String get featureCodeTitle => 'Code, link or QR';
+
+  @override
+  String get featureCodeBody => 'Pick it up on any device, no cables.';
+
+  @override
+  String get featureNearbyTitle => 'Nearby';
+
+  @override
+  String get featureNearbyBody =>
+      'Find devices around you over Bluetooth, confirm with a code.';
+
+  @override
+  String get featureBurnTitle => 'Burns on its own';
+
+  @override
+  String get featureBurnBody =>
+      'Drops expire, and can vanish after the first open.';
+
+  @override
+  String get sendTitle => 'Send';
+
+  @override
+  String get sendSubtitleMobile =>
+      'Pick files or share them to Burner from any app.';
+
+  @override
+  String get sendSubtitleDesktop =>
+      'Drop files or text, then share a code, link or QR.';
+
+  @override
+  String get newDrop => 'New drop';
+
+  @override
+  String get dropZoneRelease => 'Release to add';
+
+  @override
+  String get dropZoneMobile => 'Choose files to send';
+
+  @override
+  String get dropZoneDesktop => 'Drag files here';
+
+  @override
+  String get dropZoneHintMobile =>
+      'Up to 100 MB each · or Share → Burner from any app';
+
+  @override
+  String get dropZoneHintDesktop => 'or browse · up to 100 MB each';
+
+  @override
+  String get browseFiles => 'Browse files';
+
+  @override
+  String filesSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get clearAll => 'Clear all';
+
+  @override
+  String removeFile(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get textLabel => 'Text (optional)';
+
+  @override
+  String get textHint => 'A note, link or snippet…';
+
+  @override
+  String get options => 'Options';
+
+  @override
+  String get expiresAfter => 'Expires after';
+
+  @override
+  String get publicLink => 'Public link';
+
+  @override
+  String get publicLinkHint =>
+      'Anyone with the link can open it once, without signing in.';
+
+  @override
+  String get burnAfterOpen => 'Burn after first open';
+
+  @override
+  String get burnHintPublic => 'Public links always burn when opened.';
+
+  @override
+  String get burnHint => 'Only the first device to open the code gets it.';
+
+  @override
+  String get creatingDrop => 'Creating drop…';
+
+  @override
+  String uploadingPercent(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
+  String get createPublicLink => 'Create public link';
+
+  @override
+  String createDrop(String duration) {
+    return 'Create drop · $duration';
+  }
+
+  @override
+  String get sendNearby => 'Send to a nearby device';
+
+  @override
+  String get nearbyPublicNote =>
+      'Nearby sends privately to one device. Turn off Public link to use it.';
+
+  @override
+  String get deliveredBurns => 'Delivered. It burns after they open it.';
+
+  @override
+  String addedShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Added $count shared files. Choose how to send.',
+      one: 'Added 1 shared file. Choose how to send.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skippedFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Skipped $count items that aren\'t files (folders aren\'t supported yet).',
+      one: 'Skipped 1 item that isn\'t a file (folders aren\'t supported yet).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filePickerError(String error) {
+    return 'Could not open the file picker: $error';
+  }
+
+  @override
+  String get dropReady => 'Drop ready';
+
+  @override
+  String get publicLinkReady => 'Public link ready';
+
+  @override
+  String get burnsAfterFirstOpen => 'Burns after first open';
+
+  @override
+  String get publicLinkOnce =>
+      'Anyone with the link can open it once, no sign-in needed.';
+
+  @override
+  String get setWebUrl => 'Set BURNER_WEB_URL to create public links.';
+
+  @override
+  String get copyCode => 'Copy code';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get qrLabel => 'QR code for this drop';
+
+  @override
+  String codeSemantics(String code) {
+    return 'Code $code';
+  }
+
+  @override
+  String get receiveTitle => 'Receive';
+
+  @override
+  String get receiveSubtitle =>
+      'Enter a code, paste a link, or let a nearby device find you.';
+
+  @override
+  String get pasteAndOpen => 'Paste and open';
+
+  @override
+  String get openDrop => 'Open drop';
+
+  @override
+  String get codeInvalid =>
+      'Enter a 6-character code like ABC-234, or paste a Burner link.';
+
+  @override
+  String noDropFound(String code) {
+    return 'No drop found for $code. It may have expired or already been burned.';
+  }
+
+  @override
+  String burnFailed(String error) {
+    return 'Could not burn this drop: $error';
+  }
+
+  @override
+  String get sectionNearby => 'Nearby';
+
+  @override
+  String savedTo(String path) {
+    return 'Saved to $path';
+  }
+
+  @override
+  String savedFile(String name) {
+    return 'Saved $name';
+  }
+
+  @override
+  String downloadedFile(String name) {
+    return 'Downloaded $name';
+  }
+
+  @override
+  String get sharedWithYou => 'Shared with you';
+
+  @override
+  String get burnedTitle => 'This drop is now burned';
+
+  @override
+  String get burnedBody =>
+      'Nobody else can open it. Save what you need before leaving this page.';
+
+  @override
+  String get textSection => 'Text';
+
+  @override
+  String get downloadAll => 'Download all';
+
+  @override
+  String downloadFile(String name) {
+    return 'Download $name';
+  }
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get historyTitle => 'My drops';
+
+  @override
+  String get historySubtitle => 'Everything you sent, and how it was used.';
+
+  @override
+  String get statSent => 'Sent';
+
+  @override
+  String get statUploaded => 'Uploaded';
+
+  @override
+  String get statReceived => 'Received';
+
+  @override
+  String get statDownloaded => 'Downloaded';
+
+  @override
+  String get noDropsTitle => 'No drops yet';
+
+  @override
+  String get noDropsBody =>
+      'Files and notes you send show up here until they expire.';
+
+  @override
+  String activeSection(int count) {
+    return 'Active · $count';
+  }
+
+  @override
+  String pastSection(int count) {
+    return 'Expired or burned · $count';
+  }
+
+  @override
+  String get cleanUp => 'Clean up';
+
+  @override
+  String get nothingToClean => 'Nothing to clean up';
+
+  @override
+  String removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count old drops',
+      one: 'Removed 1 old drop',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deletePublicTitle => 'Delete this public link?';
+
+  @override
+  String deleteDropTitle(String code) {
+    return 'Delete $code?';
+  }
+
+  @override
+  String get deleteBody =>
+      'The code stops working and its files are deleted. This cannot be undone.';
+
+  @override
+  String get dropDeleted => 'Drop deleted';
+
+  @override
+  String get statusBurned => 'Burned';
+
+  @override
+  String openedTimes(int count) {
+    return 'Opened $count×';
+  }
+
+  @override
+  String get burnOnOpen => 'Burn on open';
+
+  @override
+  String get showLink => 'Show link';
+
+  @override
+  String get showCode => 'Show code';
+
+  @override
+  String get nothingHere => 'Nothing here';
+
+  @override
+  String get linkUsedOrExpired =>
+      'This link has expired or was already opened.';
+
+  @override
+  String get linkJustOpened =>
+      'This link was just opened by someone else, or it expired.';
+
+  @override
+  String get openBurner => 'Open Burner';
+
+  @override
+  String get getBurner => 'Get Burner';
+
+  @override
+  String get someoneSentYou => 'Someone sent you a burner';
+
+  @override
+  String get opensOnce =>
+      'It opens only once. After you open it the link stops working, so open it on the device where you want to keep it.';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get publicBurned => 'The link no longer works.';
+
+  @override
+  String publicDownloadWithin(int minutes) {
+    return 'Download the files within $minutes minutes.';
+  }
+
+  @override
+  String get publicSaveBefore => 'Save what you need before leaving this page.';
+
+  @override
+  String get nearbyReceiveTitle => 'Receive from nearby';
+
+  @override
+  String get nearbyReceiveBody =>
+      'Let Burner devices around you find this one for 10 minutes.';
+
+  @override
+  String get beVisible => 'Be visible';
+
+  @override
+  String get visible => 'Visible';
+
+  @override
+  String visibleAs(String name) {
+    return 'Visible as $name';
+  }
+
+  @override
+  String get visibleBody =>
+      'Nearby Burner devices can ask to send you files. You always choose whether to accept.';
+
+  @override
+  String get visibleAccountOnly =>
+      'Your other signed-in devices can find this one. Turn on Bluetooth so people nearby can too.';
+
+  @override
+  String get visibleWeb =>
+      'Your other signed-in devices can find this one. To be found by people nearby, use the Burner app on Ubuntu or Android.';
+
+  @override
+  String get stop => 'Stop';
+
+  @override
+  String receivingFrom(String name) {
+    return 'Receiving from $name';
+  }
+
+  @override
+  String get receivingBody =>
+      'It opens here automatically when the upload finishes.';
+
+  @override
+  String get deviceName => 'Device name';
+
+  @override
+  String get deviceDefaultPhone => 'Android phone';
+
+  @override
+  String get deviceDefaultComputer => 'Ubuntu computer';
+
+  @override
+  String get deviceDefaultBrowser => 'Web browser';
+
+  @override
+  String get deviceNameLabel => 'Shown to nearby devices';
+
+  @override
+  String get deviceNameHelper => 'Your account email is shown next to it.';
+
+  @override
+  String wantsToSend(String name, String what) {
+    return '$name wants to send you $what';
+  }
+
+  @override
+  String filesWithSize(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0 ($size)';
+  }
+
+  @override
+  String acceptOnlyIf(String name) {
+    return 'Accept only if $name shows this same code.';
+  }
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String checkCodeSemantics(String digits) {
+    return 'Check code $digits';
+  }
+
+  @override
+  String get nearbySendTitle => 'Send to a nearby device';
+
+  @override
+  String get nearbySendBody =>
+      'Your signed-in devices and Burner devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.';
+
+  @override
+  String get nearbyEmptyHint =>
+      'On the other device, open Burner → Receive → Be visible.';
+
+  @override
+  String get findWithBluetooth => 'Find with Bluetooth';
+
+  @override
+  String get findWithBluetoothHint =>
+      'Chrome and Edge can find Burner devices around you. Pick one in the browser\'s list.';
+
+  @override
+  String get sectionYourDevices => 'Your devices';
+
+  @override
+  String get sectionAround => 'Around you';
+
+  @override
+  String get proximityVeryClose => 'Very close';
+
+  @override
+  String get proximityClose => 'Close';
+
+  @override
+  String get proximityInRange => 'In range';
+
+  @override
+  String get proximityYourDevice => 'Your device';
+
+  @override
+  String waitingFor(String name) {
+    return 'Waiting for $name';
+  }
+
+  @override
+  String checkThat(String name) {
+    return 'Check that $name shows this code, then tap Accept there.';
+  }
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get acceptedSending => 'Accepted, sending…';
+
+  @override
+  String get preparing => 'Preparing';
+
+  @override
+  String percentUploaded(int percent) {
+    return '$percent% uploaded';
+  }
+
+  @override
+  String sentTo(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String get openingOnTheirScreen => 'It\'s opening on their screen now.';
+
+  @override
+  String declinedBy(String name) {
+    return '$name declined';
+  }
+
+  @override
+  String get nothingUploaded => 'Nothing was uploaded.';
+
+  @override
+  String get chooseAnother => 'Choose another device';
+
+  @override
+  String get couldntSend => 'Couldn\'t send';
+
+  @override
+  String get somethingWrong => 'Something went wrong.';
+
+  @override
+  String get theOtherDevice => 'the other device';
+
+  @override
+  String noAnswer(String name) {
+    return 'No answer from $name. The request expired.';
+  }
+
+  @override
+  String get senderCancelled => 'The sender cancelled.';
+
+  @override
+  String get btOffTitle => 'Bluetooth is off';
+
+  @override
+  String get btOffBody =>
+      'Turn on Bluetooth so nearby devices can find each other. Files still travel over the internet.';
+
+  @override
+  String get btDeniedTitle => 'Bluetooth permission needed';
+
+  @override
+  String get btDeniedBody =>
+      'Allow \"Nearby devices\" for Burner in your system settings, then try again.';
+
+  @override
+  String get btUnsupportedTitle => 'Bluetooth isn\'t available here';
+
+  @override
+  String get btUnsupportedBody =>
+      'You can still send to your own signed-in devices, or with a code or link.';
+
+  @override
+  String get turnOnBluetooth => 'Turn on Bluetooth';
+
+  @override
+  String get errWrongCredentials => 'Wrong email or password.';
+
+  @override
+  String get errEmailExists => 'An account with this email already exists.';
+
+  @override
+  String get errInvalidEmail => 'That email address is not valid.';
+
+  @override
+  String get errSignInDisabled =>
+      'Email/password sign-in is disabled in the Firebase console.';
+
+  @override
+  String get errTooManyAttempts => 'Too many attempts. Try again later.';
+
+  @override
+  String get errUserDisabled => 'This account has been disabled.';
+
+  @override
+  String get errPermissionDenied =>
+      'Permission denied. Check that the Firebase rules are deployed.';
+
+  @override
+  String get errNotFound =>
+      'Not found. The code may be wrong, expired or already burned.';
+
+  @override
+  String get errNotSignedIn => 'You are not signed in.';
+
+  @override
+  String get errWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get errNetwork =>
+      'Network error. Check your connection and try again.';
+
+  @override
+  String get errEmptyDrop => 'Add some text or at least one file.';
+
+  @override
+  String errTextTooLong(int max) {
+    return 'Text is too long (max $max characters).';
+  }
+
+  @override
+  String errTooManyFiles(int max) {
+    return 'Too many files (max $max per drop).';
+  }
+
+  @override
+  String get errTtlTooLong => 'Expiry can be at most 7 days.';
+
+  @override
+  String errFileTooLarge(String name, int mb) {
+    return '\"$name\" is larger than $mb MB.';
+  }
+
+  @override
+  String get trayOpen => 'Open Burner';
+
+  @override
+  String get traySendFiles => 'Send files…';
+
+  @override
+  String get trayReceive => 'Receive a code';
+
+  @override
+  String get trayBeVisible => 'Be visible nearby';
+
+  @override
+  String get trayStartAtLogin => 'Start with Ubuntu';
+
+  @override
+  String get trayQuit => 'Quit Burner';
+
+  @override
+  String get closeTitle => 'Keep Burner in the top bar?';
+
+  @override
+  String get closeBody =>
+      'Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.';
+
+  @override
+  String get closeKeep => 'Keep in top bar';
+
+  @override
+  String get closeQuit => 'Quit';
+}

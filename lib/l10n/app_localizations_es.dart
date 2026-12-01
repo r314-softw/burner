@@ -1,0 +1,894 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Burner';
+
+  @override
+  String get navSend => 'Enviar';
+
+  @override
+  String get navReceive => 'Recibir';
+
+  @override
+  String get navMyDrops => 'Mis envíos';
+
+  @override
+  String get account => 'Cuenta';
+
+  @override
+  String get signedInAs => 'Sesión iniciada como';
+
+  @override
+  String get signOut => 'Cerrar sesión';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Predeterminado del sistema';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get close => 'Cerrar';
+
+  @override
+  String get delete => 'Eliminar';
+
+  @override
+  String get retry => 'Reintentar';
+
+  @override
+  String get tryAgain => 'Intentar de nuevo';
+
+  @override
+  String get done => 'Listo';
+
+  @override
+  String get save => 'Guardar';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get refresh => 'Actualizar';
+
+  @override
+  String get codeCopied => 'Código copiado';
+
+  @override
+  String get linkCopied => 'Enlace copiado';
+
+  @override
+  String get textCopied => 'Texto copiado';
+
+  @override
+  String get expired => 'Caducado';
+
+  @override
+  String expiresIn(String time) {
+    return 'Caduca en $time';
+  }
+
+  @override
+  String timeLeft(String time) {
+    return 'Quedan $time';
+  }
+
+  @override
+  String get ending => 'terminando…';
+
+  @override
+  String durationMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas',
+      one: '1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String durationDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String fileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aTextNote => 'una nota de texto';
+
+  @override
+  String joinAnd(String a, String b) {
+    return '$a y $b';
+  }
+
+  @override
+  String get contentText => 'texto';
+
+  @override
+  String get setupTitle => 'Firebase no está configurado';
+
+  @override
+  String get setupBody =>
+      'Copia config/firebase.env.example.json a config/firebase.env.json, completa los valores de tu proyecto y ejecuta:';
+
+  @override
+  String get authWelcomeBack => 'Te damos la bienvenida';
+
+  @override
+  String get authCreateTitle => 'Crea tu cuenta';
+
+  @override
+  String get authSignInSubtitle =>
+      'Inicia sesión para enviar y recibir entre tus dispositivos.';
+
+  @override
+  String get authSignUpSubtitle => 'Una cuenta para todos tus dispositivos.';
+
+  @override
+  String get email => 'Correo electrónico';
+
+  @override
+  String get password => 'Contraseña';
+
+  @override
+  String get showPassword => 'Mostrar contraseña';
+
+  @override
+  String get hidePassword => 'Ocultar contraseña';
+
+  @override
+  String get invalidEmail => 'Introduce un correo válido';
+
+  @override
+  String get passwordTooShort => 'Al menos 6 caracteres';
+
+  @override
+  String get forgotPassword => '¿Olvidaste tu contraseña?';
+
+  @override
+  String get signIn => 'Iniciar sesión';
+
+  @override
+  String get createAccount => 'Crear cuenta';
+
+  @override
+  String get haveAccount => '¿Ya tienes cuenta? Inicia sesión';
+
+  @override
+  String get newHere => '¿Eres nuevo? Crea una cuenta';
+
+  @override
+  String get resetEnterEmail =>
+      'Primero escribe tu correo y luego toca «¿Olvidaste tu contraseña?».';
+
+  @override
+  String resetSent(String email) {
+    return 'Te enviamos un correo para restablecer la contraseña a $email';
+  }
+
+  @override
+  String get heroTitle => 'Mueve archivos entre\ntus dispositivos en segundos.';
+
+  @override
+  String get heroSubtitle =>
+      'Suelta un archivo, recibe un código. Ábrelo donde quieras. Luego se quema.';
+
+  @override
+  String get featureCodeTitle => 'Código, enlace o QR';
+
+  @override
+  String get featureCodeBody =>
+      'Recógelo en cualquier dispositivo, sin cables.';
+
+  @override
+  String get featureNearbyTitle => 'Cerca';
+
+  @override
+  String get featureNearbyBody =>
+      'Encuentra dispositivos a tu alrededor por Bluetooth y confirma con un código.';
+
+  @override
+  String get featureBurnTitle => 'Se quema solo';
+
+  @override
+  String get featureBurnBody =>
+      'Los envíos caducan y pueden desaparecer tras la primera apertura.';
+
+  @override
+  String get sendTitle => 'Enviar';
+
+  @override
+  String get sendSubtitleMobile =>
+      'Elige archivos o compártelos con Burner desde cualquier app.';
+
+  @override
+  String get sendSubtitleDesktop =>
+      'Suelta archivos o texto y comparte un código, enlace o QR.';
+
+  @override
+  String get newDrop => 'Nuevo envío';
+
+  @override
+  String get dropZoneRelease => 'Suelta para añadir';
+
+  @override
+  String get dropZoneMobile => 'Elige archivos para enviar';
+
+  @override
+  String get dropZoneDesktop => 'Arrastra archivos aquí';
+
+  @override
+  String get dropZoneHintMobile =>
+      'Hasta 100 MB cada uno · o Compartir → Burner desde cualquier app';
+
+  @override
+  String get dropZoneHintDesktop => 'o busca · hasta 100 MB cada uno';
+
+  @override
+  String get browseFiles => 'Buscar archivos';
+
+  @override
+  String filesSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0 · $size';
+  }
+
+  @override
+  String get clearAll => 'Quitar todo';
+
+  @override
+  String removeFile(String name) {
+    return 'Quitar $name';
+  }
+
+  @override
+  String get textLabel => 'Texto (opcional)';
+
+  @override
+  String get textHint => 'Una nota, enlace o fragmento…';
+
+  @override
+  String get options => 'Opciones';
+
+  @override
+  String get expiresAfter => 'Caduca después de';
+
+  @override
+  String get publicLink => 'Enlace público';
+
+  @override
+  String get publicLinkHint =>
+      'Cualquiera con el enlace puede abrirlo una vez, sin iniciar sesión.';
+
+  @override
+  String get burnAfterOpen => 'Quemar tras la primera apertura';
+
+  @override
+  String get burnHintPublic =>
+      'Los enlaces públicos siempre se queman al abrirse.';
+
+  @override
+  String get burnHint =>
+      'Solo el primer dispositivo que abra el código lo recibe.';
+
+  @override
+  String get creatingDrop => 'Creando envío…';
+
+  @override
+  String uploadingPercent(int percent) {
+    return 'Subiendo… $percent%';
+  }
+
+  @override
+  String get createPublicLink => 'Crear enlace público';
+
+  @override
+  String createDrop(String duration) {
+    return 'Crear envío · $duration';
+  }
+
+  @override
+  String get sendNearby => 'Enviar a un dispositivo cercano';
+
+  @override
+  String get nearbyPublicNote =>
+      'Cerca envía en privado a un dispositivo. Desactiva Enlace público para usarlo.';
+
+  @override
+  String get deliveredBurns => 'Entregado. Se quema cuando lo abran.';
+
+  @override
+  String addedShared(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se añadieron $count archivos compartidos. Elige cómo enviarlos.',
+      one: 'Se añadió 1 archivo compartido. Elige cómo enviarlo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String skippedFolders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se omitieron $count elementos que no son archivos (aún no se admiten carpetas).',
+      one:
+          'Se omitió 1 elemento que no es un archivo (aún no se admiten carpetas).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filePickerError(String error) {
+    return 'No se pudo abrir el selector de archivos: $error';
+  }
+
+  @override
+  String get dropReady => 'Envío listo';
+
+  @override
+  String get publicLinkReady => 'Enlace público listo';
+
+  @override
+  String get burnsAfterFirstOpen => 'Se quema tras la primera apertura';
+
+  @override
+  String get publicLinkOnce =>
+      'Cualquiera con el enlace puede abrirlo una vez, sin iniciar sesión.';
+
+  @override
+  String get setWebUrl =>
+      'Configura BURNER_WEB_URL para crear enlaces públicos.';
+
+  @override
+  String get copyCode => 'Copiar código';
+
+  @override
+  String get copyLink => 'Copiar enlace';
+
+  @override
+  String get qrLabel => 'Código QR de este envío';
+
+  @override
+  String codeSemantics(String code) {
+    return 'Código $code';
+  }
+
+  @override
+  String get receiveTitle => 'Recibir';
+
+  @override
+  String get receiveSubtitle =>
+      'Escribe un código, pega un enlace o deja que un dispositivo cercano te encuentre.';
+
+  @override
+  String get pasteAndOpen => 'Pegar y abrir';
+
+  @override
+  String get openDrop => 'Abrir envío';
+
+  @override
+  String get codeInvalid =>
+      'Escribe un código de 6 caracteres como ABC-234, o pega un enlace de Burner.';
+
+  @override
+  String noDropFound(String code) {
+    return 'No hay ningún envío con $code. Puede que haya caducado o ya se haya quemado.';
+  }
+
+  @override
+  String burnFailed(String error) {
+    return 'No se pudo quemar este envío: $error';
+  }
+
+  @override
+  String get sectionNearby => 'Cerca';
+
+  @override
+  String savedTo(String path) {
+    return 'Guardado en $path';
+  }
+
+  @override
+  String savedFile(String name) {
+    return 'Guardado $name';
+  }
+
+  @override
+  String downloadedFile(String name) {
+    return 'Descargado $name';
+  }
+
+  @override
+  String get sharedWithYou => 'Compartido contigo';
+
+  @override
+  String get burnedTitle => 'Este envío ya se quemó';
+
+  @override
+  String get burnedBody =>
+      'Nadie más puede abrirlo. Guarda lo que necesites antes de salir de esta página.';
+
+  @override
+  String get textSection => 'Texto';
+
+  @override
+  String get downloadAll => 'Descargar todo';
+
+  @override
+  String downloadFile(String name) {
+    return 'Descargar $name';
+  }
+
+  @override
+  String get saved => 'Guardado';
+
+  @override
+  String get historyTitle => 'Mis envíos';
+
+  @override
+  String get historySubtitle => 'Todo lo que enviaste y cómo se usó.';
+
+  @override
+  String get statSent => 'Enviados';
+
+  @override
+  String get statUploaded => 'Subidos';
+
+  @override
+  String get statReceived => 'Recibidos';
+
+  @override
+  String get statDownloaded => 'Descargados';
+
+  @override
+  String get noDropsTitle => 'Aún no hay envíos';
+
+  @override
+  String get noDropsBody =>
+      'Los archivos y notas que envíes aparecen aquí hasta que caduquen.';
+
+  @override
+  String activeSection(int count) {
+    return 'Activos · $count';
+  }
+
+  @override
+  String pastSection(int count) {
+    return 'Caducados o quemados · $count';
+  }
+
+  @override
+  String get cleanUp => 'Limpiar';
+
+  @override
+  String get nothingToClean => 'No hay nada que limpiar';
+
+  @override
+  String removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se eliminaron $count envíos antiguos',
+      one: 'Se eliminó 1 envío antiguo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get deletePublicTitle => '¿Eliminar este enlace público?';
+
+  @override
+  String deleteDropTitle(String code) {
+    return '¿Eliminar $code?';
+  }
+
+  @override
+  String get deleteBody =>
+      'El código deja de funcionar y sus archivos se eliminan. No se puede deshacer.';
+
+  @override
+  String get dropDeleted => 'Envío eliminado';
+
+  @override
+  String get statusBurned => 'Quemado';
+
+  @override
+  String openedTimes(int count) {
+    return 'Abierto $count×';
+  }
+
+  @override
+  String get burnOnOpen => 'Se quema al abrir';
+
+  @override
+  String get showLink => 'Mostrar enlace';
+
+  @override
+  String get showCode => 'Mostrar código';
+
+  @override
+  String get nothingHere => 'No hay nada aquí';
+
+  @override
+  String get linkUsedOrExpired => 'Este enlace caducó o ya se abrió.';
+
+  @override
+  String get linkJustOpened => 'Alguien acaba de abrir este enlace, o caducó.';
+
+  @override
+  String get openBurner => 'Abrir Burner';
+
+  @override
+  String get getBurner => 'Obtener Burner';
+
+  @override
+  String get someoneSentYou => 'Alguien te envió un burner';
+
+  @override
+  String get opensOnce =>
+      'Solo se abre una vez. Después el enlace deja de funcionar, así que ábrelo en el dispositivo donde quieras guardarlo.';
+
+  @override
+  String get open => 'Abrir';
+
+  @override
+  String get publicBurned => 'El enlace ya no funciona.';
+
+  @override
+  String publicDownloadWithin(int minutes) {
+    return 'Descarga los archivos en los próximos $minutes minutos.';
+  }
+
+  @override
+  String get publicSaveBefore =>
+      'Guarda lo que necesites antes de salir de esta página.';
+
+  @override
+  String get nearbyReceiveTitle => 'Recibir de cerca';
+
+  @override
+  String get nearbyReceiveBody =>
+      'Deja que los dispositivos Burner a tu alrededor encuentren este durante 10 minutos.';
+
+  @override
+  String get beVisible => 'Hacerse visible';
+
+  @override
+  String get visible => 'Visible';
+
+  @override
+  String visibleAs(String name) {
+    return 'Visible como $name';
+  }
+
+  @override
+  String get visibleBody =>
+      'Los dispositivos Burner cercanos pueden pedir enviarte archivos. Tú siempre decides si aceptar.';
+
+  @override
+  String get visibleAccountOnly =>
+      'Tus otros dispositivos con sesión iniciada pueden encontrar este. Activa el Bluetooth para que también puedan las personas cercanas.';
+
+  @override
+  String get visibleWeb =>
+      'Tus otros dispositivos con sesión iniciada pueden encontrar este. Para que te encuentren personas cercanas, usa la app de Burner en Ubuntu o Android.';
+
+  @override
+  String get stop => 'Detener';
+
+  @override
+  String receivingFrom(String name) {
+    return 'Recibiendo de $name';
+  }
+
+  @override
+  String get receivingBody =>
+      'Se abrirá aquí automáticamente cuando termine la subida.';
+
+  @override
+  String get deviceName => 'Nombre del dispositivo';
+
+  @override
+  String get deviceDefaultPhone => 'Teléfono Android';
+
+  @override
+  String get deviceDefaultComputer => 'Ordenador Ubuntu';
+
+  @override
+  String get deviceDefaultBrowser => 'Navegador web';
+
+  @override
+  String get deviceNameLabel => 'Visible para dispositivos cercanos';
+
+  @override
+  String get deviceNameHelper => 'Tu correo de la cuenta se muestra al lado.';
+
+  @override
+  String wantsToSend(String name, String what) {
+    return '$name quiere enviarte $what';
+  }
+
+  @override
+  String filesWithSize(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0 ($size)';
+  }
+
+  @override
+  String acceptOnlyIf(String name) {
+    return 'Acepta solo si $name muestra este mismo código.';
+  }
+
+  @override
+  String get decline => 'Rechazar';
+
+  @override
+  String get accept => 'Aceptar';
+
+  @override
+  String checkCodeSemantics(String digits) {
+    return 'Código de verificación $digits';
+  }
+
+  @override
+  String get nearbySendTitle => 'Enviar a un dispositivo cercano';
+
+  @override
+  String get nearbySendBody =>
+      'Tus dispositivos con sesión iniciada y los dispositivos Burner cercanos con «Hacerse visible» activado. El Bluetooth solo los encuentra; los archivos viajan por internet, cifrados.';
+
+  @override
+  String get nearbyEmptyHint =>
+      'En el otro dispositivo, abre Burner → Recibir → Hacerse visible.';
+
+  @override
+  String get findWithBluetooth => 'Buscar con Bluetooth';
+
+  @override
+  String get findWithBluetoothHint =>
+      'Chrome y Edge pueden encontrar dispositivos Burner a tu alrededor. Elige uno en la lista del navegador.';
+
+  @override
+  String get sectionYourDevices => 'Tus dispositivos';
+
+  @override
+  String get sectionAround => 'A tu alrededor';
+
+  @override
+  String get proximityVeryClose => 'Muy cerca';
+
+  @override
+  String get proximityClose => 'Cerca';
+
+  @override
+  String get proximityInRange => 'Al alcance';
+
+  @override
+  String get proximityYourDevice => 'Tu dispositivo';
+
+  @override
+  String waitingFor(String name) {
+    return 'Esperando a $name';
+  }
+
+  @override
+  String checkThat(String name) {
+    return 'Comprueba que $name muestre este código y toca Aceptar allí.';
+  }
+
+  @override
+  String get cancelRequest => 'Cancelar solicitud';
+
+  @override
+  String get acceptedSending => 'Aceptado, enviando…';
+
+  @override
+  String get preparing => 'Preparando';
+
+  @override
+  String percentUploaded(int percent) {
+    return '$percent% subido';
+  }
+
+  @override
+  String sentTo(String name) {
+    return 'Enviado a $name';
+  }
+
+  @override
+  String get openingOnTheirScreen => 'Ya se está abriendo en su pantalla.';
+
+  @override
+  String declinedBy(String name) {
+    return '$name rechazó';
+  }
+
+  @override
+  String get nothingUploaded => 'No se subió nada.';
+
+  @override
+  String get chooseAnother => 'Elegir otro dispositivo';
+
+  @override
+  String get couldntSend => 'No se pudo enviar';
+
+  @override
+  String get somethingWrong => 'Algo salió mal.';
+
+  @override
+  String get theOtherDevice => 'el otro dispositivo';
+
+  @override
+  String noAnswer(String name) {
+    return '$name no respondió. La solicitud caducó.';
+  }
+
+  @override
+  String get senderCancelled => 'El remitente canceló.';
+
+  @override
+  String get btOffTitle => 'El Bluetooth está desactivado';
+
+  @override
+  String get btOffBody =>
+      'Activa el Bluetooth para que los dispositivos cercanos se encuentren. Los archivos siguen viajando por internet.';
+
+  @override
+  String get btDeniedTitle => 'Se necesita permiso de Bluetooth';
+
+  @override
+  String get btDeniedBody =>
+      'Permite «Dispositivos cercanos» para Burner en los ajustes del sistema y vuelve a intentarlo.';
+
+  @override
+  String get btUnsupportedTitle => 'El Bluetooth no está disponible aquí';
+
+  @override
+  String get btUnsupportedBody =>
+      'Aún puedes enviar a tus propios dispositivos con sesión iniciada, o con un código o enlace.';
+
+  @override
+  String get turnOnBluetooth => 'Activar Bluetooth';
+
+  @override
+  String get errWrongCredentials => 'Correo o contraseña incorrectos.';
+
+  @override
+  String get errEmailExists => 'Ya existe una cuenta con este correo.';
+
+  @override
+  String get errInvalidEmail => 'Ese correo no es válido.';
+
+  @override
+  String get errSignInDisabled =>
+      'El inicio de sesión con correo y contraseña está desactivado en la consola de Firebase.';
+
+  @override
+  String get errTooManyAttempts => 'Demasiados intentos. Inténtalo más tarde.';
+
+  @override
+  String get errUserDisabled => 'Esta cuenta está desactivada.';
+
+  @override
+  String get errPermissionDenied =>
+      'Permiso denegado. Comprueba que las reglas de Firebase estén desplegadas.';
+
+  @override
+  String get errNotFound =>
+      'No encontrado. El código puede ser incorrecto, haber caducado o ya haberse quemado.';
+
+  @override
+  String get errNotSignedIn => 'No has iniciado sesión.';
+
+  @override
+  String get errWeakPassword =>
+      'La contraseña debe tener al menos 6 caracteres.';
+
+  @override
+  String get errNetwork =>
+      'Error de red. Comprueba tu conexión e inténtalo de nuevo.';
+
+  @override
+  String get errEmptyDrop => 'Añade texto o al menos un archivo.';
+
+  @override
+  String errTextTooLong(int max) {
+    return 'El texto es demasiado largo (máx. $max caracteres).';
+  }
+
+  @override
+  String errTooManyFiles(int max) {
+    return 'Demasiados archivos (máx. $max por envío).';
+  }
+
+  @override
+  String get errTtlTooLong => 'La caducidad puede ser de 7 días como máximo.';
+
+  @override
+  String errFileTooLarge(String name, int mb) {
+    return '«$name» supera los $mb MB.';
+  }
+
+  @override
+  String get trayOpen => 'Abrir Burner';
+
+  @override
+  String get traySendFiles => 'Enviar archivos…';
+
+  @override
+  String get trayReceive => 'Recibir un código';
+
+  @override
+  String get trayBeVisible => 'Visible para cercanos';
+
+  @override
+  String get trayStartAtLogin => 'Iniciar con Ubuntu';
+
+  @override
+  String get trayQuit => 'Salir de Burner';
+
+  @override
+  String get closeTitle => '¿Mantener Burner en la barra superior?';
+
+  @override
+  String get closeBody =>
+      'Burner puede seguir funcionando en la barra superior para que lo abras cuando quieras y sigas visible para dispositivos cercanos.';
+
+  @override
+  String get closeKeep => 'Mantener en la barra';
+
+  @override
+  String get closeQuit => 'Salir';
+}
