@@ -49,9 +49,18 @@ class DropRequest {
 }
 
 /// Thrown for input that the rules would reject anyway.
+enum DropProblem { empty, textTooLong, tooManyFiles, ttlTooLong, fileTooLarge }
+
+/// Thrown for input that the rules would reject anyway. The UI turns
+/// [problem] into a localized sentence; [message] is an English fallback.
 class DropValidationException implements Exception {
-  const DropValidationException(this.message);
+  const DropValidationException(this.problem, this.message, {this.fileName});
+  final DropProblem problem;
   final String message;
+
+  /// The offending file for [DropProblem.fileTooLarge].
+  final String? fileName;
+
   @override
   String toString() => message;
 }
@@ -103,18 +112,18 @@ class DropService {
     final uid = _uid;
     final text = request.text.trim();
     if (request.isEmpty) {
-      throw const DropValidationException('Add some text or at least one file.');
+      throw const DropValidationException(DropProblem.empty, 'Add some text or at least one file.');
     }
     if (text.length > DropLimits.maxTextChars) {
-      throw const DropValidationException(
+      throw const DropValidationException(DropProblem.textTooLong,
           'Text is too long (max ${DropLimits.maxTextChars} characters).');
     }
     if (request.files.length > DropLimits.maxFiles) {
-      throw const DropValidationException(
+      throw const DropValidationException(DropProblem.tooManyFiles,
           'Too many files (max ${DropLimits.maxFiles} per drop).');
     }
     if (request.ttl > DropLimits.maxTtl) {
-      throw const DropValidationException('Expiry can be at most 7 days.');
+      throw const DropValidationException(DropProblem.ttlTooLong, 'Expiry can be at most 7 days.');
     }
 
     final sizes = <int>[];
@@ -122,7 +131,10 @@ class DropService {
       final size = await file.length();
       if (size > DropLimits.maxFileBytes) {
         throw DropValidationException(
-            '"${file.name}" is larger than ${DropLimits.maxFileBytes ~/ (1024 * 1024)} MB.');
+          DropProblem.fileTooLarge,
+          '"${file.name}" is larger than ${DropLimits.maxFileBytes ~/ (1024 * 1024)} MB.',
+          fileName: file.name,
+        );
       }
       sizes.add(size);
     }

@@ -4,7 +4,9 @@ import '../config/features.dart';
 import 'errors.dart';
 import 'services_scope.dart';
 import 'splash_screen.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
+import 'widgets/language_menu.dart';
 import 'widgets/ui_kit.dart';
 
 /// Email + password sign in / sign up.
@@ -45,7 +47,7 @@ class _AuthScreenState extends State<AuthScreen> {
         await auth.signIn(_email.text, _password.text);
       }
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -54,14 +56,14 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> _resetPassword() async {
     final email = _email.text.trim();
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _error = 'Enter your email first, then tap "Forgot password".');
+      setState(() => _error = context.l10n.resetEnterEmail);
       return;
     }
     try {
       await ServicesScope.of(context).auth.sendPasswordReset(email);
-      if (mounted) showMessage(context, 'Password reset email sent to $email');
+      if (mounted) showMessage(context, context.l10n.resetSent(email));
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     }
   }
 
@@ -72,20 +74,25 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!wide) {
       return Scaffold(
         body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Space.xl),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Column(
-                  children: [
-                    const _Logo(size: 72),
-                    const SizedBox(height: Space.xl),
-                    form,
-                  ],
+          child: Stack(
+            children: [
+              Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(Space.xl),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      children: [
+                        const PopIn(child: Floating(child: _Logo(size: 72))),
+                        const SizedBox(height: Space.xl),
+                        form,
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+              const Positioned(top: Space.sm, right: Space.sm, child: LanguageMenuButton()),
+            ],
           ),
         ),
       );
@@ -97,14 +104,19 @@ class _AuthScreenState extends State<AuthScreen> {
           Expanded(
             flex: 4,
             child: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Space.xxl),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: form,
+              child: Stack(
+                children: [
+                  Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(Space.xxl),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 400),
+                        child: form,
+                      ),
+                    ),
                   ),
-                ),
+                  const Positioned(top: Space.md, right: Space.md, child: LanguageMenuButton()),
+                ],
               ),
             ),
           ),
@@ -116,19 +128,17 @@ class _AuthScreenState extends State<AuthScreen> {
   Widget _buildForm(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
+    final l = context.l10n;
     return Form(
       key: _form,
       child: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: StaggeredColumn(
           children: [
-            Text(_signUp ? 'Create your account' : 'Welcome back',
+            Text(_signUp ? l.authCreateTitle : l.authWelcomeBack,
                 style: t.headlineMedium, textAlign: TextAlign.center),
             const SizedBox(height: Space.sm),
             Text(
-              _signUp
-                  ? 'One account for all your devices.'
-                  : 'Sign in to send and receive between your devices.',
+              _signUp ? l.authSignUpSubtitle : l.authSignInSubtitle,
               style: t.bodyMedium?.copyWith(color: c.textMuted),
               textAlign: TextAlign.center,
             ),
@@ -138,11 +148,11 @@ class _AuthScreenState extends State<AuthScreen> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.alternate_email_rounded),
+              decoration: InputDecoration(
+                labelText: l.email,
+                prefixIcon: const Icon(Icons.alternate_email_rounded),
               ),
-              validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
+              validator: (v) => (v == null || !v.contains('@')) ? l.invalidEmail : null,
             ),
             const SizedBox(height: Space.md),
             TextFormField(
@@ -152,22 +162,22 @@ class _AuthScreenState extends State<AuthScreen> {
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _busy ? null : _submit(),
               decoration: InputDecoration(
-                labelText: 'Password',
+                labelText: l.password,
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 suffixIcon: IconButton(
-                  tooltip: _obscure ? 'Show password' : 'Hide password',
+                  tooltip: _obscure ? l.showPassword : l.hidePassword,
                   icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
               ),
-              validator: (v) => (v == null || v.length < 6) ? 'At least 6 characters' : null,
+              validator: (v) => (v == null || v.length < 6) ? l.passwordTooShort : null,
             ),
             if (!_signUp)
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: _busy ? null : _resetPassword,
-                  child: const Text('Forgot password?'),
+                  child: Text(l.forgotPassword),
                 ),
               )
             else
@@ -196,24 +206,23 @@ class _AuthScreenState extends State<AuthScreen> {
                     ),
             ),
             GradientButton(
-              label: _signUp ? 'Create account' : 'Sign in',
+              label: _signUp ? l.createAccount : l.signIn,
               busy: _busy,
               onPressed: _submit,
             ),
-            if (Features.signUpEnabled) ...[
-              const SizedBox(height: Space.md),
-              TextButton(
+            if (Features.signUpEnabled)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.md),
+                child: TextButton(
                 onPressed: _busy
                     ? null
                     : () => setState(() {
                           _signUp = !_signUp;
                           _error = null;
                         }),
-                child: Text(_signUp
-                    ? 'Already have an account? Sign in'
-                    : 'New here? Create an account'),
+                child: Text(_signUp ? l.haveAccount : l.newHere),
               ),
-            ],
+              ),
           ],
         ),
       ),
@@ -248,6 +257,7 @@ class _BrandPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     const ink = Color(0xFFF7F1EC);
     const muted = Color(0xFFC9B9AE);
     return Container(
@@ -260,15 +270,10 @@ class _BrandPanel extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Positioned(
+          const Positioned(
             right: -120,
             bottom: -120,
-            child: ExcludeSemantics(
-              child: Opacity(
-                opacity: 0.08,
-                child: const BurnerFlame(size: 520),
-              ),
-            ),
+            child: ExcludeSemantics(child: _BreathingFlame()),
           ),
           SafeArea(
             child: Padding(
@@ -280,30 +285,35 @@ class _BrandPanel extends StatelessWidget {
                     children: [
                       const _Logo(size: 44),
                       const SizedBox(width: Space.md),
-                      Text('Burner',
+                      Text(l.appTitle,
                           style: t.titleLarge?.copyWith(color: ink, fontWeight: FontWeight.w700)),
                     ],
                   ),
                   const Spacer(),
-                  Text(
-                    'Move files between\nyour devices in seconds.',
-                    style: t.displaySmall?.copyWith(color: ink, height: 1.15),
+                  FadeSlideIn(
+                    rise: 32,
+                    child: Text(
+                      l.heroTitle,
+                      style: t.displaySmall?.copyWith(color: ink, height: 1.15),
+                    ),
                   ),
                   const SizedBox(height: Space.lg),
-                  Text(
-                    'Drop a file, get a code. Open it anywhere. '
-                    'Then it burns.',
-                    style: t.titleMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+                  FadeSlideIn(
+                    index: 1,
+                    child: Text(
+                      l.heroSubtitle,
+                      style: t.titleMedium?.copyWith(color: muted, fontWeight: FontWeight.w400),
+                    ),
                   ),
                   const SizedBox(height: Space.xxl),
-                  for (final (icon, title, body) in const [
-                    (Icons.bolt_rounded, 'Code, link or QR', 'Pick it up on any device, no cables.'),
-                    (Icons.bluetooth_searching_rounded, 'Nearby',
-                        'Find devices around you over Bluetooth, confirm with a code.'),
-                    (Icons.local_fire_department_rounded, 'Burns on its own',
-                        'Drops expire, and can vanish after the first open.'),
-                  ])
-                    Padding(
+                  for (final (i, (icon, title, body)) in [
+                    (Icons.bolt_rounded, l.featureCodeTitle, l.featureCodeBody),
+                    (Icons.bluetooth_searching_rounded, l.featureNearbyTitle, l.featureNearbyBody),
+                    (Icons.local_fire_department_rounded, l.featureBurnTitle, l.featureBurnBody),
+                  ].indexed)
+                    FadeSlideIn(
+                      index: 2 + i,
+                      child: Padding(
                       padding: const EdgeInsets.only(bottom: Space.lg),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -330,6 +340,7 @@ class _BrandPanel extends StatelessWidget {
                         ],
                       ),
                     ),
+                    ),
                   const Spacer(),
                 ],
               ),
@@ -337,6 +348,50 @@ class _BrandPanel extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The large background flame on the sign-in panel: slowly glows and drifts.
+class _BreathingFlame extends StatefulWidget {
+  const _BreathingFlame();
+
+  @override
+  State<_BreathingFlame> createState() => _BreathingFlameState();
+}
+
+class _BreathingFlameState extends State<_BreathingFlame> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(seconds: 6));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context)) {
+      _c.value = 0.5;
+    } else if (!_c.isAnimating) {
+      _c.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      child: const BurnerFlame(size: 520),
+      builder: (context, child) {
+        final v = Curves.easeInOut.transform(_c.value);
+        return Opacity(
+          opacity: 0.06 + 0.05 * v,
+          child: Transform.scale(scale: 0.97 + 0.05 * v, child: child),
+        );
+      },
     );
   }
 }

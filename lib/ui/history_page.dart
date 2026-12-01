@@ -5,6 +5,7 @@ import '../util/codes.dart';
 import '../util/format.dart';
 import 'errors.dart';
 import 'services_scope.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/share_card.dart';
 import 'widgets/ui_kit.dart';
@@ -43,7 +44,7 @@ class HistoryPageState extends State<HistoryPage> {
         _usage = results[1] as UsageStats;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -54,21 +55,20 @@ class HistoryPageState extends State<HistoryPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(drop.isPublic
-            ? 'Delete this public link?'
-            : 'Delete ${DropCodes.format(drop.code)}?'),
-        content: const Text(
-            'The code stops working and its files are deleted. This cannot be undone.'),
+            ? context.l10n.deletePublicTitle
+            : context.l10n.deleteDropTitle(DropCodes.format(drop.code))),
+        content: Text(context.l10n.deleteBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: Text(context.l10n.cancel)),
           FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: BurnerColors.of(context).danger,
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: Text(context.l10n.delete)),
         ],
       ),
     );
@@ -77,9 +77,9 @@ class HistoryPageState extends State<HistoryPage> {
       await ServicesScope.of(context).drops.delete(drop);
       if (!mounted) return;
       setState(() => _drops?.remove(drop));
-      showMessage(context, 'Drop deleted');
+      showMessage(context, context.l10n.dropDeleted);
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     }
   }
 
@@ -88,10 +88,10 @@ class HistoryPageState extends State<HistoryPage> {
       final removed = await ServicesScope.of(context).drops.cleanup();
       if (!mounted) return;
       showMessage(context,
-          removed == 0 ? 'Nothing to clean up' : 'Removed $removed old drop(s)');
+          removed == 0 ? context.l10n.nothingToClean : context.l10n.removedOld(removed));
       await refresh();
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     }
   }
 
@@ -100,6 +100,7 @@ class HistoryPageState extends State<HistoryPage> {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     final drops = _drops;
+    final l = context.l10n;
     final inactive = drops?.where((d) => !d.isActive()).length ?? 0;
     final active = drops?.where((d) => d.isActive()).toList() ?? const <Drop>[];
     final past = drops?.where((d) => !d.isActive()).toList() ?? const <Drop>[];
@@ -127,14 +128,13 @@ class HistoryPageState extends State<HistoryPage> {
         padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
         children: [
           ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: StaggeredColumn(
               children: [
                 PageHeader(
-                  title: 'My drops',
-                  subtitle: 'Everything you sent, and how it was used.',
+                  title: l.historyTitle,
+                  subtitle: l.historySubtitle,
                   trailing: IconButton(
-                    tooltip: 'Refresh',
+                    tooltip: l.refresh,
                     onPressed: _loading ? null : refresh,
                     icon: _loading
                         ? const SizedBox.square(
@@ -158,32 +158,32 @@ class HistoryPageState extends State<HistoryPage> {
                         Icon(Icons.error_outline_rounded, color: c.danger),
                         const SizedBox(width: Space.md),
                         Expanded(child: Text(_error!, style: t.bodyMedium)),
-                        TextButton(onPressed: refresh, child: const Text('Retry')),
+                        TextButton(onPressed: refresh, child: Text(l.retry)),
                       ],
                     ),
                   )
                 else if (drops == null || drops.isEmpty)
-                  const BurnerCard(
+                  BurnerCard(
                     child: EmptyState(
                       icon: Icons.local_fire_department_outlined,
-                      title: 'No drops yet',
-                      message: 'Files and notes you send show up here until they expire.',
+                      title: l.noDropsTitle,
+                      message: l.noDropsBody,
                     ),
                   )
                 else ...[
                   if (active.isNotEmpty) ...[
-                    SectionLabel('Active · ${active.length}'),
+                    SectionLabel(l.activeSection(active.length)),
                     list(active, 0),
                     const SizedBox(height: Space.lg),
                   ],
                   if (past.isNotEmpty) ...[
                     SectionLabel(
-                      'Expired or burned · ${past.length}',
+                      l.pastSection(past.length),
                       trailing: inactive > 0
                           ? TextButton.icon(
                               onPressed: _cleanup,
                               icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                              label: const Text('Clean up'),
+                              label: Text(l.cleanUp),
                             )
                           : null,
                     ),
@@ -206,11 +206,13 @@ class _UsageGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    String count(int n) => '$n';
     final items = [
-      ('Sent', '${usage.dropsCreated}', Icons.north_east_rounded),
-      ('Uploaded', formatBytes(usage.bytesUploaded), Icons.cloud_upload_outlined),
-      ('Received', '${usage.dropsReceived}', Icons.south_west_rounded),
-      ('Downloaded', formatBytes(usage.bytesDownloaded), Icons.cloud_download_outlined),
+      (l.statSent, usage.dropsCreated, count, Icons.north_east_rounded),
+      (l.statUploaded, usage.bytesUploaded, formatBytes, Icons.cloud_upload_outlined),
+      (l.statReceived, usage.dropsReceived, count, Icons.south_west_rounded),
+      (l.statDownloaded, usage.bytesDownloaded, formatBytes, Icons.cloud_download_outlined),
     ];
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
@@ -221,20 +223,23 @@ class _UsageGrid extends StatelessWidget {
         spacing: Space.md,
         runSpacing: Space.md,
         children: [
-          for (final (label, value, icon) in items)
+          for (final (i, (label, value, format, icon)) in items.indexed)
             SizedBox(
               width: width,
-              child: BurnerCard(
+              child: PopIn(
+                delay: Duration(milliseconds: 80 * i),
+                child: BurnerCard(
                 padding: const EdgeInsets.all(Space.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     IconBadge(icon, size: 36),
                     const SizedBox(height: Space.md),
-                    Text(value, style: t.headlineSmall),
+                    CountUp(value: value, format: format, style: t.headlineSmall),
                     Text(label, style: t.bodySmall?.copyWith(color: c.textMuted)),
                   ],
                 ),
+              ),
               ),
             ),
         ],
@@ -255,16 +260,16 @@ class _DropTile extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     final live = drop.isActive();
+    final l = context.l10n;
     final contents = [
-      if (drop.hasFiles)
-        '${drop.files.length} file${drop.files.length == 1 ? '' : 's'} · ${formatBytes(drop.totalBytes)}',
-      if (drop.hasText) 'text',
+      if (drop.hasFiles) l.filesSummary(drop.files.length, formatBytes(drop.totalBytes)),
+      if (drop.hasText) l.contentText,
     ].join(' + ');
     final (statusLabel, tone) = drop.burned
-        ? ('Burned', PillTone.danger)
+        ? (l.statusBurned, PillTone.danger)
         : drop.isExpired()
-            ? ('Expired', PillTone.neutral)
-            : ('${formatRemaining(drop.expiresAt)} left', PillTone.success);
+            ? (l.expired, PillTone.neutral)
+            : (l.timeLeft(formatRemaining(drop.expiresAt)), PillTone.success);
 
     return Opacity(
       opacity: live ? 1 : 0.7,
@@ -287,7 +292,7 @@ class _DropTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (drop.isPublic)
-                    Text('Public link', style: t.titleMedium)
+                    Text(l.publicLink, style: t.titleMedium)
                   else
                     Text(DropCodes.format(drop.code),
                         style: BurnerTheme.codeStyle(context, size: 17).copyWith(
@@ -303,10 +308,10 @@ class _DropTile extends StatelessWidget {
                     children: [
                       StatusPill(label: statusLabel, tone: tone),
                       StatusPill(
-                          label: 'Opened ${drop.downloads}×', icon: Icons.visibility_outlined),
+                          label: l.openedTimes(drop.downloads), icon: Icons.visibility_outlined),
                       if (drop.burnAfterRead && !drop.burned)
-                        const StatusPill(
-                            label: 'Burn on open', icon: Icons.local_fire_department_outlined),
+                        StatusPill(
+                            label: l.burnOnOpen, icon: Icons.local_fire_department_outlined),
                     ],
                   ),
                 ],
@@ -314,12 +319,12 @@ class _DropTile extends StatelessWidget {
             ),
             if (live)
               IconButton(
-                tooltip: drop.isPublic ? 'Show link' : 'Show code',
+                tooltip: drop.isPublic ? l.showLink : l.showCode,
                 icon: const Icon(Icons.qr_code_2_rounded),
                 onPressed: onShare,
               ),
             IconButton(
-              tooltip: 'Delete',
+              tooltip: l.delete,
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: onDelete,
             ),

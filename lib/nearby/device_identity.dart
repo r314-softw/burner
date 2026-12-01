@@ -13,7 +13,10 @@ class DeviceIdentity extends ChangeNotifier {
   final String platform;
   String _name = '';
 
-  String get name => _name.isEmpty ? defaultName(platform) : _name;
+  /// Localized default ("Celular Android"), set by the UI; English otherwise.
+  String? localizedDefault;
+
+  String get name => _name.isEmpty ? (localizedDefault ?? defaultName(platform)) : _name;
 
   Future<void> load() async {
     try {

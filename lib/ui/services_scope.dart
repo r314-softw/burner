@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../config/firebase_config.dart';
+import '../desktop/desktop_integration.dart';
+import '../desktop/desktop_integration_stub.dart';
 import '../models/drop.dart';
 import '../services/auth_service.dart';
 import '../nearby/device_identity.dart';
@@ -8,6 +10,7 @@ import '../nearby/nearby_radio.dart';
 import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
+import 'locale_controller.dart';
 
 /// Makes the app services available to the widget tree.
 class ServicesScope extends InheritedWidget {
@@ -20,6 +23,8 @@ class ServicesScope extends InheritedWidget {
     required this.nearby,
     required this.radio,
     required this.identity,
+    this.localeController,
+    this.desktopIntegration,
     required super.child,
   });
 
@@ -34,6 +39,15 @@ class ServicesScope extends InheritedWidget {
   final NearbyService nearby;
   final NearbyRadio radio;
   final DeviceIdentity identity;
+
+  /// App language (system / en / es / pt).
+  final LocaleController? localeController;
+
+  /// Ubuntu top-bar icon and window handling; a no-op elsewhere.
+  final DesktopIntegration? desktopIntegration;
+
+  DesktopIntegration get desktop => desktopIntegration ?? _noDesktop;
+  static final _noDesktop = NoDesktopIntegration();
 
   static ServicesScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ServicesScope>();
@@ -86,5 +100,7 @@ class ServicesScope extends InheritedWidget {
       shareIntake != oldWidget.shareIntake ||
       nearby != oldWidget.nearby ||
       radio != oldWidget.radio ||
-      identity != oldWidget.identity;
+      identity != oldWidget.identity ||
+      localeController != oldWidget.localeController ||
+      desktopIntegration != oldWidget.desktopIntegration;
 }

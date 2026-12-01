@@ -10,6 +10,7 @@ import 'errors.dart';
 import 'nearby/visibility_card.dart';
 import 'public_receive_screen.dart';
 import 'services_scope.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/drop_contents.dart';
 import 'widgets/ui_kit.dart';
@@ -86,7 +87,7 @@ class _ReceivePageState extends State<ReceivePage> {
     }
     final code = DropCodes.parse(_input.text);
     if (code == null) {
-      setState(() => _error = 'Enter a 6-character code like ABC-234, or paste a Burner link.');
+      setState(() => _error = context.l10n.codeInvalid);
       return;
     }
     FocusScope.of(context).unfocus();
@@ -102,8 +103,7 @@ class _ReceivePageState extends State<ReceivePage> {
     try {
       final drop = await drops.find(code);
       if (drop == null) {
-        setState(() => _error = 'No drop found for ${DropCodes.format(code)}. '
-            'It may have expired or already been burned.');
+        setState(() => _error = context.l10n.noDropFound(DropCodes.format(code)));
         return;
       }
       setState(() => _drop = drop);
@@ -112,11 +112,11 @@ class _ReceivePageState extends State<ReceivePage> {
         if (mounted && drop.burnAfterRead) setState(() => _justBurned = true);
       } catch (e) {
         if (mounted && drop.burnAfterRead) {
-          showMessage(context, 'Could not burn this drop: ${describeError(e)}', error: true);
+          showMessage(context, context.l10n.burnFailed(describeError(e, context.l10n)), error: true);
         }
       }
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -133,10 +133,10 @@ class _ReceivePageState extends State<ReceivePage> {
       if (!mounted) return;
       if (where != null) {
         setState(() => _saved.add(file.path));
-        showMessage(context, where);
+        showMessage(context, savedMessage(context.l10n, where));
       }
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     } finally {
       if (mounted) setState(() => _progress.remove(file.path));
     }
@@ -153,17 +153,14 @@ class _ReceivePageState extends State<ReceivePage> {
   Widget build(BuildContext context) {
     final c = BurnerColors.of(context);
     final receiver = widget.receiver;
+    final l = context.l10n;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
       children: [
         ContentWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: StaggeredColumn(
             children: [
-              const PageHeader(
-                title: 'Receive',
-                subtitle: 'Enter a code, paste a link, or let a nearby device find you.',
-              ),
+              PageHeader(title: l.receiveTitle, subtitle: l.receiveSubtitle),
               BurnerCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -186,7 +183,7 @@ class _ReceivePageState extends State<ReceivePage> {
                         errorMaxLines: 3,
                         contentPadding: const EdgeInsets.symmetric(vertical: Space.xl),
                         suffixIcon: IconButton(
-                          tooltip: 'Paste and open',
+                          tooltip: l.pasteAndOpen,
                           icon: const Icon(Icons.content_paste_go_rounded),
                           onPressed: _loading ? null : _pasteAndOpen,
                         ),
@@ -194,7 +191,7 @@ class _ReceivePageState extends State<ReceivePage> {
                     ),
                     const SizedBox(height: Space.lg),
                     GradientButton(
-                      label: 'Open drop',
+                      label: l.openDrop,
                       icon: Icons.lock_open_rounded,
                       busy: _loading,
                       onPressed: _open,
@@ -221,7 +218,7 @@ class _ReceivePageState extends State<ReceivePage> {
               ),
               if (receiver != null) ...[
                 const SizedBox(height: Space.xl),
-                const SectionLabel('Nearby'),
+                SectionLabel(l.sectionNearby),
                 NearbyVisibilityCard(receiver: receiver),
               ],
             ],

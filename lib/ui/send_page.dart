@@ -11,6 +11,7 @@ import '../util/format.dart';
 import 'errors.dart';
 import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/share_card.dart';
 import 'widgets/ui_kit.dart';
@@ -113,20 +114,19 @@ class _SendPageState extends State<SendPage> {
     });
     final skipped = files.length - added.length;
     if (skipped > 0) {
-      showMessage(context, 'Skipped $skipped item(s) that are not files (folders are not supported yet).');
+      showMessage(context, context.l10n.skippedFolders(skipped));
     } else if (announce && added.isNotEmpty) {
-      showMessage(context,
-          'Added ${added.length} shared file${added.length == 1 ? '' : 's'}. Choose how to send.');
+      showMessage(context, context.l10n.addedShared(added.length));
     }
   }
 
   Future<void> _pickFiles() async {
     try {
-      final picked = await FilePicker.pickFiles(dialogTitle: 'Choose files to send');
+      final picked = await FilePicker.pickFiles(dialogTitle: context.l10n.dropZoneMobile);
       await _addFiles(picked.map((p) => p.xFile));
     } catch (e) {
       if (mounted) {
-        showMessage(context, 'Could not open the file picker: ${describeError(e)}', error: true);
+        showMessage(context, context.l10n.filePickerError(describeError(e, context.l10n)), error: true);
       }
     }
   }
@@ -166,7 +166,7 @@ class _SendPageState extends State<SendPage> {
         _text.clear();
       });
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -182,7 +182,7 @@ class _SendPageState extends State<SendPage> {
         await showNearbySendSheet(context, _request(), ownBeaconId: widget.ownBeaconId);
     if (delivered && mounted) {
       _clear();
-      showMessage(context, 'Delivered. It burns after they open it.');
+      showMessage(context, context.l10n.deliveredBurns);
     }
   }
 
@@ -192,7 +192,7 @@ class _SendPageState extends State<SendPage> {
     final c = BurnerColors.of(context);
     final isMobile = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final totalBytes = _files.fold(0, (s, f) => s + f.size);
-    final nearbySupported = ServicesScope.of(context).radio.canScan;
+    final l = context.l10n;
 
     return DropTarget(
       enable: widget.dropEnabled && !_sending,
@@ -203,14 +203,11 @@ class _SendPageState extends State<SendPage> {
         padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
         children: [
           ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: StaggeredColumn(
               children: [
                 PageHeader(
-                  title: 'Send',
-                  subtitle: isMobile
-                      ? 'Pick files or share them to Burner from any app.'
-                      : 'Drop files or text, then share a code, link or QR.',
+                  title: l.sendTitle,
+                  subtitle: isMobile ? l.sendSubtitleMobile : l.sendSubtitleDesktop,
                 ),
                 AnimatedSwitcher(
                   duration: Motion.of(context, Motion.medium),
@@ -224,7 +221,7 @@ class _SendPageState extends State<SendPage> {
                             trailing: TextButton.icon(
                               onPressed: () => setState(() => _created = null),
                               icon: const Icon(Icons.add_rounded),
-                              label: const Text('New drop'),
+                              label: Text(l.newDrop),
                             ),
                           ),
                         ),
@@ -256,7 +253,7 @@ class _SendPageState extends State<SendPage> {
                               subtitle: Text(formatBytes(f.size),
                                   style: t.bodySmall?.copyWith(color: c.textMuted)),
                               trailing: IconButton(
-                                tooltip: 'Remove ${f.file.name}',
+                                tooltip: l.removeFile(f.file.name),
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed:
                                     _sending ? null : () => setState(() => _files.remove(f)),
@@ -269,13 +266,13 @@ class _SendPageState extends State<SendPage> {
                           child: Row(
                             children: [
                               Text(
-                                '${_files.length} file${_files.length == 1 ? '' : 's'} · ${formatBytes(totalBytes)}',
+                                l.filesSummary(_files.length, formatBytes(totalBytes)),
                                 style: t.bodySmall?.copyWith(color: c.textMuted),
                               ),
                               const Spacer(),
                               TextButton(
                                 onPressed: _sending ? null : () => setState(_files.clear),
-                                child: const Text('Clear all'),
+                                child: Text(l.clearAll),
                               ),
                             ],
                           ),
@@ -294,18 +291,18 @@ class _SendPageState extends State<SendPage> {
                   buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
                       currentLength > 1000 ? Text('$currentLength / $maxLength') : null,
                   onChanged: (_) => setState(() => _created = null),
-                  decoration: const InputDecoration(
-                    labelText: 'Text (optional)',
-                    hintText: 'A note, link or snippet…',
+                  decoration: InputDecoration(
+                    labelText: l.textLabel,
+                    hintText: l.textHint,
                     alignLabelWithHint: true,
-                    prefixIcon: Padding(
+                    prefixIcon: const Padding(
                       padding: EdgeInsets.only(bottom: 44),
                       child: Icon(Icons.notes_rounded),
                     ),
                   ),
                 ),
                 const SizedBox(height: Space.lg),
-                const SectionLabel('Options'),
+                SectionLabel(l.options),
                 BurnerCard(
                   padding: const EdgeInsets.all(Space.lg),
                   child: Column(
@@ -315,7 +312,7 @@ class _SendPageState extends State<SendPage> {
                         children: [
                           Icon(Icons.timer_outlined, size: 20, color: c.textMuted),
                           const SizedBox(width: Space.sm),
-                          Text('Expires after', style: t.titleSmall),
+                          Text(l.expiresAfter, style: t.titleSmall),
                         ],
                       ),
                       const SizedBox(height: Space.md),
@@ -331,17 +328,15 @@ class _SendPageState extends State<SendPage> {
                       const SizedBox(height: Space.sm),
                       _OptionSwitch(
                         icon: Icons.public_rounded,
-                        title: 'Public link',
-                        subtitle: 'Anyone with the link can open it once, without signing in.',
+                        title: l.publicLink,
+                        subtitle: l.publicLinkHint,
                         value: _public,
                         onChanged: _sending ? null : (v) => setState(() => _public = v),
                       ),
                       _OptionSwitch(
                         icon: Icons.local_fire_department_outlined,
-                        title: 'Burn after first open',
-                        subtitle: _public
-                            ? 'Public links always burn when opened.'
-                            : 'Only the first device to open the code gets it.',
+                        title: l.burnAfterOpen,
+                        subtitle: _public ? l.burnHintPublic : l.burnHint,
                         value: _public || _burnAfterRead,
                         onChanged: _sending || _public
                             ? null
@@ -356,36 +351,34 @@ class _SendPageState extends State<SendPage> {
                   const SizedBox(height: Space.sm),
                   Text(
                     _progress == null
-                        ? 'Creating drop…'
-                        : 'Uploading… ${(_progress! * 100).round()}%',
+                        ? l.creatingDrop
+                        : l.uploadingPercent((_progress! * 100).round()),
                     style: t.bodySmall?.copyWith(color: c.textMuted),
                   ),
                   const SizedBox(height: Space.md),
                 ],
                 GradientButton(
-                  label: _public ? 'Create public link' : 'Create drop · ${formatDuration(_ttl)}',
+                  label: _public ? l.createPublicLink : l.createDrop(durationLabel(l, _ttl)),
                   icon: Icons.local_fire_department_rounded,
                   busy: _sending,
                   onPressed: _canSend ? _send : null,
                 ),
-                if (nearbySupported) ...[
-                  const SizedBox(height: Space.md),
-                  OutlinedButton.icon(
-                    onPressed: _canSend && !_public ? _sendNearby : null,
-                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                    icon: const Icon(Icons.bluetooth_searching_rounded),
-                    label: const Text('Send to a nearby device'),
-                  ),
-                  if (_public)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Space.sm),
-                      child: Text(
-                        'Nearby sends privately to one device. Turn off Public link to use it.',
-                        style: t.bodySmall?.copyWith(color: c.textFaint),
-                        textAlign: TextAlign.center,
-                      ),
+                const SizedBox(height: Space.md),
+                OutlinedButton.icon(
+                  onPressed: _canSend && !_public ? _sendNearby : null,
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  icon: const Icon(Icons.bluetooth_searching_rounded),
+                  label: Text(l.sendNearby),
+                ),
+                if (_public)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.sm),
+                    child: Text(
+                      l.nearbyPublicNote,
+                      style: t.bodySmall?.copyWith(color: c.textFaint),
+                      textAlign: TextAlign.center,
                     ),
-                ],
+                  ),
               ],
             ),
           ),
@@ -442,6 +435,7 @@ class _DropZone extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
+    final l = context.l10n;
     return DashedBorder(
       color: dragging ? c.accent : c.borderStrong,
       strokeWidth: dragging ? 2.5 : 1.5,
@@ -455,29 +449,37 @@ class _DropZone extends StatelessWidget {
         child: Column(
           children: [
             AnimatedScale(
-              duration: Motion.of(context, Motion.fast),
-              scale: dragging ? 1.12 : 1,
-              child: Container(
+              duration: Motion.of(context, Motion.medium),
+              curve: Curves.easeOutBack,
+              scale: dragging ? 1.15 : 1,
+              child: Floating(
+                child: Container(
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
                   gradient: BurnerColors.emberGradient,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Icon(
-                  dragging ? Icons.download_rounded : Icons.upload_rounded,
-                  size: 32,
-                  color: const Color(0xFF1C0F06),
+                child: AnimatedSwitcher(
+                  duration: Motion.of(context, Motion.fast),
+                  transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+                  child: Icon(
+                    dragging ? Icons.download_rounded : Icons.upload_rounded,
+                    key: ValueKey(dragging),
+                    size: 32,
+                    color: const Color(0xFF1C0F06),
+                  ),
                 ),
+              ),
               ),
             ),
             const SizedBox(height: Space.lg),
             Text(
               dragging
-                  ? 'Release to add'
+                  ? l.dropZoneRelease
                   : isMobile
-                      ? 'Choose files to send'
-                      : 'Drag files here',
+                      ? l.dropZoneMobile
+                      : l.dropZoneDesktop,
               style: t.titleMedium,
               textAlign: TextAlign.center,
             ),
@@ -485,8 +487,8 @@ class _DropZone extends StatelessWidget {
               const SizedBox(height: Space.xs),
               Text(
                 isMobile
-                    ? 'Up to 100 MB each · or Share → Burner from any app'
-                    : 'or browse · up to 100 MB each',
+                    ? l.dropZoneHintMobile
+                    : l.dropZoneHintDesktop,
                 style: t.bodySmall?.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),
@@ -494,7 +496,7 @@ class _DropZone extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onPick,
                 icon: const Icon(Icons.folder_open_rounded),
-                label: const Text('Browse files'),
+                label: Text(l.browseFiles),
               ),
             ],
           ],

@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../../models/drop.dart';
 import '../../util/format.dart';
 import '../services_scope.dart';
+import '../locale_controller.dart';
 import '../theme.dart';
 import 'ui_kit.dart';
 
@@ -19,6 +20,7 @@ class ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     final c = BurnerColors.of(context);
     final link = ServicesScope.of(context).linkFor(drop);
 
@@ -27,14 +29,14 @@ class ShareCard extends StatelessWidget {
       runSpacing: Space.sm,
       children: [
         StatusPill(
-          label: 'Expires in ${formatRemaining(drop.expiresAt)}',
+          label: l.expiresIn(formatRemaining(drop.expiresAt)),
           tone: PillTone.accent,
           icon: Icons.timer_outlined,
         ),
         if (drop.isPublic)
-          const StatusPill(label: 'Public link', icon: Icons.public_rounded)
+          StatusPill(label: l.publicLink, icon: Icons.public_rounded)
         else if (drop.burnAfterRead)
-          const StatusPill(label: 'Burns after first open', icon: Icons.local_fire_department_outlined),
+          StatusPill(label: l.burnsAfterFirstOpen, icon: Icons.local_fire_department_outlined),
       ],
     );
 
@@ -44,15 +46,15 @@ class ShareCard extends StatelessWidget {
       children: [
         if (!drop.isPublic)
           FilledButton.icon(
-            onPressed: () => _copy(context, drop.code, 'Code copied'),
+            onPressed: () => _copy(context, drop.code, l.codeCopied),
             icon: const Icon(Icons.copy_rounded, size: 18),
-            label: const Text('Copy code'),
+            label: Text(l.copyCode),
           ),
         if (link != null)
           (drop.isPublic ? FilledButton.icon : OutlinedButton.icon)(
-            onPressed: () => _copy(context, link, 'Link copied'),
+            onPressed: () => _copy(context, link, l.linkCopied),
             icon: const Icon(Icons.link_rounded, size: 18),
-            label: const Text('Copy link'),
+            label: Text(l.copyLink),
           ),
         ?trailing,
       ],
@@ -64,16 +66,16 @@ class ShareCard extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.check_circle_rounded, size: 20, color: c.success),
+            const SuccessCheck(),
             const SizedBox(width: Space.sm),
-            Text(drop.isPublic ? 'Public link ready' : 'Drop ready',
+            Text(drop.isPublic ? l.publicLinkReady : l.dropReady,
                 style: t.titleMedium),
           ],
         ),
         const SizedBox(height: Space.lg),
         if (drop.isPublic)
           link == null
-              ? Text('Set BURNER_WEB_URL to create public links.',
+              ? Text(l.setWebUrl,
                   style: t.bodyMedium?.copyWith(color: c.danger))
               : Container(
                   width: double.infinity,
@@ -90,12 +92,12 @@ class ShareCard extends StatelessWidget {
                   ),
                 )
         else
-          CodeTiles(code: drop.code),
+          CodeTiles(code: drop.code, semanticsLabel: l.codeSemantics(drop.code.split('').join(' '))),
         const SizedBox(height: Space.lg),
         pills,
         if (drop.isPublic) ...[
           const SizedBox(height: Space.sm),
-          Text('Anyone with the link can open it once, no sign-in needed.',
+          Text(l.publicLinkOnce,
               style: t.bodySmall?.copyWith(color: c.textMuted)),
         ],
         const SizedBox(height: Space.lg),
@@ -104,7 +106,7 @@ class ShareCard extends StatelessWidget {
     );
 
     final qrData = link ?? (drop.isPublic ? null : drop.code);
-    final qr = qrData == null ? null : _qr(qrData);
+    final qr = qrData == null ? null : PopIn(delay: const Duration(milliseconds: 250), child: _qr(qrData, l.qrLabel));
 
     return Container(
       decoration: BoxDecoration(
@@ -136,8 +138,8 @@ class ShareCard extends StatelessWidget {
     );
   }
 
-  static Widget _qr(String data) => Semantics(
-        label: 'QR code for this drop',
+  static Widget _qr(String data, String label) => Semantics(
+        label: label,
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -179,7 +181,7 @@ Future<void> showShareDialog(BuildContext context, Drop drop) {
             drop: drop,
             trailing: TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: Text(context.l10n.close),
             ),
           ),
         ),

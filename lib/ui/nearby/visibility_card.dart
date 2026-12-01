@@ -1,14 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../nearby/handshake.dart';
 import '../../nearby/nearby_controllers.dart';
 import '../../nearby/nearby_radio.dart';
 import '../../util/format.dart';
+import '../locale_controller.dart';
 import '../theme.dart';
 import '../widgets/ui_kit.dart';
 import 'nearby_widgets.dart';
 
-/// "Be visible nearby" on the Receive page.
+/// "Be visible nearby" on the Receive page. Works everywhere for your own
+/// signed-in devices; with Bluetooth (Android/Ubuntu apps) people nearby
+/// can find you too.
 class NearbyVisibilityCard extends StatelessWidget {
   const NearbyVisibilityCard({super.key, required this.receiver});
 
@@ -18,34 +22,37 @@ class NearbyVisibilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([receiver, receiver.identity]),
-      builder: (context, _) => BurnerCard(
-        child: AnimatedSize(
-          duration: Motion.of(context, Motion.medium),
-          curve: Motion.enter,
-          alignment: Alignment.topCenter,
-          child: _content(context),
-        ),
-      ),
+      builder: (context, _) {
+        final accepted = receiver.accepted;
+        final Widget content;
+        if (accepted != null) {
+          content = _Receiving(handshake: accepted);
+        } else if (receiver.state == VisibilityState.visible) {
+          content = _Visible(receiver: receiver);
+        } else {
+          content = _Off(receiver: receiver);
+        }
+        return BurnerCard(
+          child: AnimatedSize(
+            duration: Motion.of(context, Motion.medium),
+            curve: Motion.enter,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: Motion.of(context, Motion.medium),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, 0.08), end: Offset.zero).animate(a),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(key: ValueKey(content.runtimeType), child: content),
+            ),
+          ),
+        );
+      },
     );
-  }
-
-  Widget _content(BuildContext context) {
-    if (!receiver.supported) {
-      return const RadioProblem(status: RadioStatus.unsupported);
-    }
-    final accepted = receiver.accepted;
-    if (accepted != null) return _Receiving(handshake: accepted);
-    return switch (receiver.state) {
-      VisibilityState.visible => _Visible(receiver: receiver),
-      VisibilityState.unavailable when receiver.radioStatus != null &&
-              receiver.radioStatus != RadioStatus.ready =>
-        RadioProblem(
-          status: receiver.radioStatus!,
-          onTurnOn: receiver.turnOnBluetooth,
-          onRetry: receiver.start,
-        ),
-      _ => _Off(receiver: receiver),
-    };
   }
 }
 
@@ -58,6 +65,7 @@ class _Off extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
+    final l = context.l10n;
     final starting = receiver.state == VisibilityState.starting;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,12 +78,9 @@ class _Off extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Receive from nearby', style: t.titleMedium),
+                  Text(l.nearbyReceiveTitle, style: t.titleMedium),
                   const SizedBox(height: 2),
-                  Text(
-                    'Let Burner devices around you find this one for 10 minutes.',
-                    style: t.bodyMedium?.copyWith(color: c.textMuted),
-                  ),
+                  Text(l.nearbyReceiveBody, style: t.bodyMedium?.copyWith(color: c.textMuted)),
                 ],
               ),
             ),
@@ -94,10 +99,9 @@ class _Off extends StatelessWidget {
             FilledButton.icon(
               onPressed: starting ? null : receiver.start,
               icon: starting
-                  ? const SizedBox.square(
-                      dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.visibility_rounded),
-              label: const Text('Be visible'),
+              label: Text(l.beVisible),
             ),
             _DeviceNameButton(receiver: receiver),
           ],
@@ -116,17 +120,16 @@ class _Visible extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
+    final l = context.l10n;
     final until = receiver.visibleUntil;
+    final status = receiver.radioStatus;
     return LayoutBuilder(builder: (context, box) {
       final radar = PulseRings(
         size: 112,
         child: Container(
           width: 52,
           height: 52,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: BurnerColors.emberGradient,
-          ),
+          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.emberGradient),
           child: Icon(platformIcon(receiver.identity.platform),
               color: const Color(0xFF1C0F06), size: 26),
         ),
@@ -134,15 +137,26 @@ class _Visible extends StatelessWidget {
       final info = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const StatusPill(label: 'Visible', tone: PillTone.success, icon: Icons.circle),
+          StatusPill(label: l.visible, tone: PillTone.success, icon: Icons.circle),
           const SizedBox(height: Space.sm),
-          Text('Visible as ${receiver.deviceName}', style: t.titleMedium),
+          Text(l.visibleAs(receiver.deviceName), style: t.titleMedium),
           const SizedBox(height: 2),
           Text(
-            'Nearby Burner devices can ask to send you files. '
-            'You always choose whether to accept.',
+            !receiver.accountOnly
+                ? l.visibleBody
+                : kIsWeb
+                    ? l.visibleWeb
+                    : l.visibleAccountOnly,
             style: t.bodyMedium?.copyWith(color: c.textMuted),
           ),
+          if (receiver.accountOnly && status == RadioStatus.off) ...[
+            const SizedBox(height: Space.sm),
+            TextButton.icon(
+              onPressed: receiver.turnOnBluetooth,
+              icon: const Icon(Icons.bluetooth_rounded, size: 18),
+              label: Text(l.turnOnBluetooth),
+            ),
+          ],
           if (until != null) ...[
             const SizedBox(height: Space.sm),
             Countdown(until: until, style: t.bodySmall?.copyWith(color: c.textFaint)),
@@ -151,7 +165,7 @@ class _Visible extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: receiver.stop,
             icon: const Icon(Icons.visibility_off_rounded),
-            label: const Text('Stop'),
+            label: Text(l.stop),
           ),
         ],
       );
@@ -172,21 +186,18 @@ class _Receiving extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
+    final l = context.l10n;
     return Row(
       children: [
-        const SizedBox.square(
-            dimension: 44, child: CircularProgressIndicator(strokeWidth: 3)),
+        const SizedBox.square(dimension: 44, child: CircularProgressIndicator(strokeWidth: 3)),
         const SizedBox(width: Space.lg),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Receiving from ${handshake.fromName}', style: t.titleMedium),
+              Text(l.receivingFrom(handshake.fromName), style: t.titleMedium),
               const SizedBox(height: 2),
-              Text(
-                'It opens here automatically when the upload finishes.',
-                style: t.bodyMedium?.copyWith(color: c.textMuted),
-              ),
+              Text(l.receivingBody, style: t.bodyMedium?.copyWith(color: c.textMuted)),
             ],
           ),
         ),
@@ -201,26 +212,22 @@ class _DeviceNameButton extends StatelessWidget {
   final NearbyReceiver receiver;
 
   Future<void> _rename(BuildContext context) async {
+    final l = context.l10n;
     final controller = TextEditingController(text: receiver.deviceName);
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Device name'),
+        title: Text(l.deviceName),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 40,
-          decoration: const InputDecoration(
-            labelText: 'Shown to nearby devices',
-            helperText: 'Your account email is shown next to it.',
-          ),
+          decoration: InputDecoration(labelText: l.deviceNameLabel, helperText: l.deviceNameHelper),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text),
-              child: const Text('Save')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(l.save)),
         ],
       ),
     );
@@ -239,42 +246,46 @@ class _DeviceNameButton extends StatelessWidget {
 
 /// Asks the user whether to accept [h]. Returns true to accept.
 Future<bool?> showIncomingRequest(BuildContext context, Handshake h) {
-  return showDialog<bool>(
+  return showGeneralDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (context) {
+    barrierColor: Colors.black54,
+    transitionDuration: Motion.of(context, const Duration(milliseconds: 320)),
+    transitionBuilder: (context, a, _, child) {
+      final curve = CurvedAnimation(parent: a, curve: Curves.easeOutBack);
+      return FadeTransition(
+        opacity: a,
+        child: ScaleTransition(scale: Tween(begin: 0.9, end: 1.0).animate(curve), child: child),
+      );
+    },
+    pageBuilder: (context, _, _) {
       final t = Theme.of(context).textTheme;
       final c = BurnerColors.of(context);
+      final l = context.l10n;
       final what = [
-        if (h.fileCount > 0)
-          '${h.fileCount} file${h.fileCount == 1 ? '' : 's'} (${formatBytes(h.totalBytes)})',
-        if (h.hasText) 'a text note',
-      ].join(' and ');
+        if (h.fileCount > 0) l.filesWithSize(h.fileCount, formatBytes(h.totalBytes)),
+        if (h.hasText) l.aTextNote,
+      ];
       return AlertDialog(
         icon: const Center(child: IconBadge(Icons.move_to_inbox_rounded, size: 56)),
-        title: Text('${h.fromName} wants to send you $what'),
+        title: Text(l.wantsToSend(h.fromName, what.length == 2 ? l.joinAnd(what[0], what[1]) : what.join())),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(h.fromEmail,
-                style: t.bodyMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
+            Text(h.fromEmail, style: t.bodyMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
             const SizedBox(height: Space.xl),
             VerificationCode(code: h.verificationCode),
             const SizedBox(height: Space.lg),
-            Text(
-              'Accept only if ${h.fromName} shows this same code.',
-              style: t.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
+            Text(l.acceptOnlyIf(h.fromName), style: t.bodyMedium, textAlign: TextAlign.center),
           ],
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Decline')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.decline)),
           FilledButton.icon(
             onPressed: () => Navigator.pop(context, true),
             icon: const Icon(Icons.check_rounded),
-            label: const Text('Accept'),
+            label: Text(l.accept),
           ),
         ],
       );

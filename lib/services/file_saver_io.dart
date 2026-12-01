@@ -1,17 +1,19 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'saved_file.dart';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
-Future<String?> saveFile(String fileName, Uint8List bytes, String mimeType) async {
+Future<SavedFile?> saveFile(String fileName, Uint8List bytes, String mimeType) async {
   if (Platform.isAndroid || Platform.isIOS) {
     final uri = await FilePicker.saveFile(
       fileName: fileName,
       bytes: bytes,
       mimeType: mimeType,
     );
-    return uri == null ? null : 'Saved $fileName';
+    return uri == null ? null : SavedFile(name: fileName);
   }
 
   final dir = await getDownloadsDirectory() ??
@@ -19,7 +21,7 @@ Future<String?> saveFile(String fileName, Uint8List bytes, String mimeType) asyn
   await dir.create(recursive: true);
   final file = await _uniqueFile(dir, fileName);
   await file.writeAsBytes(bytes, flush: true);
-  return 'Saved to ${file.path}';
+  return SavedFile(name: fileName, path: file.path);
 }
 
 /// `report.pdf` -> `report (1).pdf` if the name is taken.

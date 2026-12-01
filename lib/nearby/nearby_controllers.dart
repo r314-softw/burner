@@ -9,8 +9,19 @@ import 'handshake.dart';
 import 'nearby_radio.dart';
 import 'nearby_service.dart';
 
-/// Turns any error into a short sentence for the Nearby UI.
+/// Turns any error (or [NearbyNotice]) into a short sentence for the UI.
 typedef ErrorDescriber = String Function(Object error);
+
+/// Non-error outcomes the UI explains in the user's language.
+class NearbyNotice {
+  const NearbyNotice.senderCancelled() : kind = NearbyNoticeKind.senderCancelled, deviceName = null;
+  const NearbyNotice.noAnswer(this.deviceName) : kind = NearbyNoticeKind.noAnswer;
+
+  final NearbyNoticeKind kind;
+  final String? deviceName;
+}
+
+enum NearbyNoticeKind { senderCancelled, noAnswer }
 
 // ===========================================================================
 // Receiver: "Be visible nearby"
@@ -57,7 +68,13 @@ class NearbyReceiver extends ChangeNotifier {
   /// Fires once per new incoming request, for a prompt.
   final newRequests = StreamController<Handshake>.broadcast();
 
-  bool get supported => _radio.canAdvertise;
+  /// Nearby always works between your own devices; Bluetooth adds others.
+  bool get supported => true;
+
+  /// Visible to this account's devices only (no Bluetooth broadcast), e.g.
+  /// on the web or with Bluetooth off.
+  bool get accountOnly => _accountOnly;
+  bool _accountOnly = false;
 
   /// This device's beacon while visible (so its own scan can skip it).
   String? get beaconId => _beaconId;
@@ -76,12 +93,10 @@ class NearbyReceiver extends ChangeNotifier {
     if (_state == VisibilityState.starting || _state == VisibilityState.visible) return;
     _set(VisibilityState.starting);
     _error = null;
-    final status = await _radio.prepare(advertise: true);
+    final status = _radio.canAdvertise
+        ? await _radio.prepare(advertise: true)
+        : RadioStatus.unsupported;
     _radioStatus = status;
-    if (status != RadioStatus.ready) {
-      _set(VisibilityState.unavailable);
-      return;
-    }
     final id = BeaconPayload.newId();
     try {
       _visibleUntil = await _service.publishBeacon(
@@ -90,7 +105,16 @@ class NearbyReceiver extends ChangeNotifier {
         platform: _identity.platform,
       );
       _beaconId = id;
-      await _radio.startAdvertising(id);
+      _accountOnly = true;
+      if (status == RadioStatus.ready) {
+        try {
+          await _radio.startAdvertising(id);
+          _accountOnly = false;
+        } catch (e) {
+          // Still visible to your own devices; say why others can't see us.
+          _error = _describe(e);
+        }
+      }
     } catch (e) {
       _error = _describe(e);
       await _teardown();
@@ -109,8 +133,10 @@ class NearbyReceiver extends ChangeNotifier {
     _set(VisibilityState.off);
   }
 
+  /// Turns Bluetooth on (Android) and restarts visibility with broadcasting.
   Future<void> turnOnBluetooth() async {
     await _radio.turnOn();
+    if (_state == VisibilityState.visible) await stop();
     await start();
   }
 
@@ -143,7 +169,7 @@ class NearbyReceiver extends ChangeNotifier {
         final h = await _service.fetch(accepted.id);
         if (h == null || h.status == HandshakeStatus.cancelled || h.isExpired) {
           _accepted = null;
-          _error = 'The sender cancelled.';
+          _error = _describe(const NearbyNotice.senderCancelled());
           notifyListeners();
         } else if (h.status == HandshakeStatus.delivered && h.dropCode.isNotEmpty) {
           _accepted = null;
@@ -212,6 +238,7 @@ class NearbySender extends ChangeNotifier {
     required this._identity,
     required this._describe,
     this.pollEvery = const Duration(milliseconds: 1500),
+    this.accountPollEvery = const Duration(seconds: 3),
     this.ownBeaconId,
   });
 
@@ -221,6 +248,7 @@ class NearbySender extends ChangeNotifier {
   final DeviceIdentity _identity;
   final ErrorDescriber _describe;
   final Duration pollEvery;
+  final Duration accountPollEvery;
 
   /// This device's own beacon (if it's visible too), hidden from results.
   final String? Function()? ownBeaconId;
@@ -236,7 +264,14 @@ class NearbySender extends ChangeNotifier {
   double? _progress;
   bool _disposed = false;
 
-  bool get supported => _radio.canScan;
+  /// Nearby always lists your own devices; Bluetooth adds others.
+  bool get supported => true;
+
+  /// Whether the user can open the browser's Bluetooth chooser.
+  bool get canPick => _radio.canPick;
+  bool _picking = false;
+  bool get picking => _picking;
+  Timer? _accountPoll;
   SendStage get stage => _stage;
   RadioStatus? get radioStatus => _radioStatus;
   String? get error => _error;
@@ -251,18 +286,62 @@ class NearbySender extends ChangeNotifier {
   Future<void> startScan() async {
     _error = null;
     _devices.clear();
-    final status = await _radio.prepare(advertise: false);
+    _lookingUp.clear();
+    final status = _radio.canScan || _radio.canPick
+        ? await _radio.prepare(advertise: false)
+        : RadioStatus.unsupported;
     _radioStatus = status;
-    if (status != RadioStatus.ready) {
-      _set(SendStage.idle);
-      return;
-    }
     _set(SendStage.scanning);
+
+    // Your own visible devices, on every platform.
+    _accountPoll?.cancel();
+    _pollAccount();
+    _accountPoll = Timer.periodic(accountPollEvery, (_) => _pollAccount());
+
+    // Everyone else nearby, where the platform can scan in the background.
     await _scan?.cancel();
-    _scan = _radio.scan().listen(_onSighting, onError: (Object e) {
+    _scan = null;
+    if (_radio.canScan && status == RadioStatus.ready) {
+      _scan = _radio.scan().listen(_onSighting, onError: (Object e) {
+        _error = _describe(e);
+        notifyListeners();
+      });
+    }
+  }
+
+  /// Web: lets the user pick a device in the browser's Bluetooth chooser.
+  Future<void> pickWithBluetooth() async {
+    if (!_radio.canPick || _picking) return;
+    _picking = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final s = await _radio.pick();
+      if (s != null) await _onSighting(s);
+    } catch (e) {
       _error = _describe(e);
+    } finally {
+      _picking = false;
+      if (!_disposed) notifyListeners();
+    }
+  }
+
+  Future<void> _pollAccount() async {
+    if (_disposed || _stage != SendStage.scanning) return;
+    try {
+      final own = ownBeaconId?.call();
+      final mine = await _service.myDevices();
+      if (_disposed) return;
+      for (final d in mine) {
+        if (d.beaconId == own) continue;
+        final known = _devices[d.beaconId];
+        _devices[d.beaconId] = d.copyWith(rssi: known?.rssi);
+      }
+      // Drop own devices that stopped being visible.
+      final live = {for (final d in mine) d.beaconId};
+      _devices.removeWhere((id, d) => d.sameAccount && d.rssi == null && !live.contains(id));
       notifyListeners();
-    });
+    } catch (_) {}
   }
 
   Future<void> turnOnBluetooth() async {
@@ -282,7 +361,10 @@ class NearbySender extends ChangeNotifier {
     try {
       final device = await _service.lookup(s.beaconId);
       if (device != null && !_disposed) {
-        _devices[s.beaconId] = device.withRssi(s.rssi);
+        _devices[s.beaconId] = device.copyWith(
+          rssi: s.rssi,
+          sameAccount: device.ownerUid == _service.currentUid,
+        );
         notifyListeners();
       }
     } catch (_) {
@@ -321,7 +403,7 @@ class NearbySender extends ChangeNotifier {
     if (_disposed || _stage != SendStage.waiting) return;
     if (answer == null) {
       await _service.cancel(h);
-      _error = 'No answer from ${device.deviceName}. The request expired.';
+      _error = _describe(NearbyNotice.noAnswer(device.deviceName));
       return _set(SendStage.failed);
     }
     if (answer.status != HandshakeStatus.accepted) {
@@ -384,6 +466,8 @@ class NearbySender extends ChangeNotifier {
   }
 
   Future<void> _stopScan() async {
+    _accountPoll?.cancel();
+    _accountPoll = null;
     await _scan?.cancel();
     _scan = null;
     await _radio.stopScan();
@@ -403,6 +487,7 @@ class NearbySender extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _accountPoll?.cancel();
     _scan?.cancel();
     _radio.stopScan();
     final h = _handshake;

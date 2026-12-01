@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'config/firebase_config.dart';
+import 'desktop/desktop_integration.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
 import 'nearby/nearby_service.dart';
@@ -54,6 +55,8 @@ Future<void> main(List<String> args) async {
     nearby: nearby,
     radio: createNearbyRadio(),
     identity: identity,
+    // Ubuntu: top-bar icon, close to tray, start with Ubuntu (no-op elsewhere).
+    desktop: createDesktopIntegration(),
   ));
   await auth.restore();
 }

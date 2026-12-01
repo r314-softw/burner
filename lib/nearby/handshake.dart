@@ -16,6 +16,7 @@ class NearbyDevice {
     required this.platform,
     required this.expiresAt,
     this.rssi,
+    this.sameAccount = false,
   });
 
   final String beaconId;
@@ -32,25 +33,31 @@ class NearbyDevice {
   /// Last Bluetooth signal strength (dBm) when seen in a scan.
   final int? rssi;
 
+  /// Signed in to the same account as this device (found without Bluetooth).
+  final bool sameAccount;
+
   bool get isLive => DateTime.now().isBefore(expiresAt);
 
-  NearbyDevice withRssi(int value) => NearbyDevice(
+  NearbyDevice copyWith({int? rssi, bool? sameAccount}) => NearbyDevice(
         beaconId: beaconId,
         ownerUid: ownerUid,
         ownerEmail: ownerEmail,
         deviceName: deviceName,
         platform: platform,
         expiresAt: expiresAt,
-        rssi: value,
+        rssi: rssi ?? this.rssi,
+        sameAccount: sameAccount ?? this.sameAccount,
       );
 
-  /// Rough distance label from [rssi].
-  String get proximity {
+  NearbyDevice withRssi(int value) => copyWith(rssi: value);
+
+  /// Rough distance from [rssi]; the UI turns it into words.
+  Proximity get proximity {
     final r = rssi;
-    if (r == null) return 'Nearby';
-    if (r >= -60) return 'Very close';
-    if (r >= -75) return 'Close';
-    return 'In range';
+    if (r == null) return sameAccount ? Proximity.yourDevice : Proximity.inRange;
+    if (r >= -60) return Proximity.veryClose;
+    if (r >= -75) return Proximity.close;
+    return Proximity.inRange;
   }
 
   factory NearbyDevice.fromMap(String id, Map<String, dynamic> map) => NearbyDevice(
@@ -62,6 +69,8 @@ class NearbyDevice {
         expiresAt: map['expiresAt'] as DateTime? ?? DateTime.now(),
       );
 }
+
+enum Proximity { veryClose, close, inRange, yourDevice }
 
 enum HandshakeStatus { pending, accepted, declined, delivered, cancelled }
 

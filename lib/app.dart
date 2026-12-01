@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'config/firebase_config.dart';
+import 'desktop/desktop_integration.dart';
+import 'l10n/app_localizations.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
 import 'nearby/nearby_service.dart';
@@ -9,6 +11,7 @@ import 'services/drop_service.dart';
 import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
 import 'ui/home_screen.dart';
+import 'ui/locale_controller.dart';
 import 'ui/public_receive_screen.dart';
 import 'ui/services_scope.dart';
 import 'ui/splash_screen.dart';
@@ -26,12 +29,20 @@ class BurnerApp extends StatefulWidget {
     required this.nearby,
     required this.radio,
     required this.identity,
+    this.desktop,
+    this.localeController,
   });
 
   final ShareIntake shareIntake;
   final NearbyService nearby;
   final NearbyRadio radio;
   final DeviceIdentity identity;
+
+  /// Ubuntu top-bar integration; null (no-op) elsewhere and in tests.
+  final DesktopIntegration? desktop;
+
+  /// App language; a fresh one (system default) when null.
+  final LocaleController? localeController;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -48,6 +59,7 @@ class BurnerApp extends StatefulWidget {
 
 class _BurnerAppState extends State<BurnerApp> {
   late String? _publicToken = widget.publicToken;
+  late final LocaleController _locale = widget.localeController ?? (LocaleController()..load());
 
   @override
   Widget build(BuildContext context) {
@@ -60,28 +72,49 @@ class _BurnerAppState extends State<BurnerApp> {
       nearby: widget.nearby,
       radio: widget.radio,
       identity: widget.identity,
-      child: MaterialApp(
-        title: 'Burner',
-        debugShowCheckedModeBanner: false,
-        theme: BurnerTheme.light(),
-        darkTheme: BurnerTheme.dark(),
-        home: _publicToken != null
-            ? PublicReceiveScreen(
-                token: _publicToken!,
-                onLeave: () => setState(() => _publicToken = null),
-              )
-            : ListenableBuilder(
-                listenable: auth,
-                builder: (context, _) {
-                  if (auth.isRestoring) return const SplashScreen();
-                  if (!auth.isSignedIn) return const AuthScreen();
-                  // Keyed by uid so switching accounts resets all page state.
-                  return HomeScreen(
-                    key: ValueKey(auth.user!.uid),
-                    initialCode: widget.initialCode,
-                  );
-                },
-              ),
+      localeController: _locale,
+      desktopIntegration: widget.desktop,
+      child: ListenableBuilder(
+        listenable: _locale,
+        builder: (context, _) => MaterialApp(
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: BurnerTheme.light(),
+          darkTheme: BurnerTheme.dark(),
+          locale: _locale.locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localeListResolutionCallback: (device, supported) =>
+              LocaleController.resolve(device, supported),
+          home: _publicToken != null
+              ? PublicReceiveScreen(
+                  token: _publicToken!,
+                  onLeave: () => setState(() => _publicToken = null),
+                )
+              : ListenableBuilder(
+                  listenable: auth,
+                  builder: (context, _) {
+                    final Widget page;
+                    if (auth.isRestoring) {
+                      page = const SplashScreen();
+                    } else if (!auth.isSignedIn) {
+                      page = const AuthScreen();
+                    } else {
+                      // Keyed by uid so switching accounts resets all page state.
+                      page = HomeScreen(
+                        key: ValueKey(auth.user!.uid),
+                        initialCode: widget.initialCode,
+                      );
+                    }
+                    // Splash → sign-in → home cross-fade instead of cutting.
+                    return AnimatedSwitcher(
+                      duration: Motion.of(context, Motion.slow),
+                      switchInCurve: Curves.easeOutCubic,
+                      child: KeyedSubtree(key: ValueKey(page.runtimeType), child: page),
+                    );
+                  },
+                ),
+        ),
       ),
     );
   }
@@ -94,31 +127,36 @@ class SetupRequiredApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Burner',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: BurnerTheme.light(),
       darkTheme: BurnerTheme.dark(),
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: const Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.settings_suggest_outlined, size: 48),
-                  SizedBox(height: 16),
-                  Text('Firebase is not configured',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
-                  SizedBox(height: 12),
-                  Text(
-                    'Copy config/firebase.env.example.json to config/firebase.env.json, '
-                    'fill in your project values, and run:\n\n'
-                    'flutter run --dart-define-from-file=config/firebase.env.json',
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: (device, supported) =>
+          LocaleController.resolve(device, supported),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.settings_suggest_outlined, size: 48),
+                    const SizedBox(height: 16),
+                    Text(context.l10n.setupTitle,
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${context.l10n.setupBody}\n\n'
+                      'flutter run --dart-define-from-file=config/firebase.env.json',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

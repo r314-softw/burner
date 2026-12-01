@@ -53,6 +53,12 @@ class ShareIntake extends ChangeNotifier {
     }
   }
 
+  /// Hands content to the Send page from inside the app (e.g. the Ubuntu
+  /// top-bar "Send files…" item).
+  void offer(SharedPayload payload) {
+    if (!payload.isEmpty) _offer(payload);
+  }
+
   /// Returns and clears the pending payload.
   SharedPayload? take() {
     final p = _pending;

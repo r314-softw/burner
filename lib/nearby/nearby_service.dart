@@ -98,6 +98,20 @@ class NearbyService {
     }
   }
 
+  /// This account's other visible devices: found without Bluetooth, so
+  /// Nearby works between your own devices on every platform (web too).
+  Future<List<NearbyDevice>> myDevices() async {
+    final uid = _user.uid;
+    final docs = await _firestore.whereEqual('nearby', 'ownerUid', uid, limit: 20);
+    return [
+      for (final d in docs)
+        NearbyDevice.fromMap(d.id, d.data).copyWith(sameAccount: true),
+    ].where((d) => d.isLive).toList();
+  }
+
+  /// Uid of the signed-in account, or null.
+  String? get currentUid => _auth.user?.uid;
+
   /// Asks [device] to accept a transfer. Nothing is uploaded yet.
   Future<Handshake> request({
     required NearbyDevice device,

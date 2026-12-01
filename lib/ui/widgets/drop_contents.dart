@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../models/drop.dart';
 import '../../util/codes.dart';
 import '../../util/format.dart';
+import '../locale_controller.dart';
 import '../theme.dart';
 import 'ui_kit.dart';
 
@@ -18,8 +19,7 @@ class DropContentsView extends StatelessWidget {
     required this.saved,
     required this.onDownload,
     required this.onDownloadAll,
-    this.burnedMessage =
-        'Nobody else can open it. Save what you need before leaving this page.',
+    this.burnedMessage,
     this.showCode = true,
   });
 
@@ -29,7 +29,8 @@ class DropContentsView extends StatelessWidget {
   final Set<String> saved;
   final ValueChanged<DropFile> onDownload;
   final VoidCallback onDownloadAll;
-  final String burnedMessage;
+  /// Defaults to the localized "nobody else can open it" text.
+  final String? burnedMessage;
 
   /// Public drops have a secret token instead of a code; don't show it.
   final bool showCode;
@@ -37,6 +38,7 @@ class DropContentsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     final c = BurnerColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -47,12 +49,10 @@ class DropContentsView extends StatelessWidget {
               child: showCode
                   ? Text(DropCodes.format(drop.code),
                       style: BurnerTheme.codeStyle(context, size: 22))
-                  : Text('Shared with you', style: t.titleLarge),
+                  : Text(l.sharedWithYou, style: t.titleLarge),
             ),
             StatusPill(
-              label: formatRemaining(drop.expiresAt) == 'expired'
-                  ? 'Expired'
-                  : 'Expires in ${formatRemaining(drop.expiresAt)}',
+              label: drop.isExpired() ? l.expired : l.expiresIn(formatRemaining(drop.expiresAt)),
               icon: Icons.timer_outlined,
             ),
           ],
@@ -73,10 +73,10 @@ class DropContentsView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('This drop is now burned',
+                        Text(l.burnedTitle,
                             style: t.titleSmall?.copyWith(color: c.danger)),
                         const SizedBox(height: 2),
-                        Text(burnedMessage, style: t.bodySmall?.copyWith(color: c.text)),
+                        Text(burnedMessage ?? l.burnedBody, style: t.bodySmall?.copyWith(color: c.text)),
                       ],
                     ),
                   ),
@@ -98,15 +98,15 @@ class DropContentsView extends StatelessWidget {
                     children: [
                       Icon(Icons.notes_rounded, size: 18, color: c.textMuted),
                       const SizedBox(width: Space.sm),
-                      Text('Text', style: t.titleSmall),
+                      Text(l.textSection, style: t.titleSmall),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {
                           await Clipboard.setData(ClipboardData(text: drop.text));
-                          if (context.mounted) showMessage(context, 'Text copied');
+                          if (context.mounted) showMessage(context, l.textCopied);
                         },
                         icon: const Icon(Icons.copy_rounded, size: 18),
-                        label: const Text('Copy'),
+                        label: Text(l.copy),
                       ),
                     ],
                   ),
@@ -144,7 +144,7 @@ class DropContentsView extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                  '${drop.files.length} file${drop.files.length == 1 ? '' : 's'}',
+                                  l.fileCount(drop.files.length),
                                   style: t.titleSmall),
                               Text(formatBytes(drop.totalBytes),
                                   style: t.bodySmall?.copyWith(color: c.textMuted)),
@@ -155,7 +155,7 @@ class DropContentsView extends StatelessWidget {
                           FilledButton.icon(
                             onPressed: progress.isEmpty ? onDownloadAll : null,
                             icon: const Icon(Icons.download_rounded, size: 18),
-                            label: const Text('Download all'),
+                            label: Text(l.downloadAll),
                           ),
                       ],
                     ),
@@ -178,11 +178,11 @@ class DropContentsView extends StatelessWidget {
                               style: t.bodySmall?.copyWith(color: c.textMuted)),
                       trailing: saved.contains(f.path)
                           ? Tooltip(
-                              message: 'Saved',
+                              message: l.saved,
                               child: Icon(Icons.check_circle_rounded, color: c.success),
                             )
                           : IconButton.filledTonal(
-                              tooltip: 'Download ${f.name}',
+                              tooltip: l.downloadFile(f.name),
                               icon: const Icon(Icons.download_rounded),
                               onPressed:
                                   progress.containsKey(f.path) ? null : () => onDownload(f),

@@ -7,6 +7,7 @@ import '../util/format.dart';
 import 'errors.dart';
 import 'services_scope.dart';
 import 'splash_screen.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/drop_contents.dart';
 import 'widgets/ui_kit.dart';
@@ -51,11 +52,11 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
       setState(() {
         _drop = drop;
         if (drop == null) {
-          _error = 'This link has expired or was already opened.';
+          _error = context.l10n.linkUsedOrExpired;
         }
       });
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -70,7 +71,7 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
       if (!mounted) return;
       setState(() {
         _drop = null;
-        _error = 'This link was just opened by someone else, or it expired.';
+        _error = context.l10n.linkJustOpened;
       });
     } finally {
       if (mounted) setState(() => _opening = false);
@@ -89,10 +90,10 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
       if (!mounted) return;
       if (where != null) {
         setState(() => _saved.add(file.path));
-        showMessage(context, where);
+        showMessage(context, savedMessage(context.l10n, where));
       }
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     } finally {
       if (mounted) setState(() => _progress.remove(file.path));
     }
@@ -125,7 +126,7 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
           children: [
             const BurnerFlame(size: 26),
             const SizedBox(width: Space.sm),
-            Text('Burner', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(context.l10n.appTitle, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
       ),
@@ -152,6 +153,7 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
 
   Widget _body(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final l = context.l10n;
     final c = BurnerColors.of(context);
 
     if (_loading) {
@@ -166,9 +168,9 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
       return BurnerCard(
         child: EmptyState(
           icon: Icons.local_fire_department_outlined,
-          title: 'Nothing here',
-          message: _error ?? 'This link has expired or was already opened.',
-          action: OutlinedButton(onPressed: _leave, child: const Text('Open Burner')),
+          title: l.nothingHere,
+          message: _error ?? l.linkUsedOrExpired,
+          action: OutlinedButton(onPressed: _leave, child: Text(l.openBurner)),
         ),
       );
     }
@@ -182,24 +184,25 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
             drop: drop,
             justBurned: true,
             showCode: false,
-            burnedMessage: 'The link no longer works. '
-                '${drop.hasFiles ? 'Download the files within $minutes minutes. ' : ''}'
-                'Save what you need before leaving this page.',
+            burnedMessage: [
+              l.publicBurned,
+              if (drop.hasFiles) l.publicDownloadWithin(minutes),
+              l.publicSaveBefore,
+            ].join(' '),
             progress: _progress,
             saved: _saved,
             onDownload: _download,
             onDownloadAll: _downloadAll,
           ),
           const SizedBox(height: Space.xl),
-          TextButton(onPressed: _leave, child: const Text('Get Burner')),
+          TextButton(onPressed: _leave, child: Text(l.getBurner)),
         ],
       );
     }
 
     final parts = [
-      if (drop.hasFiles)
-        '${drop.files.length} file${drop.files.length == 1 ? '' : 's'} · ${formatBytes(drop.totalBytes)}',
-      if (drop.hasText) 'a text note',
+      if (drop.hasFiles) l.filesSummary(drop.files.length, formatBytes(drop.totalBytes)),
+      if (drop.hasText) l.aTextNote,
     ];
     return BurnerCard(
       padding: const EdgeInsets.all(Space.xxl),
@@ -213,9 +216,9 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
             ),
           ),
           const SizedBox(height: Space.md),
-          Text('Someone sent you a burner', style: t.headlineSmall, textAlign: TextAlign.center),
+          Text(l.someoneSentYou, style: t.headlineSmall, textAlign: TextAlign.center),
           const SizedBox(height: Space.sm),
-          Text(parts.join(' and '),
+          Text(parts.length == 2 ? l.joinAnd(parts[0], parts[1]) : parts.join(),
               style: t.titleMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
           const SizedBox(height: Space.xl),
           Container(
@@ -231,8 +234,7 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Text(
-                    'It opens only once. After you open it the link stops working, '
-                    'so open it on the device where you want to keep it.',
+                    l.opensOnce,
                     style: t.bodyMedium,
                   ),
                 ),
@@ -241,14 +243,14 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
           ),
           const SizedBox(height: Space.xl),
           GradientButton(
-            label: 'Open',
+            label: l.open,
             icon: Icons.lock_open_rounded,
             busy: _opening,
             onPressed: _open,
           ),
           const SizedBox(height: Space.md),
           Text(
-            'Expires in ${formatRemaining(drop.expiresAt)}',
+            l.expiresIn(formatRemaining(drop.expiresAt)),
             textAlign: TextAlign.center,
             style: t.bodySmall?.copyWith(color: c.textFaint),
           ),

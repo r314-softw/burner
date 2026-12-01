@@ -1,24 +1,29 @@
 import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../desktop/desktop_integration.dart';
 import '../nearby/handshake.dart';
 import '../nearby/nearby_controllers.dart';
 import '../services/share_intake.dart';
 import 'errors.dart';
 import 'history_page.dart';
+import 'locale_controller.dart';
 import 'nearby/visibility_card.dart';
 import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
 import 'splash_screen.dart';
 import 'theme.dart';
+import 'widgets/ui_kit.dart';
 
 /// Main shell: Send / Receive / My drops.
 ///
 /// Wide windows get a navigation rail with the brand on top; narrow ones get
-/// an app bar and a bottom navigation bar. The shell also owns the Nearby
-/// receiver, so incoming requests show up whichever tab is open.
+/// an app bar and a bottom navigation bar. Tabs slide in from the side they
+/// were picked on. The shell also owns the Nearby receiver (incoming requests
+/// show up whichever tab is open) and, on Ubuntu, the top-bar icon.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.initialCode});
 
@@ -29,12 +34,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _destinations = [
-    (icon: Icons.north_east_rounded, selected: Icons.north_east_rounded, label: 'Send'),
-    (icon: Icons.south_west_rounded, selected: Icons.south_west_rounded, label: 'Receive'),
-    (icon: Icons.history_rounded, selected: Icons.history_rounded, label: 'My drops'),
-  ];
-
   final _historyKey = GlobalKey<HistoryPageState>();
 
   /// Drop code for the Receive page to open (Nearby delivery).
@@ -43,30 +42,55 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _started = false;
   NearbyReceiver? _receiver;
   ShareIntake? _intake;
+  DesktopIntegration? _desktop;
   final _subs = <StreamSubscription<Object>>[];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    final s = ServicesScope.of(context);
-    // Best-effort: remove this user's expired/burned drops and their files.
-    s.drops.cleanup().catchError((_) => 0);
+    if (!_started) {
+      _started = true;
+      final s = ServicesScope.of(context);
+      // Best-effort: remove this user's expired/burned drops and their files.
+      s.drops.cleanup().catchError((_) => 0);
 
-    final receiver = NearbyReceiver(
-      radio: s.radio,
-      service: s.nearby,
-      identity: s.identity,
-      describe: describeError,
-    );
-    _receiver = receiver;
-    _subs
-      ..add(receiver.newRequests.stream.listen(_onRequest))
-      ..add(receiver.deliveries.stream.listen(_onDelivered));
+      final receiver = NearbyReceiver(
+        radio: s.radio,
+        service: s.nearby,
+        identity: s.identity,
+        describe: (e) => mounted ? describeError(e, context.l10n) : describeError(e),
+      );
+      _receiver = receiver;
+      _subs
+        ..add(receiver.newRequests.stream.listen(_onRequest))
+        ..add(receiver.deliveries.stream.listen(_onDelivered));
+      receiver.addListener(_updateTray);
 
-    _intake = s.shareIntake..addListener(_onShared);
-    if (s.shareIntake.pending != null) _index = 0;
+      _intake = s.shareIntake..addListener(_onShared);
+      if (s.shareIntake.pending != null) _index = 0;
+
+      _desktop = s.desktop;
+      s.desktop.start(
+        actions: TrayActions(
+          openTab: (tab) => mounted ? _select(tab) : null,
+          sendFiles: _pickFilesFromTray,
+          toggleVisible: () => receiver.state == VisibilityState.visible
+              ? receiver.stop()
+              : receiver.start(),
+        ),
+        onCloseRequested: _askCloseBehavior,
+      ).then((_) => _updateTray());
+    }
+    // Locale may have changed: relabel the top-bar menu and default name.
+    final l = context.l10n;
+    final identity = ServicesScope.of(context).identity;
+    identity.localizedDefault = switch (identity.platform) {
+      'android' => l.deviceDefaultPhone,
+      'linux' => l.deviceDefaultComputer,
+      'web' => l.deviceDefaultBrowser,
+      _ => null,
+    };
+    _updateTray();
   }
 
   @override
@@ -74,17 +98,72 @@ class _HomeScreenState extends State<HomeScreen> {
     for (final sub in _subs) {
       sub.cancel();
     }
+    _receiver?.removeListener(_updateTray);
     _receiver?.dispose();
     _intake?.removeListener(_onShared);
     _openCode.dispose();
     super.dispose();
   }
 
+  void _updateTray() {
+    final desktop = _desktop;
+    if (desktop == null || !desktop.trayAvailable || !mounted) return;
+    final l = context.l10n;
+    desktop.updateMenu(
+      TrayLabels(
+        tooltip: l.appTitle,
+        open: l.trayOpen,
+        sendFiles: l.traySendFiles,
+        receive: l.trayReceive,
+        beVisible: l.trayBeVisible,
+        startAtLogin: l.trayStartAtLogin,
+        quit: l.trayQuit,
+      ),
+      visibleNearby: _receiver?.state == VisibilityState.visible,
+    );
+  }
+
+  Future<void> _pickFilesFromTray() async {
+    _select(0);
+    try {
+      final picked = await FilePicker.pickFiles();
+      _intake?.offer(SharedPayload(files: [for (final p in picked) p.xFile]));
+    } catch (_) {}
+  }
+
+  Future<CloseBehavior?> _askCloseBehavior() {
+    final l = context.l10n;
+    return showDialog<CloseBehavior>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Center(child: IconBadge(Icons.space_dashboard_outlined, size: 56)),
+        title: Text(l.closeTitle),
+        content: Text(l.closeBody),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, CloseBehavior.quit),
+            child: Text(l.closeQuit),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, CloseBehavior.hideToTray),
+            child: Text(l.closeKeep),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _onShared() {
-    if (_intake?.pending != null) _select(0);
+    if (_intake?.pending != null) {
+      _select(0);
+      _desktop?.showWindow();
+    }
   }
 
   Future<void> _onRequest(Handshake h) async {
+    await _desktop?.showWindow();
+    if (!mounted) return;
     final accept = await showIncomingRequest(context, h);
     if (!mounted || accept == null) return;
     if (accept) {
@@ -107,9 +186,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final receiver = _receiver!;
-    final pages = IndexedStack(
+    final destinations = [
+      (icon: Icons.north_east_rounded, label: l.navSend),
+      (icon: Icons.south_west_rounded, label: l.navReceive),
+      (icon: Icons.history_rounded, label: l.navMyDrops),
+    ];
+    final pages = AnimatedTabStack(
       index: _index,
       children: [
         SendPage(dropEnabled: _index == 0, ownBeaconId: () => receiver.beaconId),
@@ -135,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 groupAlignment: -0.85,
                 leading: const Padding(
                   padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
-                  child: _BrandMark(compact: true),
+                  child: PopIn(child: _BrandMark(compact: true)),
                 ),
                 trailing: const Expanded(
                   child: Align(
@@ -147,12 +232,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 destinations: [
-                  for (final d in _destinations)
-                    NavigationRailDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selected),
-                      label: Text(d.label),
-                    ),
+                  for (final d in destinations)
+                    NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
                 ],
               ),
               const VerticalDivider(width: 1),
@@ -174,12 +255,7 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _index,
         onDestinationSelected: _select,
         destinations: [
-          for (final d in _destinations)
-            NavigationDestination(
-              icon: Icon(d.icon),
-              selectedIcon: Icon(d.selected),
-              label: d.label,
-            ),
+          for (final d in destinations) NavigationDestination(icon: Icon(d.icon), label: d.label),
         ],
       ),
     );
@@ -204,13 +280,13 @@ class _BrandMark extends StatelessWidget {
       ),
       child: const Center(child: BurnerFlame(size: 26)),
     );
-    if (compact) return Semantics(label: 'Burner', child: mark);
+    if (compact) return Semantics(label: context.l10n.appTitle, child: mark);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         mark,
         const SizedBox(width: Space.md),
-        Text('Burner', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        Text(context.l10n.appTitle, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
       ],
     );
   }
@@ -221,13 +297,16 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = ServicesScope.of(context).auth;
+    final s = ServicesScope.of(context);
+    final auth = s.auth;
     final email = auth.user?.email ?? '';
     final c = BurnerColors.of(context);
+    final l = context.l10n;
+    final locale = s.localeController;
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
-        tooltip: 'Account',
+        tooltip: l.account,
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
         icon: Container(
           width: 34,
@@ -250,17 +329,37 @@ class _AccountMenu extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Signed in as',
+              Text(l.signedInAs,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.textFaint)),
               Text(email, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
         ),
         const Divider(),
+        if (locale != null)
+          SubmenuButton(
+            leadingIcon: const Icon(Icons.translate_rounded),
+            menuChildren: [
+              MenuItemButton(
+                trailingIcon: locale.locale == null ? const Icon(Icons.check_rounded) : null,
+                onPressed: () => locale.set(null),
+                child: Text(l.languageSystem),
+              ),
+              for (final e in LocaleController.choices.entries)
+                MenuItemButton(
+                  trailingIcon: locale.locale?.languageCode == e.key
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onPressed: () => locale.set(Locale(e.key)),
+                  child: Text(e.value),
+                ),
+            ],
+            child: Text(l.language),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
           onPressed: auth.signOut,
-          child: const Text('Sign out'),
+          child: Text(l.signOut),
         ),
       ],
     );
