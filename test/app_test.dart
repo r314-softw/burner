@@ -105,7 +105,7 @@ void main() {
     await pumpApp(tester, const Size(400, 800));
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('Pick files to send').evaluate().isNotEmpty ||
+    expect(find.text('Choose files to send').evaluate().isNotEmpty ||
         find.text('Drag files here').evaluate().isNotEmpty, isTrue);
   });
 

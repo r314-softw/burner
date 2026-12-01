@@ -7,6 +7,7 @@ import 'errors.dart';
 import 'services_scope.dart';
 import 'theme.dart';
 import 'widgets/share_card.dart';
+import 'widgets/ui_kit.dart';
 
 /// The user's own drops and usage counters.
 class HistoryPage extends StatefulWidget {
@@ -62,6 +63,10 @@ class HistoryPageState extends State<HistoryPage> {
               onPressed: () => Navigator.pop(context, false),
               child: const Text('Cancel')),
           FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: BurnerColors.of(context).danger,
+                foregroundColor: Colors.white,
+              ),
               onPressed: () => Navigator.pop(context, true),
               child: const Text('Delete')),
         ],
@@ -92,66 +97,99 @@ class HistoryPageState extends State<HistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
     final drops = _drops;
     final inactive = drops?.where((d) => !d.isActive()).length ?? 0;
+    final active = drops?.where((d) => d.isActive()).toList() ?? const <Drop>[];
+    final past = drops?.where((d) => !d.isActive()).toList() ?? const <Drop>[];
+
+    Widget list(List<Drop> items, int offset) => Column(
+          children: [
+            for (final (i, d) in items.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: FadeSlideIn(
+                  index: offset + i,
+                  child: _DropTile(
+                    drop: d,
+                    onShare: () => showShareDialog(context, d),
+                    onDelete: () => _delete(d),
+                  ),
+                ),
+              ),
+          ],
+        );
 
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
         children: [
           ContentWidth(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_usage != null) _UsageCard(usage: _usage!),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(child: Text('My drops', style: text.titleMedium)),
-                    if (inactive > 0)
-                      TextButton.icon(
-                        onPressed: _cleanup,
-                        icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                        label: Text('Clean up $inactive'),
-                      ),
-                    IconButton(
-                      tooltip: 'Refresh',
-                      onPressed: _loading ? null : refresh,
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
+                PageHeader(
+                  title: 'My drops',
+                  subtitle: 'Everything you sent, and how it was used.',
+                  trailing: IconButton(
+                    tooltip: 'Refresh',
+                    onPressed: _loading ? null : refresh,
+                    icon: _loading
+                        ? const SizedBox.square(
+                            dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.refresh_rounded),
+                  ),
                 ),
-                const SizedBox(height: 8),
+                if (_usage != null) ...[
+                  _UsageGrid(usage: _usage!),
+                  const SizedBox(height: Space.xl),
+                ],
                 if (_loading && drops == null)
                   const Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: EdgeInsets.all(Space.xxxl),
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_error != null)
-                  Text(_error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error))
-                else if (drops == null || drops.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: Text('No drops yet. Create one from Send.')),
-                  )
-                else
-                  Card(
-                    child: Column(
+                  BurnerCard(
+                    child: Row(
                       children: [
-                        for (final (i, d) in drops.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          _DropTile(
-                            drop: d,
-                            onShare: () => showShareDialog(context, d),
-                            onDelete: () => _delete(d),
-                          ),
-                        ],
+                        Icon(Icons.error_outline_rounded, color: c.danger),
+                        const SizedBox(width: Space.md),
+                        Expanded(child: Text(_error!, style: t.bodyMedium)),
+                        TextButton(onPressed: refresh, child: const Text('Retry')),
                       ],
                     ),
-                  ),
+                  )
+                else if (drops == null || drops.isEmpty)
+                  const BurnerCard(
+                    child: EmptyState(
+                      icon: Icons.local_fire_department_outlined,
+                      title: 'No drops yet',
+                      message: 'Files and notes you send show up here until they expire.',
+                    ),
+                  )
+                else ...[
+                  if (active.isNotEmpty) ...[
+                    SectionLabel('Active · ${active.length}'),
+                    list(active, 0),
+                    const SizedBox(height: Space.lg),
+                  ],
+                  if (past.isNotEmpty) ...[
+                    SectionLabel(
+                      'Expired or burned · ${past.length}',
+                      trailing: inactive > 0
+                          ? TextButton.icon(
+                              onPressed: _cleanup,
+                              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                              label: const Text('Clean up'),
+                            )
+                          : null,
+                    ),
+                    list(past, active.length),
+                  ],
+                ],
               ],
             ),
           ),
@@ -161,59 +199,47 @@ class HistoryPageState extends State<HistoryPage> {
   }
 }
 
-class _UsageCard extends StatelessWidget {
-  const _UsageCard({required this.usage});
+class _UsageGrid extends StatelessWidget {
+  const _UsageGrid({required this.usage});
 
   final UsageStats usage;
 
   @override
   Widget build(BuildContext context) {
     final items = [
-      ('Sent', '${usage.dropsCreated}', Icons.upload),
+      ('Sent', '${usage.dropsCreated}', Icons.north_east_rounded),
       ('Uploaded', formatBytes(usage.bytesUploaded), Icons.cloud_upload_outlined),
-      ('Received', '${usage.dropsReceived}', Icons.download),
+      ('Received', '${usage.dropsReceived}', Icons.south_west_rounded),
       ('Downloaded', formatBytes(usage.bytesDownloaded), Icons.cloud_download_outlined),
     ];
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth < 420 ? 2 : 4;
-          final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (label, value, icon) in items)
-                SizedBox(
-                  width: width,
-                  child: Row(
-                    children: [
-                      Icon(icon, color: scheme.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(value,
-                                style: text.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
-                            Text(label,
-                                style: text.bodySmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns = constraints.maxWidth < 520 ? 2 : 4;
+      final width = (constraints.maxWidth - (columns - 1) * Space.md) / columns;
+      return Wrap(
+        spacing: Space.md,
+        runSpacing: Space.md,
+        children: [
+          for (final (label, value, icon) in items)
+            SizedBox(
+              width: width,
+              child: BurnerCard(
+                padding: const EdgeInsets.all(Space.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconBadge(icon, size: 36),
+                    const SizedBox(height: Space.md),
+                    Text(value, style: t.headlineSmall),
+                    Text(label, style: t.bodySmall?.copyWith(color: c.textMuted)),
+                  ],
                 ),
-            ],
-          );
-        }),
-      ),
-    );
+              ),
+            ),
+        ],
+      );
+    });
   }
 }
 
@@ -226,54 +252,79 @@ class _DropTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final status = drop.burned
-        ? 'burned'
-        : drop.isExpired()
-            ? 'expired'
-            : 'expires in ${formatRemaining(drop.expiresAt)}';
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    final live = drop.isActive();
     final contents = [
-      if (drop.hasFiles) '${drop.files.length} file(s), ${formatBytes(drop.totalBytes)}',
+      if (drop.hasFiles)
+        '${drop.files.length} file${drop.files.length == 1 ? '' : 's'} · ${formatBytes(drop.totalBytes)}',
       if (drop.hasText) 'text',
     ].join(' + ');
+    final (statusLabel, tone) = drop.burned
+        ? ('Burned', PillTone.danger)
+        : drop.isExpired()
+            ? ('Expired', PillTone.neutral)
+            : ('${formatRemaining(drop.expiresAt)} left', PillTone.success);
 
-    return ListTile(
-      onTap: drop.isActive() ? onShare : null,
-      leading: Icon(
-        drop.isActive()
-            ? (drop.isPublic
-                ? Icons.public
-                : drop.hasFiles
-                    ? Icons.folder_zip_outlined
-                    : Icons.notes)
-            : Icons.local_fire_department_outlined,
-        color: drop.isActive() ? scheme.primary : scheme.outline,
-      ),
-      title: drop.isPublic
-          ? Text('Public link',
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: drop.isActive() ? null : scheme.outline))
-          : Text(DropCodes.format(drop.code),
-              style: BurnerTheme.codeStyle(context, size: 16).copyWith(
-                  color: drop.isActive() ? null : scheme.outline)),
-      subtitle: Text('$contents\n$status · opened ${drop.downloads}×'),
-      isThreeLine: true,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (drop.isActive())
-            IconButton(
-              tooltip: drop.isPublic ? 'Show link' : 'Show code',
-              icon: const Icon(Icons.qr_code_2),
-              onPressed: onShare,
+    return Opacity(
+      opacity: live ? 1 : 0.7,
+      child: BurnerCard(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
+        onTap: live ? onShare : null,
+        child: Row(
+          children: [
+            IconBadge(
+              drop.isPublic
+                  ? Icons.public_rounded
+                  : drop.hasFiles
+                      ? fileIcon(drop.files.first.name, drop.files.first.contentType)
+                      : Icons.notes_rounded,
+              tone: live ? PillTone.accent : PillTone.neutral,
             ),
-          IconButton(
-            tooltip: 'Delete',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: onDelete,
-          ),
-        ],
+            const SizedBox(width: Space.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (drop.isPublic)
+                    Text('Public link', style: t.titleMedium)
+                  else
+                    Text(DropCodes.format(drop.code),
+                        style: BurnerTheme.codeStyle(context, size: 17).copyWith(
+                            color: live ? null : c.textMuted)),
+                  const SizedBox(height: 2),
+                  Text(contents,
+                      style: t.bodySmall?.copyWith(color: c.textMuted),
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.xs,
+                    runSpacing: Space.xs,
+                    children: [
+                      StatusPill(label: statusLabel, tone: tone),
+                      StatusPill(
+                          label: 'Opened ${drop.downloads}×', icon: Icons.visibility_outlined),
+                      if (drop.burnAfterRead && !drop.burned)
+                        const StatusPill(
+                            label: 'Burn on open', icon: Icons.local_fire_department_outlined),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (live)
+              IconButton(
+                tooltip: drop.isPublic ? 'Show link' : 'Show code',
+                icon: const Icon(Icons.qr_code_2_rounded),
+                onPressed: onShare,
+              ),
+            IconButton(
+              tooltip: 'Delete',
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: onDelete,
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../models/drop.dart';
 import '../../util/codes.dart';
 import '../../util/format.dart';
 import '../theme.dart';
+import 'ui_kit.dart';
 
 /// Shows a drop's text and files with download buttons. Used by the signed-in
 /// Receive page and by the public-link screen.
@@ -35,64 +36,90 @@ class DropContentsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            if (showCode)
-              Text(DropCodes.format(drop.code),
-                  style: BurnerTheme.codeStyle(context, size: 20))
-            else
-              Text('Shared with you', style: text.titleMedium),
-            const Spacer(),
-            Text('expires in ${formatRemaining(drop.expiresAt)}',
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
+            Expanded(
+              child: showCode
+                  ? Text(DropCodes.format(drop.code),
+                      style: BurnerTheme.codeStyle(context, size: 22))
+                  : Text('Shared with you', style: t.titleLarge),
+            ),
+            StatusPill(
+              label: formatRemaining(drop.expiresAt) == 'expired'
+                  ? 'Expired'
+                  : 'Expires in ${formatRemaining(drop.expiresAt)}',
+              icon: Icons.timer_outlined,
+            ),
           ],
         ),
         if (justBurned) ...[
-          const SizedBox(height: 12),
-          Card(
-            color: scheme.errorContainer,
-            child: ListTile(
-              leading: Icon(Icons.local_fire_department, color: scheme.onErrorContainer),
-              title: Text('This drop is now burned',
-                  style: TextStyle(color: scheme.onErrorContainer)),
-              subtitle: Text(
-                burnedMessage,
-                style: TextStyle(color: scheme.onErrorContainer),
+          const SizedBox(height: Space.md),
+          FadeSlideIn(
+            child: BurnerCard(
+              color: c.dangerSoft,
+              borderColor: c.danger.withValues(alpha: 0.4),
+              padding: const EdgeInsets.all(Space.lg),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.local_fire_department_rounded, color: c.danger),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('This drop is now burned',
+                            style: t.titleSmall?.copyWith(color: c.danger)),
+                        const SizedBox(height: 2),
+                        Text(burnedMessage, style: t.bodySmall?.copyWith(color: c.text)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
         ],
         if (drop.hasText) ...[
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 16),
+          const SizedBox(height: Space.md),
+          FadeSlideIn(
+            index: 1,
+            child: BurnerCard(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
-                      Text('Text', style: text.labelLarge),
+                      Icon(Icons.notes_rounded, size: 18, color: c.textMuted),
+                      const SizedBox(width: Space.sm),
+                      Text('Text', style: t.titleSmall),
                       const Spacer(),
                       TextButton.icon(
                         onPressed: () async {
                           await Clipboard.setData(ClipboardData(text: drop.text));
                           if (context.mounted) showMessage(context, 'Text copied');
                         },
-                        icon: const Icon(Icons.copy, size: 18),
+                        icon: const Icon(Icons.copy_rounded, size: 18),
                         label: const Text('Copy'),
                       ),
                     ],
                   ),
-                  ConstrainedBox(
+                  Container(
                     constraints: const BoxConstraints(maxHeight: 360),
+                    padding: const EdgeInsets.all(Space.md),
+                    margin: const EdgeInsets.only(right: Space.sm),
+                    decoration: BoxDecoration(
+                      color: c.surfaceSunken,
+                      borderRadius: BorderRadius.circular(Radii.md),
+                    ),
                     child: SingleChildScrollView(
-                      child: SelectableText(drop.text, style: text.bodyLarge),
+                      child: SelectableText(drop.text, style: t.bodyLarge),
                     ),
                   ),
                 ],
@@ -101,39 +128,68 @@ class DropContentsView extends StatelessWidget {
           ),
         ],
         if (drop.hasFiles) ...[
-          const SizedBox(height: 12),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  title: Text('${drop.files.length} file(s)'),
-                  subtitle: Text(formatBytes(drop.totalBytes)),
-                  trailing: drop.files.length > 1
-                      ? FilledButton.tonal(
-                          onPressed: progress.isEmpty ? onDownloadAll : null,
-                          child: const Text('Download all'),
-                        )
-                      : null,
-                ),
-                const Divider(height: 1),
-                for (final f in drop.files)
-                  ListTile(
-                    leading: const Icon(Icons.insert_drive_file_outlined),
-                    title: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    subtitle: progress.containsKey(f.path)
-                        ? LinearProgressIndicator(
-                            value: progress[f.path]! > 0 ? progress[f.path] : null)
-                        : Text(formatBytes(f.size)),
-                    trailing: saved.contains(f.path)
-                        ? Icon(Icons.check_circle, color: scheme.primary)
-                        : IconButton(
-                            tooltip: 'Download',
-                            icon: const Icon(Icons.download),
-                            onPressed:
-                                progress.containsKey(f.path) ? null : () => onDownload(f),
+          const SizedBox(height: Space.md),
+          FadeSlideIn(
+            index: 2,
+            child: BurnerCard(
+              padding: const EdgeInsets.symmetric(vertical: Space.sm),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                  '${drop.files.length} file${drop.files.length == 1 ? '' : 's'}',
+                                  style: t.titleSmall),
+                              Text(formatBytes(drop.totalBytes),
+                                  style: t.bodySmall?.copyWith(color: c.textMuted)),
+                            ],
                           ),
+                        ),
+                        if (drop.files.length > 1)
+                          FilledButton.icon(
+                            onPressed: progress.isEmpty ? onDownloadAll : null,
+                            icon: const Icon(Icons.download_rounded, size: 18),
+                            label: const Text('Download all'),
+                          ),
+                      ],
+                    ),
                   ),
-              ],
+                  const Divider(height: Space.lg),
+                  for (final f in drop.files)
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                      leading: IconBadge(fileIcon(f.name, f.contentType),
+                          size: 40, tone: PillTone.neutral),
+                      title: Text(f.name,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleSmall),
+                      subtitle: progress.containsKey(f.path)
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: Space.sm),
+                              child: LinearProgressIndicator(
+                                  value: progress[f.path]! > 0 ? progress[f.path] : null),
+                            )
+                          : Text(formatBytes(f.size),
+                              style: t.bodySmall?.copyWith(color: c.textMuted)),
+                      trailing: saved.contains(f.path)
+                          ? Tooltip(
+                              message: 'Saved',
+                              child: Icon(Icons.check_circle_rounded, color: c.success),
+                            )
+                          : IconButton.filledTonal(
+                              tooltip: 'Download ${f.name}',
+                              icon: const Icon(Icons.download_rounded),
+                              onPressed:
+                                  progress.containsKey(f.path) ? null : () => onDownload(f),
+                            ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],

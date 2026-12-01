@@ -9,6 +9,7 @@ import 'services_scope.dart';
 import 'splash_screen.dart';
 import 'theme.dart';
 import 'widgets/drop_contents.dart';
+import 'widgets/ui_kit.dart';
 
 /// Opens a public-link drop (`?p=<token>`) without signing in.
 ///
@@ -114,24 +115,35 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: widget.onLeave == null,
-        title: const Row(
+        titleSpacing: Space.lg,
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BurnerFlame(size: 26),
-            SizedBox(width: 8),
-            Text('Burner', style: TextStyle(fontWeight: FontWeight.w700)),
+            const BurnerFlame(size: 26),
+            const SizedBox(width: Space.sm),
+            Text('Burner', style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           ],
         ),
       ),
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
           children: [
-            ContentWidth(child: _body(context)),
+            ContentWidth(
+              maxWidth: 560,
+              child: AnimatedSwitcher(
+                duration: Motion.of(context, Motion.medium),
+                child: KeyedSubtree(
+                  key: ValueKey('${_loading}_${_drop != null}_$_opened'),
+                  child: _body(context),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -139,25 +151,24 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
   }
 
   Widget _body(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
 
     if (_loading) {
       return const Padding(
-        padding: EdgeInsets.all(48),
+        padding: EdgeInsets.all(Space.xxxl),
         child: Center(child: CircularProgressIndicator()),
       );
     }
 
     final drop = _drop;
     if (drop == null) {
-      return _Message(
-        icon: Icons.local_fire_department_outlined,
-        title: 'Nothing here',
-        body: _error ?? 'This link has expired or was already opened.',
-        action: FilledButton.tonal(
-          onPressed: _leave,
-          child: const Text('Open Burner'),
+      return BurnerCard(
+        child: EmptyState(
+          icon: Icons.local_fire_department_outlined,
+          title: 'Nothing here',
+          message: _error ?? 'This link has expired or was already opened.',
+          action: OutlinedButton(onPressed: _leave, child: const Text('Open Burner')),
         ),
       );
     }
@@ -179,80 +190,69 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
             onDownload: _download,
             onDownloadAll: _downloadAll,
           ),
-          const SizedBox(height: 24),
-          TextButton(onPressed: _leave, child: const Text('Open Burner')),
+          const SizedBox(height: Space.xl),
+          TextButton(onPressed: _leave, child: const Text('Get Burner')),
         ],
       );
     }
 
     final parts = [
-      if (drop.hasFiles) '${drop.files.length} file(s) · ${formatBytes(drop.totalBytes)}',
+      if (drop.hasFiles)
+        '${drop.files.length} file${drop.files.length == 1 ? '' : 's'} · ${formatBytes(drop.totalBytes)}',
       if (drop.hasText) 'a text note',
     ];
-    return _Message(
-      icon: Icons.mark_email_unread_outlined,
-      title: 'Someone sent you a drop',
-      body: '${parts.join(' and ')}.\n\n'
-          'It can be opened only once. After you open it the link stops '
-          'working, so open it on the device where you want to keep it.',
-      action: Column(
+    return BurnerCard(
+      padding: const EdgeInsets.all(Space.xxl),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          FilledButton.icon(
-            onPressed: _opening ? null : _open,
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-            icon: _opening
-                ? const SizedBox.square(
-                    dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.local_fire_department),
-            label: const Text('Open'),
+          const Center(
+            child: PulseRings(
+              size: 128,
+              child: IconBadge(Icons.mark_email_unread_rounded, size: 64),
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.md),
+          Text('Someone sent you a burner', style: t.headlineSmall, textAlign: TextAlign.center),
+          const SizedBox(height: Space.sm),
+          Text(parts.join(' and '),
+              style: t.titleMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
+          const SizedBox(height: Space.xl),
+          Container(
+            padding: const EdgeInsets.all(Space.lg),
+            decoration: BoxDecoration(
+              color: c.surfaceSunken,
+              borderRadius: BorderRadius.circular(Radii.md),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.local_fire_department_outlined, color: c.accent),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Text(
+                    'It opens only once. After you open it the link stops working, '
+                    'so open it on the device where you want to keep it.',
+                    style: t.bodyMedium,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Space.xl),
+          GradientButton(
+            label: 'Open',
+            icon: Icons.lock_open_rounded,
+            busy: _opening,
+            onPressed: _open,
+          ),
+          const SizedBox(height: Space.md),
           Text(
             'Expires in ${formatRemaining(drop.expiresAt)}',
             textAlign: TextAlign.center,
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            style: t.bodySmall?.copyWith(color: c.textFaint),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.action,
-  });
-
-  final IconData icon;
-  final String title;
-  final String body;
-  final Widget action;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Icon(icon, size: 48, color: scheme.primary),
-            const SizedBox(height: 12),
-            Text(title, textAlign: TextAlign.center, style: text.titleLarge),
-            const SizedBox(height: 8),
-            Text(body,
-                textAlign: TextAlign.center,
-                style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 24),
-            action,
-          ],
-        ),
       ),
     );
   }

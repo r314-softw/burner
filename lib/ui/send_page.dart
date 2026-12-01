@@ -6,19 +6,27 @@ import 'package:flutter/material.dart';
 
 import '../models/drop.dart';
 import '../services/drop_service.dart';
+import '../services/share_intake.dart';
 import '../util/format.dart';
 import 'errors.dart';
+import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
 import 'theme.dart';
 import 'widgets/share_card.dart';
+import 'widgets/ui_kit.dart';
 
-/// Create a drop: drag files in (or pick them), add text, choose expiry.
+/// Create a drop: drag files in (or pick them, or share them in from another
+/// app), add text, choose expiry, then get a code/link or send it to a
+/// nearby device.
 class SendPage extends StatefulWidget {
-  const SendPage({super.key, this.dropEnabled = true});
+  const SendPage({super.key, this.dropEnabled = true, this.ownBeaconId});
 
   /// Disable the drop target while another page is in front (desktop_drop
   /// keeps receiving events for hidden targets otherwise).
   final bool dropEnabled;
+
+  /// This device's Nearby beacon, so the nearby scan can skip it.
+  final String? Function()? ownBeaconId;
 
   @override
   State<SendPage> createState() => _SendPageState();
@@ -40,17 +48,57 @@ class _SendPageState extends State<SendPage> {
   bool _sending = false;
   double? _progress;
   Drop? _created;
+  ShareIntake? _intake;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_intake == null) {
+      _intake = ServicesScope.of(context).shareIntake..addListener(_takeShared);
+      _takeShared();
+    }
+  }
 
   @override
   void dispose() {
+    _intake?.removeListener(_takeShared);
     _text.dispose();
     super.dispose();
   }
 
-  bool get _canSend =>
-      !_sending && (_files.isNotEmpty || _text.text.trim().isNotEmpty);
+  bool get _hasContent => _files.isNotEmpty || _text.text.trim().isNotEmpty;
+  bool get _canSend => !_sending && _hasContent;
 
-  Future<void> _addFiles(Iterable<XFile> files) async {
+  /// Pulls in content shared from another app (or passed on the command line).
+  void _takeShared() {
+    final intake = _intake;
+    if (intake == null) return;
+    if (intake.error != null) {
+      final error = intake.error!;
+      intake.take();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showMessage(context, error, error: true);
+      });
+      return;
+    }
+    final payload = intake.take();
+    if (payload == null || payload.isEmpty) return;
+    if (payload.text.trim().isNotEmpty) {
+      final current = _text.text;
+      _text.text = current.isEmpty ? payload.text : '$current\n${payload.text}';
+    }
+    _addFiles(payload.files, announce: true);
+  }
+
+  DropRequest _request() => DropRequest(
+        text: _text.text,
+        files: _files.map((f) => f.file).toList(),
+        ttl: _ttl,
+        burnAfterRead: _burnAfterRead,
+        isPublic: _public,
+      );
+
+  Future<void> _addFiles(Iterable<XFile> files, {bool announce = false}) async {
     final added = <_PendingFile>[];
     for (final f in files) {
       // Directories show up as zero-length entries without a usable stream.
@@ -66,6 +114,9 @@ class _SendPageState extends State<SendPage> {
     final skipped = files.length - added.length;
     if (skipped > 0) {
       showMessage(context, 'Skipped $skipped item(s) that are not files (folders are not supported yet).');
+    } else if (announce && added.isNotEmpty) {
+      showMessage(context,
+          'Added ${added.length} shared file${added.length == 1 ? '' : 's'}. Choose how to send.');
     }
   }
 
@@ -75,8 +126,7 @@ class _SendPageState extends State<SendPage> {
       await _addFiles(picked.map((p) => p.xFile));
     } catch (e) {
       if (mounted) {
-        showMessage(context, 'Could not open the file picker: ${describeError(e)}',
-            error: true);
+        showMessage(context, 'Could not open the file picker: ${describeError(e)}', error: true);
       }
     }
   }
@@ -92,6 +142,11 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
+  void _clear() => setState(() {
+        _files.clear();
+        _text.clear();
+      });
+
   Future<void> _send() async {
     setState(() {
       _sending = true;
@@ -99,13 +154,7 @@ class _SendPageState extends State<SendPage> {
     });
     try {
       final drop = await ServicesScope.of(context).drops.create(
-            DropRequest(
-              text: _text.text,
-              files: _files.map((f) => f.file).toList(),
-              ttl: _ttl,
-              burnAfterRead: _burnAfterRead,
-              isPublic: _public,
-            ),
+            _request(),
             onProgress: (sent, total) {
               if (mounted && total > 0) setState(() => _progress = sent / total);
             },
@@ -128,12 +177,22 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
+  Future<void> _sendNearby() async {
+    final delivered =
+        await showNearbySendSheet(context, _request(), ownBeaconId: widget.ownBeaconId);
+    if (delivered && mounted) {
+      _clear();
+      showMessage(context, 'Delivered. It burns after they open it.');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
     final isMobile = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final totalBytes = _files.fold(0, (s, f) => s + f.size);
+    final nearbySupported = ServicesScope.of(context).radio.canScan;
 
     return DropTarget(
       enable: widget.dropEnabled && !_sending,
@@ -141,62 +200,82 @@ class _SendPageState extends State<SendPage> {
       onDragExited: (_) => setState(() => _dragging = false),
       onDragDone: _onDragDone,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
         children: [
           ContentWidth(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (_created != null) ...[
-                  ShareCard(
-                    drop: _created!,
-                    trailing: TextButton.icon(
-                      onPressed: () => setState(() => _created = null),
-                      icon: const Icon(Icons.add),
-                      label: const Text('New drop'),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                ],
+                PageHeader(
+                  title: 'Send',
+                  subtitle: isMobile
+                      ? 'Pick files or share them to Burner from any app.'
+                      : 'Drop files or text, then share a code, link or QR.',
+                ),
+                AnimatedSwitcher(
+                  duration: Motion.of(context, Motion.medium),
+                  child: _created == null
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          key: ValueKey(_created!.code),
+                          padding: const EdgeInsets.only(bottom: Space.xl),
+                          child: ShareCard(
+                            drop: _created!,
+                            trailing: TextButton.icon(
+                              onPressed: () => setState(() => _created = null),
+                              icon: const Icon(Icons.add_rounded),
+                              label: const Text('New drop'),
+                            ),
+                          ),
+                        ),
+                ),
                 _DropZone(
                   dragging: _dragging,
                   isMobile: isMobile,
                   onPick: _sending ? null : _pickFiles,
                 ),
                 if (_files.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Card(
+                  const SizedBox(height: Space.md),
+                  BurnerCard(
+                    padding: const EdgeInsets.symmetric(vertical: Space.sm),
                     child: Column(
                       children: [
-                        for (final f in _files)
-                          ListTile(
-                            leading: const Icon(Icons.insert_drive_file_outlined),
-                            title: Text(f.file.name,
-                                maxLines: 1, overflow: TextOverflow.ellipsis),
-                            subtitle: Text(formatBytes(f.size)),
-                            trailing: IconButton(
-                              tooltip: 'Remove',
-                              icon: const Icon(Icons.close),
-                              onPressed: _sending
-                                  ? null
-                                  : () => setState(() => _files.remove(f)),
+                        for (final (i, f) in _files.indexed)
+                          FadeSlideIn(
+                            index: i,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                              leading: IconBadge(
+                                fileIcon(f.file.name,
+                                    f.file.mimeType ?? guessContentType(f.file.name)),
+                                size: 40,
+                                tone: PillTone.neutral,
+                              ),
+                              title: Text(f.file.name,
+                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleSmall),
+                              subtitle: Text(formatBytes(f.size),
+                                  style: t.bodySmall?.copyWith(color: c.textMuted)),
+                              trailing: IconButton(
+                                tooltip: 'Remove ${f.file.name}',
+                                icon: const Icon(Icons.close_rounded),
+                                onPressed:
+                                    _sending ? null : () => setState(() => _files.remove(f)),
+                              ),
                             ),
                           ),
+                        const Divider(height: Space.lg),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
                           child: Row(
                             children: [
                               Text(
-                                '${_files.length} file(s) · ${formatBytes(totalBytes)}',
-                                style: text.bodySmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant),
+                                '${_files.length} file${_files.length == 1 ? '' : 's'} · ${formatBytes(totalBytes)}',
+                                style: t.bodySmall?.copyWith(color: c.textMuted),
                               ),
                               const Spacer(),
                               TextButton(
-                                onPressed: _sending
-                                    ? null
-                                    : () => setState(_files.clear),
-                                child: const Text('Clear'),
+                                onPressed: _sending ? null : () => setState(_files.clear),
+                                child: const Text('Clear all'),
                               ),
                             ],
                           ),
@@ -205,76 +284,108 @@ class _SendPageState extends State<SendPage> {
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: Space.lg),
                 TextField(
                   controller: _text,
                   enabled: !_sending,
                   minLines: 3,
                   maxLines: 8,
                   maxLength: DropLimits.maxTextChars,
-                  buildCounter: (context,
-                          {required currentLength, required isFocused, maxLength}) =>
+                  buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
                       currentLength > 1000 ? Text('$currentLength / $maxLength') : null,
                   onChanged: (_) => setState(() => _created = null),
                   decoration: const InputDecoration(
                     labelText: 'Text (optional)',
-                    hintText: 'Paste a note, link, snippet…',
+                    hintText: 'A note, link or snippet…',
                     alignLabelWithHint: true,
+                    prefixIcon: Padding(
+                      padding: EdgeInsets.only(bottom: 44),
+                      child: Icon(Icons.notes_rounded),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text('Expires after', style: text.labelLarge),
-                const SizedBox(height: 8),
-                SegmentedButton<Duration>(
-                  showSelectedIcon: false,
-                  segments: [
-                    for (final d in DropLimits.ttlOptions)
-                      ButtonSegment(value: d, label: Text(_shortTtl(d))),
-                  ],
-                  selected: {_ttl},
-                  onSelectionChanged:
-                      _sending ? null : (s) => setState(() => _ttl = s.first),
+                const SizedBox(height: Space.lg),
+                const SectionLabel('Options'),
+                BurnerCard(
+                  padding: const EdgeInsets.all(Space.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(Icons.timer_outlined, size: 20, color: c.textMuted),
+                          const SizedBox(width: Space.sm),
+                          Text('Expires after', style: t.titleSmall),
+                        ],
+                      ),
+                      const SizedBox(height: Space.md),
+                      SegmentedButton<Duration>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final d in DropLimits.ttlOptions)
+                            ButtonSegment(value: d, label: Text(_shortTtl(d))),
+                        ],
+                        selected: {_ttl},
+                        onSelectionChanged: _sending ? null : (s) => setState(() => _ttl = s.first),
+                      ),
+                      const SizedBox(height: Space.sm),
+                      _OptionSwitch(
+                        icon: Icons.public_rounded,
+                        title: 'Public link',
+                        subtitle: 'Anyone with the link can open it once, without signing in.',
+                        value: _public,
+                        onChanged: _sending ? null : (v) => setState(() => _public = v),
+                      ),
+                      _OptionSwitch(
+                        icon: Icons.local_fire_department_outlined,
+                        title: 'Burn after first open',
+                        subtitle: _public
+                            ? 'Public links always burn when opened.'
+                            : 'Only the first device to open the code gets it.',
+                        value: _public || _burnAfterRead,
+                        onChanged: _sending || _public
+                            ? null
+                            : (v) => setState(() => _burnAfterRead = v),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _public,
-                  onChanged: _sending ? null : (v) => setState(() => _public = v),
-                  secondary: const Icon(Icons.public),
-                  title: const Text('Public link'),
-                  subtitle: const Text(
-                      'Anyone with the link can open it once, without signing in.'),
-                ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: _public || _burnAfterRead,
-                  onChanged: _sending || _public
-                      ? null
-                      : (v) => setState(() => _burnAfterRead = v),
-                  secondary: const Icon(Icons.local_fire_department_outlined),
-                  title: const Text('Burn after first open'),
-                  subtitle: Text(_public
-                      ? 'Public links always burn when opened.'
-                      : 'Only the first device to open the code gets it.'),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.xl),
                 if (_sending) ...[
-                  LinearProgressIndicator(value: _progress),
-                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: _progress, minHeight: 6),
+                  const SizedBox(height: Space.sm),
                   Text(
                     _progress == null
                         ? 'Creating drop…'
                         : 'Uploading… ${(_progress! * 100).round()}%',
-                    style: text.bodySmall,
+                    style: t.bodySmall?.copyWith(color: c.textMuted),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Space.md),
                 ],
-                FilledButton.icon(
+                GradientButton(
+                  label: _public ? 'Create public link' : 'Create drop · ${formatDuration(_ttl)}',
+                  icon: Icons.local_fire_department_rounded,
+                  busy: _sending,
                   onPressed: _canSend ? _send : null,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-                  icon: const Icon(Icons.local_fire_department),
-                  label: Text('Create drop · ${formatDuration(_ttl)}'),
                 ),
+                if (nearbySupported) ...[
+                  const SizedBox(height: Space.md),
+                  OutlinedButton.icon(
+                    onPressed: _canSend && !_public ? _sendNearby : null,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    icon: const Icon(Icons.bluetooth_searching_rounded),
+                    label: const Text('Send to a nearby device'),
+                  ),
+                  if (_public)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Space.sm),
+                      child: Text(
+                        'Nearby sends privately to one device. Turn off Public link to use it.',
+                        style: t.bodySmall?.copyWith(color: c.textFaint),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
               ],
             ),
           ),
@@ -290,12 +401,38 @@ class _SendPageState extends State<SendPage> {
   }
 }
 
-class _DropZone extends StatelessWidget {
-  const _DropZone({
-    required this.dragging,
-    required this.isMobile,
-    required this.onPick,
+class _OptionSwitch extends StatelessWidget {
+  const _OptionSwitch({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
   });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      value: value,
+      onChanged: onChanged,
+      secondary: Icon(icon, color: c.textMuted),
+      title: Text(title, style: t.titleSmall),
+      subtitle: Text(subtitle, style: t.bodySmall?.copyWith(color: c.textMuted)),
+    );
+  }
+}
+
+class _DropZone extends StatelessWidget {
+  const _DropZone({required this.dragging, required this.isMobile, required this.onPick});
 
   final bool dragging;
   final bool isMobile;
@@ -303,51 +440,65 @@ class _DropZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
-      padding: EdgeInsets.symmetric(horizontal: 24, vertical: isMobile ? 28 : 44),
-      decoration: BoxDecoration(
-        color: dragging ? scheme.primaryContainer : scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: dragging ? scheme.primary : scheme.outlineVariant,
-          width: dragging ? 2.5 : 1.5,
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    return DashedBorder(
+      color: dragging ? c.accent : c.borderStrong,
+      strokeWidth: dragging ? 2.5 : 1.5,
+      child: AnimatedContainer(
+        duration: Motion.of(context, Motion.fast),
+        padding: EdgeInsets.symmetric(horizontal: Space.xl, vertical: isMobile ? Space.xl : 40),
+        decoration: BoxDecoration(
+          color: dragging ? c.accentSoft : c.surface,
+          borderRadius: BorderRadius.circular(Radii.lg),
         ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            dragging ? Icons.file_download : Icons.upload_file,
-            size: 48,
-            color: dragging ? scheme.primary : scheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            dragging
-                ? 'Release to add'
-                : isMobile
-                    ? 'Pick files to send'
-                    : 'Drag files here',
-            style: text.titleMedium,
-            textAlign: TextAlign.center,
-          ),
-          if (!dragging) ...[
-            const SizedBox(height: 4),
+        child: Column(
+          children: [
+            AnimatedScale(
+              duration: Motion.of(context, Motion.fast),
+              scale: dragging ? 1.12 : 1,
+              child: Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  gradient: BurnerColors.emberGradient,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Icon(
+                  dragging ? Icons.download_rounded : Icons.upload_rounded,
+                  size: 32,
+                  color: const Color(0xFF1C0F06),
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.lg),
             Text(
-              isMobile ? 'Up to 100 MB each' : 'or choose them · up to 100 MB each',
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              dragging
+                  ? 'Release to add'
+                  : isMobile
+                      ? 'Choose files to send'
+                      : 'Drag files here',
+              style: t.titleMedium,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
-            OutlinedButton.icon(
-              onPressed: onPick,
-              icon: const Icon(Icons.folder_open),
-              label: const Text('Choose files'),
-            ),
+            if (!dragging) ...[
+              const SizedBox(height: Space.xs),
+              Text(
+                isMobile
+                    ? 'Up to 100 MB each · or Share → Burner from any app'
+                    : 'or browse · up to 100 MB each',
+                style: t.bodySmall?.copyWith(color: c.textMuted),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: Space.lg),
+              OutlinedButton.icon(
+                onPressed: onPick,
+                icon: const Icon(Icons.folder_open_rounded),
+                label: const Text('Browse files'),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
