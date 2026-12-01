@@ -134,6 +134,10 @@ def main():
     # Linux: window/desktop icon.
     save(rounded_icon(font, 512), "linux", "icons", "burner.png")
 
+    # Linux top-bar (AppIndicator) icon: the flame alone, bundled as a Flutter
+    # asset because tray_manager loads it from data/flutter_assets.
+    save(transparent_flame(font, 64, 0.92), "assets", "tray", "burner_tray.png")
+
 
 if __name__ == "__main__":
     main()

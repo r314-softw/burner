@@ -15,7 +15,19 @@ struct _MyApplication {
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Called when first Flutter frame received.
+// True when launched with --hidden (the "start with Ubuntu" autostart entry):
+// Burner starts in the top bar and the window stays hidden until opened from
+// the tray menu (lib/desktop/desktop_integration_linux.dart).
+static gboolean start_hidden(MyApplication* self) {
+  if (self->dart_entrypoint_arguments == nullptr) return FALSE;
+  for (char** arg = self->dart_entrypoint_arguments; *arg != nullptr; arg++) {
+    if (g_strcmp0(*arg, "--hidden") == 0) return TRUE;
+  }
+  return FALSE;
+}
+
 static void first_frame_cb(MyApplication* self, FlView* view) {
+  if (start_hidden(self)) return;
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 

@@ -75,6 +75,9 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/tray/burner_tray.png
+
   # Bundled so the UI looks the same on Ubuntu, Android and web (SIL OFL,
   # licences in assets/fonts/).
   fonts:
