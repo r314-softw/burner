@@ -42,6 +42,11 @@ dependencies:
   qr_flutter: ^4.1.0
   web: ^1.1.1
   cross_file: ^0.3.5+5
+  flutter_blue_plus: ^2.3.16
+  flutter_ble_peripheral: ^3.2.0
+  crypto: ^3.0.8
+  bluez: ^0.8.3
+  dbus: ^0.7.15
 
 dev_dependencies:
   flutter_test:

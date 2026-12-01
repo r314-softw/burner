@@ -4,6 +4,8 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   desktop_drop
+  flutter_ble_peripheral
+  flutter_blue_plus_winrt
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
