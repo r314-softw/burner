@@ -69,7 +69,6 @@ class LinuxDesktopIntegration extends DesktopIntegration with TrayListener, Wind
   @override
   Future<void> updateMenu(TrayLabels labels, {required bool visibleNearby}) async {
     if (!_tray) return;
-    await trayManager.setToolTip(labels.tooltip);
     await trayManager.setContextMenu(Menu(items: [
       MenuItem(key: 'open', label: labels.open),
       MenuItem.separator(),
@@ -80,6 +79,11 @@ class LinuxDesktopIntegration extends DesktopIntegration with TrayListener, Wind
       MenuItem.checkbox(key: 'autostart', label: labels.startAtLogin, checked: startsAtLogin),
       MenuItem(key: 'quit', label: labels.quit),
     ]));
+    // Not every tray backend has tooltips (tray_manager 0.5 on Linux
+    // doesn't), so it's best-effort and set after the menu.
+    try {
+      await trayManager.setToolTip(labels.tooltip);
+    } catch (_) {}
   }
 
   @override
