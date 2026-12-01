@@ -8,7 +8,9 @@ Burner is an AirDrop-style tool for Ubuntu, web and Android. A user drags files
 (or pastes text) into the window, burner uploads them and returns a short code
 (`ABC-234`), a link and a QR code. Another device signed in to burner enters
 the code and downloads the contents. Drops expire (10 min to 7 days) and can be
-"burn after first open".
+"burn after first open". Other ways in: public links (no sign-in), Android
+"Share → Burner", Ubuntu "Open With", and **Nearby** (Bluetooth LE discovery +
+a verified handshake, files still over the internet).
 
 ## Hard constraints
 
@@ -33,7 +35,8 @@ Firebase call goes through small pure-Dart REST clients built on
 
 ```
 lib/
-  main.dart                    wires services, reads ?code= from the web URL
+  main.dart                    wires services, reads ?code= / ?p= from the web
+                               URL and file paths from the command line
   app.dart                     MaterialApp, auth gate, SetupRequiredApp
   config/firebase_config.dart  values from --dart-define-from-file
   models/drop.dart             Drop, DropFile, UsageStats (+ Firestore mapping)
@@ -47,14 +50,33 @@ lib/
     file_saver*.dart           conditional import: io (Downloads dir / Android
                                save dialog) vs web (blob download)
     firebase_exception.dart    REST error parsing + user-facing messages
+    share_intake.dart          content shared INTO Burner: Android channel
+                               `burner/share` (MainActivity.kt) + Linux args
+  nearby/                      Bluetooth discovery + Firestore handshake
+    beacon.dart                BLE manufacturer-data payload (12-byte id)
+    nearby_radio*.dart         NearbyRadio interface; native impl (FBP scan,
+                               flutter_ble_peripheral / BlueZ advertise);
+                               web = unsupported (conditional import)
+    handshake.dart             NearbyDevice, Handshake, 4-digit check code
+    nearby_service.dart        nearby/{id} + handshakes/{id} REST ops,
+                               NearbyLimits (shared with the rules)
+    nearby_controllers.dart    NearbyReceiver / NearbySender state machines
+    device_identity.dart       local device name (shared_preferences)
   ui/
     services_scope.dart        InheritedWidget giving pages the services
-    theme.dart                 theme, Breakpoints, ContentWidth, showMessage
-    home_screen.dart           NavigationRail (>=840px) / NavigationBar
-    send_page.dart             DropTarget (desktop_drop) + file_picker + text
-    receive_page.dart          code entry, text/file display, downloads
+    theme.dart                 design system: BurnerTheme, BurnerColors
+                               (ThemeExtension), Radii, Space, Motion,
+                               Breakpoints, ContentWidth, showMessage
+    widgets/ui_kit.dart        BurnerCard, GradientButton, PageHeader,
+                               SectionLabel, StatusPill, IconBadge, EmptyState,
+                               CodeTiles, FadeSlideIn, PulseRings, DashedBorder
+    home_screen.dart           shell: rail (>=840px) / bottom bar; owns the
+                               NearbyReceiver and reacts to ShareIntake
+    send_page.dart             DropTarget + file_picker + text + nearby send
+    receive_page.dart          code entry, Nearby visibility, downloads
     history_page.dart          the user's drops + usage counters
-    widgets/share_card.dart    code, copy buttons, QR
+    nearby/                    visibility card + request dialog, send sheet
+    widgets/share_card.dart    code tiles, copy buttons, QR
 ```
 
 State management is plain `ChangeNotifier` / `setState`; no provider/bloc.
@@ -71,6 +93,15 @@ Keep it that way unless the app clearly outgrows it.
 - `users/{uid}`: usage counters `dropsCreated`, `bytesUploaded`,
   `dropsReceived`, `bytesDownloaded`, `lastActiveAt`. Written with Firestore
   `increment` transforms in the same commit as the drop.
+- `nearby/{beaconId}`: `ownerUid`, `ownerEmail` (must equal the auth
+  token's email), `deviceName`, `platform`, `createdAt`, `expiresAt` (≤ 10
+  min). Get by id only; **never listable**, since knowing the id proves you
+  heard the Bluetooth beacon.
+- `handshakes/{id}`: `beaconId`, `fromUid`, `fromEmail`, `fromName`, `toUid`,
+  `nonce`, `fileCount`, `totalBytes`, `hasText`, `status`
+  (`pending → accepted|declined → delivered`, or `cancelled`), `dropCode`,
+  `createdAt`, `expiresAt` (≤ 3 min). Create requires a live beacon owned by
+  `toUid`; each party may only make its own transition.
 - Storage: `drops/{ownerUid}/{folder}/{index}_{safeName}`. `folder` is a
   20-char random id for private drops, or the drop's token for public drops.
   The public Storage rule uses it to `firestore.get` the drop.
@@ -90,6 +121,19 @@ The steps are `findPublic` → the user taps Open → `openPublic` (burn) →
 `downloadPublic`. Files stay readable for `DropService.publicDownloadWindow`
 (15 min, mirrored in `storage.rules`) after `burnedAt`. Pasting a public link
 into the in-app Receive page pushes the same screen.
+
+Nearby flow: receiver `NearbyReceiver.start()` → random beacon id →
+`publishBeacon` + BLE advertise → polls `handshakes` (toUid == me). Sender
+`NearbySender.startScan()` → BLE sightings → `lookup(beaconId)` →
+`sendTo` creates a pending handshake → both UIs show
+`Handshake.verificationCode` → receiver accepts → sender uploads a private
+burn-after-read drop (10 min TTL) → `deliver(code)` → receiver opens it on the
+Receive page. Bluetooth carries only the beacon id; no GATT connections.
+
+Share intake: `MainActivity.kt` copies `content://` URIs into
+`cacheDir/shared/<ts>/<i>/<name>` (one folder per file keeps the name, since
+`XFile.name` comes from the path) and sends paths over `burner/share`
+(`takeInitialShare` on cold start, `onShare` when already running).
 
 Cleanup without a backend: on app start, `DropService.cleanup()` deletes the
 current user's expired/burned drops and their files. The backstop for users
@@ -111,6 +155,10 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Public token length | `DropCodes.publicTokenLength` | both rules files |
 | Public download window | `DropService.publicDownloadWindow` | `storage.rules` |
 | Usage fields | `UsageStats` / `DropService` | `counters()` |
+| Visible for 10 min, request 3 min | `NearbyLimits` | `firestore.rules` (+1 min skew) |
+| Device name ≤ 40 chars | `NearbyLimits.maxDeviceName` | `firestore.rules` |
+| Beacon id = 24 hex chars | `BeaconPayload.idBytes` | `firestore.rules` regex |
+| Handshake fields | `NearbyService.request` | `handshakes` create rule |
 
 If you change the drop document shape, update `firestore.rules` too or
 creates will be denied.
@@ -162,6 +210,12 @@ is the template. Without it the app shows `SetupRequiredApp`.
   `web/index.html`, removed on `flutter-first-frame`. All platforms then show
   `SplashScreen` while the session restores. On Linux that's the only splash;
   the GTK window appears on the first frame with the brand background.
+- Typography: bundled **Inter** (400/500/600/700) for UI and **JetBrains
+  Mono** Bold for codes (`assets/fonts/`, SIL OFL). No runtime font fetching.
+- Use the design system, not raw values: colours from `BurnerColors.of`,
+  spacing from `Space`, radii from `Radii`, durations via `Motion.of(context,
+  …)` (zero when the OS asks for reduced motion). Build screens from
+  `ui_kit.dart` components; add new shared pieces there.
 - Brand colours are duplicated in `BurnerTheme`, `generate_icons.py`,
   `android/.../values/colors.xml`, `web/index.html` and
   `linux/runner/my_application.cc`. Change them together.
@@ -196,6 +250,13 @@ is the template. Without it the app shows `SetupRequiredApp`.
   (BrowserClient buffers the body). Downloads on web need bucket CORS
   (`storage-cors.json`).
 - `file_picker` on Linux needs `zenity` (or `kdialog`) installed.
+- Nearby is testable without Bluetooth: `FakeRadio` (`test/support/fakes.dart`)
+  plus `FakeFirebase` (`test/support/fake_firebase.dart`, an in-memory REST
+  fake that does NOT evaluate rules) run full two-account flows.
+- Widget tests that screenshot or assert on lists: `FadeSlideIn` needs several
+  frames (`pump` in steps), not one long `pump`.
+- BLE advertisement uses company id 0xFFFF (reserved for testing) + magic
+  `BR` + version byte. Keep the payload ≤ 31 bytes (legacy advertising).
 - Tests use `MockClient` from `package:http/testing.dart`; services take an
   optional `http.Client` for that reason. Rules are not covered by tests yet
   (needs the Firebase emulator + Java).

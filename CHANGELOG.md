@@ -6,7 +6,32 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
+### Added
+- **Share to Burner (Android):** Burner appears in the system share sheet for
+  files, photos, text and links, one or many at a time. Shared content lands on
+  the Send page, also when the app was closed or you still had to sign in.
+- **Open With Burner (Ubuntu):** files passed on the command line
+  (`burner a.pdf b.png`) or through **Open With** in the file manager are added
+  to Send. The desktop-entry installer registers Burner for that.
+- **Nearby:** send to a device next to you without typing a code. The receiver
+  taps **Be visible** (10 minutes) and broadcasts a short-lived random ID over
+  Bluetooth LE. The sender scans, sees the device's name and verified account
+  email, and sends a request. Both screens show the same 4-digit check code,
+  and nothing uploads until the receiver taps **Accept**. Files then travel
+  over the internet as a private, burn-after-read drop that opens on the
+  receiver automatically. Bluetooth is used only for discovery and the
+  handshake. Works in the Android and Ubuntu apps.
+- Firestore rules for `nearby/{beaconId}` (readable by ID only, never listed)
+  and `handshakes/{id}` (each party can make only its own moves).
+
 ### Changed
+- **New look:** a design system with warm neutrals and the ember brand,
+  bundled Inter and JetBrains Mono fonts, light and dark themes, a two-panel
+  sign-in screen on desktop, the drop code shown as tiles, a redesigned drop
+  zone, file-type icons, status pills, usage cards, empty states, and subtle
+  motion that respects the system's reduce-motion setting.
 - Share links now use `/s?code=…` and `/s?p=…`. In messengers they preview as
   "Someone sent you a burner" instead of the app's generic description. Older
   links without `/s` still work.
@@ -47,6 +72,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/r314-softw/burner/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/r314-softw/burner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/r314-softw/burner/releases/tag/v1.0.0

@@ -11,7 +11,7 @@ Drop files or text in, get a short code, link or QR code, and pick it up on anot
 [![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
-[![Version](https://img.shields.io/badge/version-1.1.0-E8590C)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-E8590C)](CHANGELOG.md)
 
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)](#running)
 [![Web](https://img.shields.io/badge/Web-4285F4?logo=googlechrome&logoColor=white)](https://berner-314.web.app)
@@ -24,7 +24,9 @@ Drop files or text in, get a short code, link or QR code, and pick it up on anot
 Drag files (or paste text) into Burner, get a short code like `ABC-234`, a
 link and a QR code, then open that code on another device to download
 everything. You can also send a **public link** to someone who doesn't use
-Burner: it opens in any browser without signing in and works once.
+Burner: it opens in any browser without signing in and works once. Or skip
+the code entirely with **Nearby**: devices around you find each other over
+Bluetooth, you confirm a 4-digit code, and the files arrive.
 
 There's no server. The app talks to Firebase directly (Auth, Cloud Firestore,
 Cloud Storage), and the security rules in this repo decide who can do what.
@@ -35,32 +37,40 @@ Cloud Storage), and the security rules in this repo decide who can do what.
 
 <table>
   <tr>
-    <td align="center"><img src="assets/prints/desktop-send.png" alt="Send: drop zone, code, link and QR" width="300"><br><sub><b>Send</b>: drop files, get a code and QR</sub></td>
-    <td align="center"><img src="assets/prints/desktop-receive.png" alt="Receive: enter a code and download" width="300"><br><sub><b>Receive</b>: enter the code, download</sub></td>
-    <td align="center"><img src="assets/prints/desktop-my-drops.png" alt="My drops: history and usage" width="300"><br><sub><b>My drops</b>: history and usage</sub></td>
+    <td align="center"><img src="assets/prints/v1.2/desktop-signin.png" alt="Sign-in screen with brand panel" width="420"><br><sub><b>Sign in</b></sub></td>
+    <td align="center"><img src="assets/prints/v1.2/desktop-receive.png" alt="Receive: code entry and Nearby visibility" width="420"><br><sub><b>Receive</b>: code, link or Nearby</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="assets/prints/v1.2/desktop-my-drops-light.png" alt="My drops in light mode: usage cards and drop list" width="640"><br><sub><b>My drops</b> (light mode): usage and status at a glance</sub></td>
   </tr>
 </table>
 
-### Mobile
+### Mobile and Nearby
 
 <table>
   <tr>
-    <td align="center"><img src="assets/prints/mobile-sign-in.jpg" alt="Sign in on a phone" width="200"><br><sub><b>Sign in</b></sub></td>
-    <td align="center"><img src="assets/prints/mobile-send.jpg" alt="Send options on a phone" width="200"><br><sub><b>Send</b>: expiry, public link, burn</sub></td>
-    <td align="center"><img src="assets/prints/mobile-share-qr.jpg" alt="QR code to share a drop" width="200"><br><sub><b>Share</b>: scan the QR code</sub></td>
+    <td align="center"><img src="assets/prints/v1.2/mobile-send.png" alt="Send on a phone" width="190"><br><sub><b>Send</b></sub></td>
+    <td align="center"><img src="assets/prints/v1.2/mobile-nearby-visible.png" alt="Visible to nearby devices" width="190"><br><sub><b>Be visible</b></sub></td>
+    <td align="center"><img src="assets/prints/v1.2/mobile-nearby-scan.png" alt="Scanning for nearby devices" width="190"><br><sub><b>Pick a device</b></sub></td>
+    <td align="center"><img src="assets/prints/v1.2/mobile-nearby-request.png" alt="Incoming request with check code" width="190"><br><sub><b>Confirm the code</b></sub></td>
   </tr>
 </table>
 
-### Public link (no sign-in)
-
-<p align="center">
-  <img src="assets/prints/web-public-link.png" alt="Public link page: open a drop once without signing in" width="640">
-</p>
+<sub>Rendered from the app with sample data. Earlier screenshots of the 1.1
+design are in <code>assets/prints/</code>.</sub>
 
 ## Features
 
 - **Drag and drop** files onto the window (Linux desktop and web), or pick
   them with the file chooser (all platforms).
+- **Share to Burner (Android):** pick Burner in any app's share sheet. Files,
+  photos, text and links land on the Send page.
+- **Open With Burner (Ubuntu):** right-click a file → Open With → Burner, or
+  run `burner file.pdf`; the files land on the Send page.
+- **Nearby (Android + Ubuntu apps):** the receiver taps **Be visible**, the
+  sender picks it from a list of devices around them, both screens show the
+  same check code, and the receiver accepts. Bluetooth LE is used only to find
+  and identify devices; the files still go over the internet.
 - **Text drops**: send a note, link or snippet, with or without files.
 - **Code, link and QR**: the link opens the web app with the code already
   filled in.
@@ -72,7 +82,9 @@ Cloud Storage), and the security rules in this repo decide who can do what.
   in any browser without signing in, works once, and burns when opened.
 - **Signed-in users only** for everything else: without Firebase Auth, the only
   thing anyone can do is open a public link they were given.
-- **Responsive**: a side rail on wide windows, a bottom bar on phones.
+- **Responsive and themed**: a side rail on wide windows, a bottom bar on
+  phones, light and dark modes, bundled Inter / JetBrains Mono fonts, and
+  motion that respects the system's reduce-motion setting.
 
 ## How it works
 
@@ -135,6 +147,12 @@ requires it for new buckets, and the free usage quotas still apply.
 
    # Storage: delete uploaded files older than 8 days (max expiry is 7)
    gcloud storage buckets update gs://<bucket> --lifecycle-file=storage-lifecycle.json
+
+   # Nearby: delete expired beacons and send requests
+   gcloud firestore fields ttls update expiresAt \
+     --collection-group=nearby --enable-ttl --project=<project-id>
+   gcloud firestore fields ttls update expiresAt \
+     --collection-group=handshakes --enable-ttl --project=<project-id>
    ```
 
 8. **Web downloads need CORS** on the bucket. This step is required: without
@@ -169,8 +187,13 @@ requires it for new buckets, and the free usage quotas still apply.
   sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev zenity
   ```
 
-  The file chooser uses `zenity`.
-- **Android:** Android SDK / Android Studio.
+  The file chooser uses `zenity`. Nearby talks to BlueZ over D-Bus, so the
+  `bluetooth` service must be running (it is by default on Ubuntu desktop);
+  advertising needs BlueZ 5.48 or newer.
+- **Android:** Android SDK / Android Studio. Nearby asks for the "Nearby
+  devices" permission (Android 12+) or location (Android 11 and older) the
+  first time it's used; Bluetooth is optional, so devices without BLE can still
+  install Burner.
 
 ### Commands
 
@@ -255,6 +278,17 @@ flutter analyze && flutter test
 - **Sign-up:** the app hides "Create an account" (`BURNER_SIGNUP_ENABLED`).
   That doesn't stop direct API calls, so also turn off sign-ups under
   Authentication → Settings → User actions.
+- **Nearby** uses Bluetooth only to exchange a random 12-byte beacon ID; no
+  name, email or file data goes over the air. The ID maps to
+  `nearby/{beaconId}`, which signed-in users can read by ID but never list, so
+  only someone in radio range can find a visible device. The rules check that
+  the email shown to senders is the owner's verified sign-in email. A send
+  request (`handshakes/{id}`) can only be created for a live beacon, only the
+  receiver can accept or decline it, and only the sender can attach the drop
+  code after acceptance. Both screens show a 4-digit code derived from the
+  request, so the person accepting can tell it apart from another request.
+  The transfer itself is a private, burn-after-read drop that expires after 10
+  minutes. Visibility switches itself off after 10 minutes.
 - **Burn after first open is best-effort.** Two devices opening the same code
   at the same moment can both get it, and a modified client could skip the
   burn step.
@@ -277,6 +311,6 @@ See [CLAUDE.md](CLAUDE.md) for the architecture, data model and conventions.
 
 ## Roadmap
 
-See [TODO.md](TODO.md). Next up: **Share to Burner** from the Android share
-sheet, and Ubuntu desktop integration (a top-bar tray icon, plus **Open With**
-and **Send with Burner** in the file manager).
+See [TODO.md](TODO.md). Next up: an Ubuntu top-bar tray icon and
+single-instance file handling, plus Nearby testing on more hardware and
+beacon rotation.
