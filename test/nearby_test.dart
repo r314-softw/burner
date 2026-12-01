@@ -30,7 +30,8 @@ class Device {
   final FakeRadio radio;
   final DeviceIdentity identity;
 
-  static Future<Device> signIn(FakeFirebase fb, String uid, String email, String name) async {
+  static Future<Device> signIn(FakeFirebase fb, String uid, String email, String name,
+      {FakeRadio? radio}) async {
     final client = fb.clientFor(uid, email);
     final auth = AuthService(config, client: client);
     await auth.signIn(email, 'secret1');
@@ -44,7 +45,7 @@ class Device {
     );
     final identity = DeviceIdentity(platform: 'linux');
     await identity.rename(name);
-    return Device._(auth, NearbyService(auth: auth, firestore: fs), drops, FakeRadio(), identity);
+    return Device._(auth, NearbyService(auth: auth, firestore: fs), drops, radio ?? FakeRadio(), identity);
   }
 }
 
@@ -153,7 +154,8 @@ void main() {
       final device = s.devices.single;
       expect(device.deviceName, 'Ana Pixel');
       expect(device.ownerEmail, 'ana@example.com');
-      expect(device.proximity, 'Very close');
+      expect(device.proximity, Proximity.veryClose);
+      expect(device.sameAccount, isFalse);
 
       final sending = s.sendTo(device, const DropRequest(text: 'hello from the laptop'));
       await until(() => requests.isNotEmpty);
@@ -222,15 +224,110 @@ void main() {
       s.dispose();
     });
 
-    test('Bluetooth off is reported instead of scanning', () async {
+    test('Bluetooth off is reported but your own devices are still listed', () async {
       laptop.radio.status = RadioStatus.off;
       final s = sender();
       await s.startScan();
       expect(s.radioStatus, RadioStatus.off);
-      expect(s.stage, SendStage.idle);
-      await s.turnOnBluetooth();
       expect(s.stage, SendStage.scanning);
+      await s.turnOnBluetooth();
+      expect(s.radioStatus, RadioStatus.ready);
       s.dispose();
+    });
+
+    test('own devices find each other without Bluetooth (web) and can send', () async {
+      // Bo's browser tab: no Bluetooth at all.
+      final browser = await Device.signIn(fb, 'uidLaptop', 'bo@example.com', 'Bo Chrome',
+          radio: FakeRadio(canAdvertise: false, canScan: false, status: RadioStatus.unsupported));
+      final r = NearbyReceiver(
+        radio: browser.radio,
+        service: browser.nearby,
+        identity: browser.identity,
+        describe: describe,
+        pollEvery: const Duration(milliseconds: 10),
+      );
+      final requests = <Handshake>[];
+      final delivered = <String>[];
+      r.newRequests.stream.listen(requests.add);
+      r.deliveries.stream.listen(delivered.add);
+      await r.start();
+      expect(r.state, VisibilityState.visible);
+      expect(r.accountOnly, isTrue);
+      expect(browser.radio.advertising, isNull, reason: 'browsers cannot advertise');
+
+      // Bo's laptop (same account) lists it with no Bluetooth sighting.
+      final s = NearbySender(
+        radio: FakeRadio(canScan: false),
+        service: laptop.nearby,
+        drops: laptop.drops,
+        identity: laptop.identity,
+        describe: describe,
+        pollEvery: const Duration(milliseconds: 10),
+        accountPollEvery: const Duration(milliseconds: 20),
+      );
+      await s.startScan();
+      await until(() => s.devices.isNotEmpty);
+      final d = s.devices.single;
+      expect(d.deviceName, 'Bo Chrome');
+      expect(d.sameAccount, isTrue);
+      expect(d.proximity, Proximity.yourDevice);
+
+      final sending = s.sendTo(d, const DropRequest(text: 'to my browser'));
+      await until(() => requests.isNotEmpty);
+      await r.accept(requests.single);
+      await sending;
+      expect(s.stage, SendStage.delivered);
+      await until(() => delivered.isNotEmpty);
+      r.dispose();
+      s.dispose();
+    });
+
+    test('other accounts are not listed without Bluetooth', () async {
+      final r = receiver();
+      await r.start(); // Ana's phone
+      final s = NearbySender(
+        radio: FakeRadio(canScan: false),
+        service: laptop.nearby, // Bo
+        drops: laptop.drops,
+        identity: laptop.identity,
+        describe: describe,
+        accountPollEvery: const Duration(milliseconds: 20),
+      );
+      await s.startScan();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(s.devices, isEmpty);
+      r.dispose();
+      s.dispose();
+    });
+
+    test('web Bluetooth chooser adds the picked device', () async {
+      final r = receiver();
+      await r.start();
+      final webRadio = FakeRadio(canScan: false, canPick: true)
+        ..picked = RadioSighting(beaconId: r.beaconId!, rssi: -60);
+      final s = NearbySender(
+        radio: webRadio,
+        service: laptop.nearby,
+        drops: laptop.drops,
+        identity: laptop.identity,
+        describe: describe,
+      );
+      await s.startScan();
+      expect(s.canPick, isTrue);
+      await s.pickWithBluetooth();
+      expect(s.devices.single.deviceName, 'Ana Pixel');
+      r.dispose();
+      s.dispose();
+    });
+
+    test('visibility falls back to your own devices if advertising fails', () async {
+      phone.radio.failAdvertising = true;
+      final r = receiver();
+      await r.start();
+      expect(r.state, VisibilityState.visible);
+      expect(r.accountOnly, isTrue);
+      expect(r.error, isNotNull);
+      r.dispose();
     });
   });
 }

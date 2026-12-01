@@ -137,4 +137,14 @@ void main() {
     await tester.pumpWidget(const SetupRequiredApp());
     expect(find.text('Firebase is not configured'), findsOneWidget);
   });
+
+  for (final (code, signIn) in [('es', 'Iniciar sesión'), ('pt', 'Entrar')]) {
+    testWidgets('sign-in screen is translated ($code)', (tester) async {
+      tester.platformDispatcher.localesTestValue = [Locale(code)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await pumpApp(tester, const Size(400, 800), signIn: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(signIn), findsWidgets);
+    });
+  }
 }
