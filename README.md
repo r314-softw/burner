@@ -11,7 +11,7 @@ Drop files or text in, get a short code, link or QR code, and pick it up on anot
 [![Flutter](https://img.shields.io/badge/Flutter-3.44-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.12-0175C2?logo=dart&logoColor=white)](https://dart.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth%20%C2%B7%20Firestore%20%C2%B7%20Storage-FFCA28?logo=firebase&logoColor=black)](https://firebase.google.com)
-[![Version](https://img.shields.io/badge/version-1.2.0-E8590C)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-E8590C)](CHANGELOG.md)
 
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?logo=ubuntu&logoColor=white)](#running)
 [![Web](https://img.shields.io/badge/Web-4285F4?logo=googlechrome&logoColor=white)](https://berner-314.web.app)

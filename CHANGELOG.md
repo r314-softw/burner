@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
 ### Added
 - **Ubuntu top bar:** a Burner flame in the top bar with a menu (Open, Send
   files…, Receive a code, Be visible nearby, Start with Ubuntu, Quit). Closing
@@ -98,7 +100,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/r314-softw/burner/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/r314-softw/burner/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/r314-softw/burner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/r314-softw/burner/releases/tag/v1.0.0
