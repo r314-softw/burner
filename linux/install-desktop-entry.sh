@@ -39,10 +39,12 @@ cat > "$DESKTOP_FILE" <<DESKTOP
 Type=Application
 Name=Burner
 Comment=Send files and text between your devices
-Exec=$INSTALL_DIR/burner
+Exec=$INSTALL_DIR/burner %F
 Icon=$APP_ID
 Terminal=false
 Categories=Network;FileTransfer;Utility;
+# Lets the file manager offer "Open With → Burner"; files are added to Send.
+MimeType=application/octet-stream;application/pdf;application/zip;image/png;image/jpeg;image/gif;image/webp;video/mp4;audio/mpeg;text/plain;
 StartupNotify=true
 StartupWMClass=burner
 DESKTOP
