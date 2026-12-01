@@ -92,6 +92,115 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    // nearby/{beaconId}: a device that is "visible nearby".
+    // The id is only ever broadcast over Bluetooth LE, so it can be read by id
+    // (get) but never listed: you have to be in radio range to learn it.
+    // Keep limits in sync with NearbyLimits in lib/nearby/nearby_service.dart.
+    match /nearby/{beaconId} {
+      function isBeaconOwner() {
+        return signedIn() && resource.data.ownerUid == request.auth.uid;
+      }
+
+      allow get: if isBeaconOwner()
+        || (signedIn() && resource.data.expiresAt > request.time);
+      allow list: if false;
+
+      allow create: if signedIn()
+        && beaconId.matches('^[0-9a-f]{24}$')
+        && request.resource.data.keys().hasOnly(
+             ['ownerUid', 'ownerEmail', 'deviceName', 'platform', 'createdAt', 'expiresAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        // Shown to senders: must be the owner's real, token-verified email.
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.deviceName is string
+        && request.resource.data.deviceName.size() > 0
+        && request.resource.data.deviceName.size() <= 40
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 16
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        // 10 minutes + 1 minute of client clock skew.
+        && request.resource.data.expiresAt <= request.time + duration.value(11, 'm');
+
+      allow delete: if isBeaconOwner();
+    }
+
+    // handshakes/{id}: a send request from a nearby device.
+    // pending -> accepted|declined (receiver) -> delivered (sender, adds the
+    // drop code). Either side may cancel. Nothing else ever changes.
+    match /handshakes/{id} {
+      function isSender() {
+        return signedIn() && resource.data.fromUid == request.auth.uid;
+      }
+
+      function isReceiver() {
+        return signedIn() && resource.data.toUid == request.auth.uid;
+      }
+
+      function onlyChanges(keys) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+      }
+
+      function newStatus() {
+        return request.resource.data.status;
+      }
+
+      allow get: if isSender() || isReceiver();
+      // Receivers poll with a toUid filter.
+      allow list: if signedIn() && resource.data.toUid == request.auth.uid;
+
+      allow create: if signedIn()
+        && id.matches('^[A-Za-z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(
+             ['beaconId', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'nonce',
+              'fileCount', 'totalBytes', 'hasText', 'status', 'dropCode',
+              'createdAt', 'expiresAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromEmail == request.auth.token.email
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() > 0
+        && request.resource.data.fromName.size() <= 40
+        && request.resource.data.nonce.matches('^[0-9a-f]{16}$')
+        && request.resource.data.fileCount is int
+        && request.resource.data.fileCount >= 0
+        && request.resource.data.fileCount <= 20
+        && request.resource.data.totalBytes is int
+        && request.resource.data.hasText is bool
+        && request.resource.data.status == 'pending'
+        && request.resource.data.dropCode == ''
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt <= request.time + duration.value(4, 'm')
+        // Addressed to the owner of a live beacon (proves the sender heard it).
+        && request.resource.data.beaconId.matches('^[0-9a-f]{24}$')
+        && get(/databases/$(database)/documents/nearby/$(request.resource.data.beaconId)).data.ownerUid
+             == request.resource.data.toUid
+        && get(/databases/$(database)/documents/nearby/$(request.resource.data.beaconId)).data.expiresAt
+             > request.time;
+
+      allow update: if resource.data.expiresAt > request.time
+        && (
+          // Receiver answers a pending request.
+          (isReceiver()
+            && resource.data.status == 'pending'
+            && onlyChanges(['status'])
+            && newStatus() in ['accepted', 'declined'])
+          // Sender hands over the drop code after acceptance.
+          || (isSender()
+            && resource.data.status == 'accepted'
+            && onlyChanges(['status', 'dropCode'])
+            && newStatus() == 'delivered'
+            && request.resource.data.dropCode.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$'))
+          // Either side cancels an unfinished request.
+          || ((isSender() || isReceiver())
+            && resource.data.status in ['pending', 'accepted']
+            && onlyChanges(['status'])
+            && newStatus() == 'cancelled')
+        );
+
+      allow delete: if isSender() || isReceiver();
+    }
+
     // users/{uid}: self-reported usage counters. Counters can only grow.
     match /users/{uid} {
       function counters() {
