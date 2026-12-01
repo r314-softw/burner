@@ -93,8 +93,9 @@ service cloud.firestore {
     }
 
     // nearby/{beaconId}: a device that is "visible nearby".
-    // The id is only ever broadcast over Bluetooth LE, so it can be read by id
-    // (get) but never listed: you have to be in radio range to learn it.
+    // The id is only ever broadcast over Bluetooth LE, so other people's
+    // beacons can be read by id (get) but never listed: you have to be in
+    // radio range to learn it. You can list your own.
     // Keep limits in sync with NearbyLimits in lib/nearby/nearby_service.dart.
     match /nearby/{beaconId} {
       function isBeaconOwner() {
@@ -103,7 +104,10 @@ service cloud.firestore {
 
       allow get: if isBeaconOwner()
         || (signedIn() && resource.data.expiresAt > request.time);
-      allow list: if false;
+      // Listing is only for your own devices (Nearby between your devices
+      // works without Bluetooth, e.g. on the web); the query must filter on
+      // ownerUid. Other people's beacons stay get-by-id only.
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
 
       allow create: if signedIn()
         && beaconId.matches('^[0-9a-f]{24}$')
