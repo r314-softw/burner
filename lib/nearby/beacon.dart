@@ -27,6 +27,12 @@ class BeaconPayload {
   static const version = 0x01;
   static const idBytes = 12;
 
+  /// GATT service a browser (Web Bluetooth) connects to after picking a
+  /// device in Chrome's chooser, since browsers can't read advertisement data.
+  /// Its one characteristic returns the raw beacon id bytes (read-only).
+  static const gattService = 'b0f3c6a1-6e8d-4c55-9a1e-3b2f1e7d9a01';
+  static const gattBeaconCharacteristic = 'b0f3c6a1-6e8d-4c55-9a1e-3b2f1e7d9a02';
+
   /// Hex string of the id: also the Firestore document id (`nearby/{id}`).
   static final idPattern = RegExp('^[0-9a-f]{${idBytes * 2}}\$');
 
@@ -53,6 +59,16 @@ class BeaconPayload {
       bytes[filterPrefix.length + i] = int.parse(beaconId.substring(i * 2, i * 2 + 2), radix: 16);
     }
     return bytes;
+  }
+
+  /// Raw id bytes, as served on [gattBeaconCharacteristic].
+  static Uint8List rawId(String beaconId) =>
+      Uint8List.fromList(encode(beaconId).sublist(filterPrefix.length));
+
+  /// Beacon id from the GATT characteristic value, or null if malformed.
+  static String? fromIdBytes(List<int> bytes) {
+    if (bytes.length != idBytes) return null;
+    return [for (final b in bytes) b.toRadixString(16).padLeft(2, '0')].join();
   }
 
   /// Beacon id from received manufacturer data, or null if it isn't ours.

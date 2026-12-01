@@ -1,15 +1,19 @@
 import 'nearby_radio.dart';
 
-/// Web: Web Bluetooth can't advertise and can't passively read advertisement
-/// data without an experimental flag, so Nearby is app-only.
-NearbyRadio createRadio() => UnsupportedRadio();
-
+/// A platform without Bluetooth support (e.g. desktop targets Burner doesn't
+/// ship). Nearby still works between devices on the same account.
 class UnsupportedRadio implements NearbyRadio {
   @override
   bool get canAdvertise => false;
 
   @override
   bool get canScan => false;
+
+  @override
+  bool get canPick => false;
+
+  @override
+  Future<RadioSighting?> pick() async => null;
 
   @override
   Future<RadioStatus> prepare({required bool advertise}) async => RadioStatus.unsupported;

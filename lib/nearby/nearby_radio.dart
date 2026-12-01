@@ -1,4 +1,4 @@
-import 'nearby_radio_unsupported.dart'
+import 'nearby_radio_web.dart'
     if (dart.library.io) 'nearby_radio_native.dart' as platform;
 
 /// Whether Bluetooth can be used right now.
@@ -34,8 +34,12 @@ abstract class NearbyRadio {
   /// Whether this platform can broadcast a beacon ("be visible").
   bool get canAdvertise;
 
-  /// Whether this platform can scan for beacons ("send to nearby").
+  /// Whether this platform can scan for beacons in the background.
   bool get canScan;
+
+  /// Whether the user can pick one nearby device from a system chooser
+  /// (Web Bluetooth in Chrome/Edge). See [pick].
+  bool get canPick;
 
   /// Current availability; may ask for permissions on Android.
   Future<RadioStatus> prepare({required bool advertise});
@@ -49,6 +53,11 @@ abstract class NearbyRadio {
   /// Sightings of Burner beacons, one event per advertisement heard.
   Stream<RadioSighting> scan();
   Future<void> stopScan();
+
+  /// Opens the system Bluetooth chooser filtered to Burner devices, connects
+  /// to the chosen one and reads its beacon id over GATT. Null if the user
+  /// cancelled. Only when [canPick].
+  Future<RadioSighting?> pick();
 }
 
 /// The radio for the current platform.

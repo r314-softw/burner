@@ -11,13 +11,27 @@ import 'package:http/http.dart' as http;
 
 /// Bluetooth radio driven by the test.
 class FakeRadio implements NearbyRadio {
-  FakeRadio({this.status = RadioStatus.ready, this.canAdvertise = true, this.canScan = true});
+  FakeRadio({
+    this.status = RadioStatus.ready,
+    this.canAdvertise = true,
+    this.canScan = true,
+    this.canPick = false,
+  });
 
   RadioStatus status;
   @override
   final bool canAdvertise;
   @override
   final bool canScan;
+  @override
+  final bool canPick;
+
+  /// What [pick] returns (the browser chooser's result).
+  RadioSighting? picked;
+  bool failAdvertising = false;
+
+  @override
+  Future<RadioSighting?> pick() async => picked;
 
   String? advertising;
   final sightings = StreamController<RadioSighting>.broadcast();
@@ -29,7 +43,10 @@ class FakeRadio implements NearbyRadio {
   Future<void> turnOn() async => status = RadioStatus.ready;
 
   @override
-  Future<void> startAdvertising(String beaconId) async => advertising = beaconId;
+  Future<void> startAdvertising(String beaconId) async {
+    if (failAdvertising) throw StateError('advertising failed');
+    advertising = beaconId;
+  }
 
   @override
   Future<void> stopAdvertising() async => advertising = null;
