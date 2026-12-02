@@ -67,7 +67,8 @@ class ReceiverService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             return NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_peteca)
+                .setColor(0xFFE8590C.toInt()) // BurnerTheme.seed
                 .setContentTitle(title)
                 .setContentText(text)
                 .setOngoing(true)

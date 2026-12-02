@@ -99,6 +99,23 @@ def transparent_flame(font_path, size, scale):
     return canvas.resize((size, size), Image.LANCZOS)
 
 
+def notification_icon(font_path, size, scale=0.84):
+    """Android status-bar icon: the flame in plain white on transparent.
+
+    Android draws notification icons from their alpha channel only, so a
+    colored launcher icon shows up as a solid blob; this is the silhouette.
+    """
+    big = size * 4
+    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    mask = flame_mask(font_path, round(big * scale))
+    white = Image.new("RGBA", mask.size, (255, 255, 255, 255))
+    canvas.paste(white, ((big - mask.width) // 2, (big - mask.height) // 2), mask)
+    alpha = canvas.getchannel("A").resize((size, size), Image.LANCZOS)
+    icon = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+    icon.putalpha(alpha)
+    return icon
+
+
 def save(img, *parts):
     path = os.path.join(ROOT, *parts)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -130,6 +147,9 @@ def main():
              *res, f"drawable-{name}", "ic_launcher_foreground.png")
         save(transparent_flame(font, round(96 * factor), 0.9),
              *res, f"drawable-{name}", "splash.png")
+        # Notification (status bar) icon: 24dp, white silhouette.
+        save(notification_icon(font, round(24 * factor)),
+             *res, f"drawable-{name}", "ic_stat_peteca.png")
 
     # Linux: window/desktop icon.
     save(rounded_icon(font, 512), "linux", "icons", "burner.png")
