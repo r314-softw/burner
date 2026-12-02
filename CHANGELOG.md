@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-02
+
 ### Added
 - **Help & support** (account menu): frequently asked questions, and **Open a
   ticket** to report a problem. Tickets are saved in Firestore (`tickets`,
@@ -204,7 +206,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/r314-softw/burner/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/r314-softw/burner/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/r314-softw/burner/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/r314-softw/burner/compare/v1.4.1...v1.5.0
