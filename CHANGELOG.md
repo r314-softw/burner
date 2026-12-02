@@ -6,6 +6,19 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-02
+
+### Added
+- **Plans and prices from one file:** `config/plans.env.json` sets the paid
+  plan's name, features, currency and monthly/yearly prices, and every build
+  (Android, Ubuntu, Windows, web) uses them.
+- **Plans sheet:** shows the paid plan with its prices in the user's currency
+  format and opens the payment page; **Plans** in the account menu. Behind
+  `BURNER_PAYWALL_ENABLED`, still off.
+- **Payment gateway hook, ready for AbacatePay:** paying opens the gateway's
+  hosted payment link with the account id and email attached. Without a link
+  the plan shows "Payments are coming soon".
+
 ## [1.5.1] - 2026-12-02
 
 ### Added
@@ -183,7 +196,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/r314-softw/burner/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/r314-softw/burner/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/r314-softw/burner/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/r314-softw/burner/compare/v1.4.0...v1.4.1
