@@ -6,6 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Lower running cost and battery use:** a visible device checks for Nearby
+  requests every 3 seconds only while Peteca is on screen, and every 30
+  seconds in the background (it was every 2 seconds all the time). A
+  transfer that was accepted still arrives right away. A hidden browser tab
+  stops being visible and comes back when you return to it. See
+  `docs/COSTS.md`.
+
 ## [1.7.1] - 2026-12-02
 
 ### Fixed

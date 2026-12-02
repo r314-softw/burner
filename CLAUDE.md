@@ -227,6 +227,15 @@ the user's own; the rules allow create/read-own only, so the owner changes
 Don't put a bot token or email API key in the app instead: it would be public.
 `HelpPage` holds the FAQ (l10n `faq*`) and the ticket form.
 
+## Running costs
+
+Budget: ≤ US$200/month for 200–300 users; the math is in `docs/COSTS.md`.
+The driver is Nearby polling (every check is a billed Firestore read), so
+`NearbyReceiver` polls every 3 s on screen and 30 s in the background
+(`setForeground`, driven by `HomeScreen`'s `AppLifecycleListener`), and web
+stops being visible while its tab is hidden. Redo the table before making any
+polling faster.
+
 ## Releases and updates
 
 A release has `burner-<v>.apk`, `burner_<v>_amd64.deb`, `burner-setup-<v>.exe`

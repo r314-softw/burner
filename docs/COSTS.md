@@ -1,0 +1,43 @@
+# Running costs
+
+Target: **at most US$200/month for 200–300 users.** Prices are Firestore and
+Cloud Storage list prices (read ~US$0.03–0.06 per 100k depending on region,
+write ~US$0.18 per 100k, Storage download ~US$0.12/GB). Check the project's
+region in the console for exact numbers.
+
+## What costs money
+
+| Source | Why | Per always-on device |
+| --- | --- | --- |
+| Nearby polling | the receiver asks Firestore for requests; every ask is a billed read, even when empty | see below |
+| Beacon renewal | while "Stay visible" is on, a new beacon every ~9 minutes (1 write + 1 delete) | ~4,800 writes + 4,800 deletes / month |
+| File downloads | Storage egress | depends on use; the free plan caps a user at 100 MB/day |
+| Everything else | sign-in, drops, history, tickets | negligible |
+
+Polling (`NearbyReceiver`, set from `HomeScreen` app lifecycle):
+- on screen (`pollEvery`): every **3 s**
+- in the background, tray or closed Android app (`backgroundPollEvery`): every **30 s**
+- while an accepted transfer is on its way: every 3 s
+- web tab hidden: **stops being visible** (a tab can't receive in the background)
+
+Assuming 1 hour on screen per day: ~1,200 + ~2,760 = **~4,000 reads/day,
+~120k/month per device** (was ~1.3M/month with the old 2 s polling).
+
+## Budget for 300 users (≈ 750 devices, 2.5 each)
+
+| Item | Month |
+| --- | --- |
+| Reads: 750 × 120k = 90M (minus 1.5M free) | US$27–53 |
+| Writes + deletes for beacons (3.6M each, minus free) | ~US$6 |
+| Downloads, typical (10–20% of the free cap) | ~US$11–22 |
+| Downloads, worst case (every free user maxes 100 MB/day: 900 GB) | ~US$108 |
+| **Total typical / worst case** | **~US$45–80 / ~US$170** |
+
+## Keep it there
+
+- Don't lower `backgroundPollEvery` below 30 s or `pollEvery` below 3 s
+  without redoing this table.
+- Paid plans (2 GB/day) cost up to ~US$7/month each in downloads if maxed:
+  price them above that.
+- Set a budget alert at US$200 in Google Cloud Billing (Budgets & alerts) for
+  project `berner-314`, so a surprise shows up early.
