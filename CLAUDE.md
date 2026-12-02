@@ -14,11 +14,14 @@ a verified handshake, files still over the internet).
 
 ## Hard constraints
 
-- **No server/backend.** No Cloud Functions, no custom API. Clients talk to
+- **No server/backend.** No custom API. Clients talk to
   Firebase directly; all authorisation is in `firestore.rules` and
   `storage.rules`. Don't propose a backend to solve a problem; find a
   rules-based or client-side approach (or a Firebase/GCS-native feature like
-  TTL policies and bucket lifecycle rules).
+  TTL policies and bucket lifecycle rules). The **one exception**, approved
+  by the owner, is `functions/index.js` (`pushNearbyRequest`): sending an FCM
+  push needs a service-account credential that can't ship in the app. It
+  only reads and pushes; keep it that small and don't add other functions.
 - **Only authenticated users** (Firebase Auth, email + password) can read or
   write anything in Firestore or Storage. The one exception: opening a
   **public link** drop (long secret token, burns once), which the rules allow
@@ -106,14 +109,19 @@ Keep it that way unless the app clearly outgrows it.
   rules refuse new drops/handshakes while it is on. Fails open.
 - `nearby/{beaconId}`: `ownerUid`, `ownerEmail` (must equal the auth
   token's email), `deviceName`, `platform`, `createdAt`, `expiresAt` (≤ 10
-  min). Other people's beacons are get-by-id only (knowing the id proves you
+  min), optional `deviceId` (the device's `pushTokens` id). Other people's
+  beacons are get-by-id only (knowing the id proves you
   heard the Bluetooth beacon); you may list **your own** (`ownerUid == uid`),
   which is how your devices find each other without Bluetooth (web too).
 - `handshakes/{id}`: `beaconId`, `fromUid`, `fromEmail`, `fromName`, `toUid`,
-  `nonce`, `fileCount`, `totalBytes`, `hasText`, `status`
+  `nonce`, `fileCount`, `totalBytes`, `hasText`, `files[] {name,type,size}`
+  (preview for the receiver, ≤ 20, optional), `status`
   (`pending → accepted|declined → delivered`, or `cancelled`), `dropCode`,
   `createdAt`, `expiresAt` (≤ 3 min). Create requires a live beacon owned by
   `toUid`; each party may only make its own transition.
+- `pushTokens/{deviceId}`: `ownerUid`, `token` (FCM), `platform`
+  (`android`), `updatedAt`. Owner-only; `deviceId` is 20 random
+  `[A-Za-z0-9]` kept in prefs (a new one if another account owns it).
 - Storage: `drops/{ownerUid}/{folder}/{index}_{safeName}`. `folder` is a
   20-char random id for private drops, or the drop's token for public drops.
   The public Storage rule uses it to `firestore.get` the drop.
@@ -162,6 +170,21 @@ Nearby flow: receiver `NearbyReceiver.start()` → random beacon id →
 burn-after-read drop (10 min TTL) → `deliver(code)` → receiver opens it on the
 Receive page. Bluetooth carries only the beacon id; no GATT connections.
 
+Push for Nearby requests (Android): `PushService` (lib/push) stores the FCM
+token in `pushTokens/{deviceId}` and the beacon carries `deviceId`. On
+handshake create, the `pushNearbyRequest` function (functions/index.js,
+region `southamerica-east1`) checks that the token's owner is `toUid` and
+sends a high-priority data message. `PetecaMessagingService.kt` hands it to
+Dart (`burner/push` → `NearbyInbox._onPush` → `NearbyReceiver.claimPushed`,
+which re-reads the handshake and de-duplicates with polling) or, with Dart
+not running, shows `RequestNotification.kt` natively; its tap/buttons open
+the app and arrive through `takeInitial`. Firebase is configured on Android
+from `FIREBASE_ANDROID_*` / `FIREBASE_MESSAGING_SENDER_ID` in
+`config/firebase.env.json`, turned into string resources by
+`android/app/build.gradle.kts` (no google-services.json); without them
+there's just no push. The native strings (values*/strings.xml) and the
+emoji per file type (`FileKind`) are duplicated in Kotlin.
+
 Share intake: `MainActivity.kt` copies `content://` URIs into
 `cacheDir/shared/<ts>/<i>/<name>` (one folder per file keeps the name, since
 `XFile.name` comes from the path) and sends paths over `burner/share`
@@ -193,6 +216,7 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Device name ≤ 40 chars | `NearbyLimits.maxDeviceName` | `firestore.rules` |
 | Beacon id = 24 hex chars | `BeaconPayload.idBytes` | `firestore.rules` regex |
 | Handshake fields | `NearbyService.request` | `handshakes` create rule |
+| Push payload / token fields | `PushService`, `RequestNotification.kt` | `functions/index.js`, `pushTokens` rule |
 | Ticket fields and sizes | `SupportService` / `TicketLimits` | `tickets` create rule |
 
 If you change the drop document shape, update `firestore.rules` too or
@@ -217,7 +241,7 @@ close-to-tray behaviour still applies.
 ## Account deletion
 
 `AccountDeletion` (lib/services) re-authenticates with the password, then
-deletes the user's drops + files, `nearby` beacons, `tickets`, the
+deletes the user's drops + files, `nearby` beacons, `tickets`, `pushTokens`, the
 `users/{uid}` profile and finally the Auth account (`accounts:delete`). The
 rules allow deleting your own profile and tickets for this. Keep it in sync
 when a new per-user collection is added.
@@ -348,6 +372,7 @@ flutter run -d chrome  --dart-define-from-file=config/firebase.env.json --dart-d
 flutter run -d <android-device> --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
 flutter build web --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json && firebase deploy --only hosting
 firebase deploy --only firestore:rules,storage
+firebase deploy --only functions   # functions/: cd functions && npm install first
 ```
 
 `config/firebase.env.json` is gitignored; `config/firebase.env.example.json`

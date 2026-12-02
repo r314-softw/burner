@@ -6,6 +6,18 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Requests arrive by push too (Android):** a Nearby send request now also
+  comes as a push notification, next to Bluetooth and polling, so it reaches
+  the phone right away even when Peteca was in the background for a long
+  time or Android closed it. Whichever arrives first opens the request;
+  the other is ignored.
+- **See what's coming before you accept:** the request pop-up on Android and
+  Ubuntu lists each file with its type icon, name and size (and the text
+  note), plus the check code. On Android it pops up over other apps (full
+  screen on the lock screen where Android allows it); on Ubuntu it stays on
+  screen until you answer. It disappears when the request expires.
+
 ## [1.8.0] - 2026-12-02
 
 ### Added
