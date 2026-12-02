@@ -10,6 +10,7 @@ import 'nearby/nearby_settings.dart';
 import 'notifications/app_notifier.dart';
 import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
+import 'push/push_service.dart';
 import 'support/support_service.dart';
 import 'updates/update_controller.dart';
 import 'services/account_service.dart';
@@ -48,6 +49,7 @@ class BurnerApp extends StatefulWidget {
     this.background,
     this.updates,
     this.support,
+    this.push,
   });
 
   final ShareIntake shareIntake;
@@ -78,6 +80,9 @@ class BurnerApp extends StatefulWidget {
 
   /// Support tickets (Help & support).
   final SupportService? support;
+
+  /// Pushed Nearby requests (Android FCM); null without push (tests).
+  final PushService? push;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -116,6 +121,7 @@ class _BurnerAppState extends State<BurnerApp> {
       background: widget.background,
       updates: widget.updates,
       support: widget.support,
+      push: widget.push,
       child: ListenableBuilder(
         listenable: _locale,
         builder: (context, _) => MaterialApp(

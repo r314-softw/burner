@@ -44,6 +44,7 @@ class NearbyService {
     required String beaconId,
     required String deviceName,
     required String platform,
+    String? deviceId,
   }) async {
     final user = _user;
     final expiresAt = DateTime.now().add(NearbyLimits.visibleFor);
@@ -56,6 +57,8 @@ class NearbyService {
           'deviceName': cleanDeviceName(deviceName),
           'platform': platform,
           'expiresAt': expiresAt,
+          // Lets the push function find this device's FCM token (Android).
+          'deviceId': ?deviceId,
         },
         serverTimestamps: const ['createdAt'],
       ),
@@ -123,6 +126,7 @@ class NearbyService {
     required int fileCount,
     required int totalBytes,
     required bool hasText,
+    List<RequestFile> files = const [],
   }) async {
     final user = _user;
     final id = Handshake.newId();
@@ -141,6 +145,7 @@ class NearbyService {
       'status': HandshakeStatus.pending.name,
       'dropCode': '',
       'expiresAt': expiresAt,
+      if (files.isNotEmpty) 'files': [for (final f in files.take(20)) f.toMap()],
     };
     await _firestore.commit([
       FirestoreWrite.create(

@@ -77,6 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
         service: s.nearby,
         identity: s.identity,
         settings: s.nearbySettings,
+        pushDeviceId: () => s.push?.deviceId,
         describe: (e) =>
             mounted ? describeError(e, context.l10n) : describeError(e),
       );
@@ -101,9 +102,14 @@ class _HomeScreenState extends State<HomeScreen> {
         showWindow: () async => _desktop?.showWindow(),
         ask: (h) async => mounted ? showIncomingRequest(context, h) : null,
         onReceived: _onReceived,
+        pushes: s.push?.requests ?? const Stream.empty(),
+        initialPush: s.push?.takeInitial,
       )..start();
       // Plug and play: be ready to receive without opening Receive first.
-      if (s.nearbySettings?.stayVisible ?? false) receiver.start();
+      // Register for pushed requests first so the beacon names this device.
+      final push = s.push;
+      final ready = push == null ? Future<void>.value() : push.register().catchError((_) {});
+      if (s.nearbySettings?.stayVisible ?? false) ready.whenComplete(receiver.start);
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
@@ -542,7 +548,10 @@ class _AccountMenu extends StatelessWidget {
         ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
-          onPressed: auth.signOut,
+          onPressed: () async {
+            await ServicesScope.of(context).push?.unregister();
+            await auth.signOut();
+          },
           child: Text(l.signOut),
         ),
       ],

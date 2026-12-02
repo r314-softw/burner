@@ -15,6 +15,7 @@ import '../notifications/background_host.dart';
 import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
+import '../push/push_service.dart';
 import '../support/support_service.dart';
 import '../updates/update_controller.dart';
 import 'locale_controller.dart';
@@ -39,6 +40,7 @@ class ServicesScope extends InheritedWidget {
     this.background,
     this.updates,
     this.support,
+    this.push,
     required super.child,
   });
 
@@ -74,6 +76,9 @@ class ServicesScope extends InheritedWidget {
 
   /// Support tickets; null hides them (tests).
   final SupportService? support;
+
+  /// Pushed Nearby requests (Android FCM); null without push (tests).
+  final PushService? push;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -144,5 +149,6 @@ class ServicesScope extends InheritedWidget {
       background != oldWidget.background ||
       updates != oldWidget.updates ||
       support != oldWidget.support ||
+      push != oldWidget.push ||
       appConfig != oldWidget.appConfig;
 }

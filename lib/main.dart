@@ -13,6 +13,8 @@ import 'nearby/nearby_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'services/account_service.dart';
+import 'push/push_channel.dart';
+import 'push/push_service.dart';
 import 'support/support_service.dart';
 import 'updates/update_checker.dart';
 import 'updates/update_controller.dart';
@@ -97,6 +99,11 @@ Future<void> main(List<String> args) async {
         firestore: FirestoreClient(config, auth.idToken),
         platform: identity.platform,
         appVersion: () async => (await PackageInfo.fromPlatform()).version,
+      ),
+      push: PushService(
+        auth: auth,
+        firestore: FirestoreClient(config, auth.idToken),
+        channel: createPushChannel(),
       ),
       shareIntake: shareIntake,
       nearby: nearby,

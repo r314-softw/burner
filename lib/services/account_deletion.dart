@@ -5,7 +5,8 @@ import 'firestore_client.dart';
 /// "Delete my account": removes everything the user owns, then the account.
 ///
 /// Order matters: data first, while the rules still recognise the user.
-/// Removed: drops and their files, Nearby beacons, support tickets, the
+/// Removed: drops and their files, Nearby beacons, support tickets, push
+/// tokens, the
 /// `users/{uid}` profile, and finally the Firebase Auth account. Handshakes
 /// expire on their own (TTL), and stray uploads are removed by the bucket
 /// lifecycle rule.
@@ -32,7 +33,11 @@ class AccountDeletion {
         await drops.delete(drop);
       }
     }
-    for (final (collection, field) in const [('nearby', 'ownerUid'), ('tickets', 'uid')]) {
+    for (final (collection, field) in const [
+      ('nearby', 'ownerUid'),
+      ('tickets', 'uid'),
+      ('pushTokens', 'ownerUid'),
+    ]) {
       for (final doc in await firestore.whereEqual(collection, field, uid, limit: 100)) {
         await firestore.delete('$collection/${doc.id}');
       }

@@ -3,8 +3,10 @@ import 'dart:async';
 import '../l10n/app_localizations.dart';
 import '../notifications/app_notifier.dart';
 import '../notifications/background_host.dart';
+import '../push/push_channel.dart';
 import '../services/drop_service.dart';
 import '../services/file_revealer.dart';
+import '../util/file_kind.dart';
 import '../util/format.dart';
 import 'handshake.dart';
 import 'incoming_transfer.dart';
@@ -22,6 +24,15 @@ String requestSummary(AppLocalizations l, Handshake h) {
   ];
   return what.length == 2 ? l.joinAnd(what[0], what[1]) : what.join();
 }
+
+/// One line per file ("🖼️ photo.jpg · 2.1 MB"), at most [max], then
+/// "and N more files"; plus the text note. For notifications.
+List<String> requestLines(AppLocalizations l, Handshake h, {int max = 5}) => [
+      for (final f in h.files.take(max))
+        '${FileKind.of(f.name, f.type).emoji} ${f.name} · ${formatBytes(f.size)}',
+      if (h.files.length > max) l.andMoreFiles(h.files.length - max),
+      if (h.hasText) '${FileKind.text.emoji} ${l.aTextNote}',
+    ];
 
 /// Everything that happens to Nearby transfers around the window: requests
 /// and deliveries are handled (and announced with notifications) whether the
@@ -46,6 +57,8 @@ class NearbyInbox {
     required this.showWindow,
     required this.ask,
     required this.onReceived,
+    this.pushes = const Stream.empty(),
+    this.initialPush,
   });
 
   final NearbyReceiver receiver;
@@ -66,6 +79,12 @@ class NearbyInbox {
   /// A transfer arrived while the app is in front (show it, open the folder).
   final void Function(ReceivedTransfer transfer) onReceived;
 
+  /// Requests pushed by FCM (Android), the second way in next to polling.
+  final Stream<PushRequest> pushes;
+
+  /// The push notification that launched the app, if any.
+  final Future<PushRequest?> Function()? initialPush;
+
   final _subs = <StreamSubscription<Object>>[];
   final _requests = <String, Handshake>{};
   final _received = <String, ReceivedTransfer>{};
@@ -77,9 +96,11 @@ class NearbyInbox {
     _subs
       ..add(receiver.newRequests.stream.listen(_onRequest))
       ..add(receiver.deliveries.stream.listen(_onDelivery))
-      ..add(notifier.events.listen(_onEvent));
+      ..add(notifier.events.listen(_onEvent))
+      ..add(pushes.listen(_onPush));
     receiver.addListener(_syncBackground);
     _syncBackground();
+    initialPush?.call().then((p) => p == null ? null : _onPush(p));
   }
 
   Future<void> dispose() async {
@@ -92,14 +113,32 @@ class NearbyInbox {
 
   // ---- Requests -----------------------------------------------------------
 
+  /// A request that came by push. Whichever of push and polling brings it
+  /// first shows it; the receiver drops the second.
+  Future<void> _onPush(PushRequest p) async {
+    final h = await receiver.claimPushed(p.handshakeId, force: p.button.isNotEmpty);
+    if (h == null) return;
+    await notifier.cancel('request-${h.id}');
+    return switch (p.button) {
+      'accept' => _apply(h, RequestAnswer.accept),
+      'trust' => _apply(h, RequestAnswer.acceptAndTrust),
+      'decline' => _apply(h, RequestAnswer.decline),
+      _ => _onRequest(h),
+    };
+  }
+
   Future<void> _onRequest(Handshake h) async {
     if (inForeground()) return _askAndApply(h);
     _requests[h.id] = h;
     final l = l10n();
+    final left = h.expiresAt.difference(DateTime.now());
     await notifier.show(AppNotification(
       id: 'request-${h.id}',
       title: l.wantsToSend(h.fromName, requestSummary(l, h)),
-      body: l.notifTapToReview,
+      body: l.notifCheckCode(h.verificationCode),
+      lines: requestLines(l, h),
+      urgent: true,
+      timeout: left.isNegative ? Duration.zero : left,
       payload: h.id,
       buttons: [
         NotificationButton('accept', l.accept),

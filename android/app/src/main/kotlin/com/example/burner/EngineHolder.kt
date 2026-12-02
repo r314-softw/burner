@@ -23,6 +23,9 @@ object EngineHolder {
     /** Notifications and their buttons, owned by the engine (not an activity). */
     var notifications: AppNotifications? = null
 
+    /** Firebase Cloud Messaging for Dart (pushed Nearby requests). */
+    var push: PushChannel? = null
+
     fun get(context: Context): FlutterEngine {
         engine?.let { return it }
         val created = FlutterEngine(context.applicationContext)
@@ -30,6 +33,7 @@ object EngineHolder {
         notifications = AppNotifications(context.applicationContext, created.dartExecutor.binaryMessenger)
         BackgroundChannel.register(context.applicationContext, created.dartExecutor.binaryMessenger)
         FilesChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
+        push = PushChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
         return created
     }
 }

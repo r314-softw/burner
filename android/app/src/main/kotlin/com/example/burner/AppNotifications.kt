@@ -39,6 +39,9 @@ class AppNotifications(private val context: Context, messenger: BinaryMessenger)
                         call.argument<String>("body") ?: "",
                         call.argument<String>("payload") ?: "",
                         call.argument<List<Map<String, String>>>("buttons") ?: emptyList(),
+                        call.argument<List<String>>("lines") ?: emptyList(),
+                        call.argument<Boolean>("urgent") ?: false,
+                        (call.argument<Number>("timeoutMs") ?: 0).toLong(),
                     )
                     result.success(null)
                 }
@@ -52,8 +55,7 @@ class AppNotifications(private val context: Context, messenger: BinaryMessenger)
         }
     }
 
-    private fun canNotify() = Build.VERSION.SDK_INT < 33 ||
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    private fun canNotify() = canNotify(context)
 
     private fun requestPermission(result: MethodChannel.Result) {
         if (canNotify()) {
@@ -83,20 +85,40 @@ class AppNotifications(private val context: Context, messenger: BinaryMessenger)
                 description = "Requests and files from nearby devices"
             },
         )
+        RequestNotification.ensureChannel(context)
     }
 
-    private fun show(id: String, title: String, body: String, payload: String, buttons: List<Map<String, String>>) {
+    private fun show(
+        id: String,
+        title: String,
+        body: String,
+        payload: String,
+        buttons: List<Map<String, String>>,
+        lines: List<String>,
+        urgent: Boolean,
+        timeoutMs: Long,
+    ) {
         if (!canNotify()) return
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val style = if (lines.isEmpty()) {
+            NotificationCompat.BigTextStyle().bigText(body)
+        } else {
+            NotificationCompat.InboxStyle().addLine(body).also { s -> lines.forEach { s.addLine(it) } }
+        }
+        val tap = tapIntent(id, payload)
+        val builder = NotificationCompat.Builder(context, if (urgent) RequestNotification.CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_peteca)
             .setColor(0xFFE8590C.toInt()) // BurnerTheme.seed
             .setContentTitle(title)
             .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setStyle(style)
+            .setPriority(if (urgent) NotificationCompat.PRIORITY_MAX else NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setAutoCancel(true)
-            .setContentIntent(tapIntent(id, payload))
+            .setContentIntent(tap)
+        // A request pops up over other apps (full screen on the lock screen
+        // where the system allows it) and disappears when it expires.
+        if (urgent) builder.setFullScreenIntent(tap, true)
+        if (timeoutMs > 0) builder.setTimeoutAfter(timeoutMs)
         for (button in buttons) {
             val buttonId = button["id"] ?: continue
             builder.addAction(0, button["label"] ?: buttonId, buttonIntent(id, buttonId, payload))
@@ -147,6 +169,9 @@ class AppNotifications(private val context: Context, messenger: BinaryMessenger)
         private val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
 
         fun idFor(key: String): Int = key.hashCode() and 0x7fffffff
+
+        fun canNotify(context: Context) = Build.VERSION.SDK_INT < 33 ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     }
 }
 

@@ -52,6 +52,7 @@ class NearbyReceiver extends ChangeNotifier {
     required this._identity,
     required this._describe,
     this.settings,
+    this.pushDeviceId,
     this.pollEvery = const Duration(seconds: 3),
     this.backgroundPollEvery = const Duration(seconds: 30),
     this.renewMargin = const Duration(minutes: 1),
@@ -62,6 +63,11 @@ class NearbyReceiver extends ChangeNotifier {
   final NearbyService _service;
   final DeviceIdentity _identity;
   final ErrorDescriber _describe;
+
+  /// This device's push id (Android with FCM), written to the beacon so the
+  /// push function can reach it. Null where there's no push.
+  final String? Function()? pushDeviceId;
+
   /// How often to check for requests while the app is on screen.
   final Duration pollEvery;
 
@@ -133,6 +139,7 @@ class NearbyReceiver extends ChangeNotifier {
         beaconId: id,
         deviceName: _identity.name,
         platform: _identity.platform,
+        deviceId: pushDeviceId?.call(),
       );
       _beaconId = id;
       _accountOnly = true;
@@ -184,6 +191,7 @@ class NearbyReceiver extends ChangeNotifier {
         beaconId: id,
         deviceName: _identity.name,
         platform: _identity.platform,
+        deviceId: pushDeviceId?.call(),
       );
       _beaconId = id;
       if (!_accountOnly) {
@@ -236,11 +244,44 @@ class NearbyReceiver extends ChangeNotifier {
       h.fromUid == _service.currentUid ||
       (settings?.isTrusted(h.fromEmail) ?? false);
 
+  /// A request that arrived by push (FCM) instead of polling. Re-reads it so
+  /// only a real, pending request addressed to this account goes on. Returns
+  /// null when it's invalid, already handled, or was accepted right away
+  /// because the sender is trusted. [force] skips the "already seen" check
+  /// (the user pressed a button on the push notification).
+  Future<Handshake?> claimPushed(String id, {bool force = false}) async {
+    Handshake? found;
+    try {
+      found = await _service.fetch(id);
+    } catch (_) {
+      return null;
+    }
+    final h = found;
+    if (h == null ||
+        h.isExpired ||
+        h.status != HandshakeStatus.pending ||
+        h.toUid != _service.currentUid) {
+      return null;
+    }
+    if (!_seen.add(h.id) && !force) return null;
+    if (_isTrusted(h)) {
+      await accept(h);
+      return null;
+    }
+    if (!_requests.any((r) => r.id == h.id)) {
+      _requests.add(h);
+      notifyListeners();
+    }
+    return h;
+  }
+
   Future<void> accept(Handshake h) async {
     try {
       await _service.respond(h, accept: true);
       _accepted = h;
       _requests.removeWhere((r) => r.id == h.id);
+      // Accepted from a push while not visible: still wait for the delivery.
+      if (_poll?.isActive != true) _schedulePoll();
       notifyListeners();
     } catch (e) {
       _error = _describe(e);
@@ -277,13 +318,15 @@ class NearbyReceiver extends ChangeNotifier {
     _poll?.cancel();
     _poll = Timer(delay ?? currentPollInterval, () async {
       await _tick();
-      if (_poll != null && _beaconId != null) _schedulePoll();
+      if (_poll != null && (_beaconId != null || _accepted != null)) {
+        _schedulePoll();
+      }
     });
   }
 
   Future<void> _tick() async {
     final id = _beaconId;
-    if (id == null) return;
+    if (id == null && _accepted == null) return;
     try {
       final accepted = _accepted;
       if (accepted != null) {
@@ -299,6 +342,7 @@ class NearbyReceiver extends ChangeNotifier {
         }
         return;
       }
+      if (id == null) return;
       final pending = (await _service.incomingFor({id, ..._oldBeacons.keys}))
           .where((h) => h.status == HandshakeStatus.pending)
           .toList();
@@ -515,8 +559,15 @@ class NearbySender extends ChangeNotifier {
     Handshake h;
     try {
       var bytes = 0;
+      final previews = <RequestFile>[];
       for (final f in request.files) {
-        bytes += await f.length();
+        final size = await f.length();
+        bytes += size;
+        previews.add(RequestFile(
+          name: f.name,
+          type: f.mimeType ?? guessContentType(f.name),
+          size: size,
+        ));
       }
       h = await _service.request(
         device: device,
@@ -524,6 +575,7 @@ class NearbySender extends ChangeNotifier {
         fileCount: request.files.length,
         totalBytes: bytes,
         hasText: request.text.trim().isNotEmpty,
+        files: previews,
       );
       _handshake = h;
       notifyListeners();

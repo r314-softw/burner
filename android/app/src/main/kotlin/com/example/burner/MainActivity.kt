@@ -48,6 +48,8 @@ class MainActivity : FlutterActivity() {
             super.configureFlutterEngine(flutterEngine)
         }
         EngineHolder.notifications?.activity = this
+        // A push notification for a Nearby request launched the app.
+        EngineHolder.push?.deliverFrom(intent)
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -97,6 +99,7 @@ class MainActivity : FlutterActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         EngineHolder.notifications?.dispatchFrom(intent)
+        EngineHolder.push?.deliverFrom(intent)
         readShare(intent) { payload ->
             if (payload != null) channel?.invokeMethod("onShare", payload)
         }

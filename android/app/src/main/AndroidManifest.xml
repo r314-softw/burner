@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <!-- A Nearby request pops up over the lock screen; Android 14+ may turn
+         it into a heads-up notification instead, which is fine. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
 
     <!-- Nearby: Bluetooth LE is only used to discover and identify devices;
          files still travel over the internet. Optional, so devices without
@@ -68,6 +71,14 @@
         <receiver
             android:name=".NotificationActionReceiver"
             android:exported="false"/>
+        <!-- Nearby requests pushed by Firebase Cloud Messaging. -->
+        <service
+            android:name=".PetecaMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
