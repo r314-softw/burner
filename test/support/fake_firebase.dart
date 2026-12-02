@@ -15,6 +15,9 @@ class FakeFirebase {
   final docs = <String, Map<String, dynamic>>{};
   final objects = <String, List<int>>{};
 
+  /// Accounts deleted through `accounts:delete`.
+  final deletedAccounts = <String>[];
+
   /// HTTP client acting as the account [uid] / [email].
   http.Client clientFor(String uid, String email) => MockClient((request) async {
         final url = request.url.toString();
@@ -26,6 +29,10 @@ class FakeFirebase {
             'refreshToken': 'refresh-$uid',
             'expiresIn': '3600',
           });
+        }
+        if (url.contains('accounts:delete')) {
+          deletedAccounts.add(uid);
+          return _json({});
         }
         if (request.url.host == 'firebasestorage.googleapis.com') return _storage(request);
         if (request.url.host == 'firestore.googleapis.com') return _firestore(request);

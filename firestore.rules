@@ -277,6 +277,8 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['tier'])
         && (!request.resource.data.keys().hasAny(['termsVersion', 'termsAcceptedAt'])
             || acceptsTerms());
+      // Account deletion removes the profile.
+      allow delete: if signedIn() && request.auth.uid == uid;
       allow update: if signedIn() && request.auth.uid == uid
         && validProfile() && nonDecreasing()
         && request.resource.data.get('tier', '') == resource.data.get('tier', '')
@@ -287,7 +289,7 @@ service cloud.firestore {
     }
 
     // tickets/{id}: support requests. A user creates their own and reads their
-    // own; nobody can change or delete them from a client (the owner sets
+    // own (and delete them with their account); nobody can change them from a client (the owner sets
     // `status` in the console). Keep in sync with TicketLimits in
     // lib/support/support_service.dart.
     match /tickets/{id} {
@@ -297,6 +299,8 @@ service cloud.firestore {
       }
 
       allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+      // Only when the user deletes their account.
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
 
       allow create: if signedIn()
         && id.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{20}$')

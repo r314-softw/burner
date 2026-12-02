@@ -23,6 +23,7 @@ import 'nearby/visibility_card.dart';
 import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
+import 'delete_account_dialog.dart';
 import 'help_page.dart';
 import 'paywall_sheet.dart';
 import 'splash_screen.dart';
@@ -534,6 +535,11 @@ class _AccountMenu extends StatelessWidget {
             child: Text(l.checkForUpdates),
           ),
         ],
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.person_remove_outlined),
+          onPressed: () => showDeleteAccountDialog(context),
+          child: Text(l.deleteAccount),
+        ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
           onPressed: auth.signOut,
