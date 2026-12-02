@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-02
+
 ### Changed
 - **Burner is now Peteca.** Every label, window title, notification, the
   Android/web app name and the installers show the new name. Android saves
@@ -163,7 +165,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/r314-softw/burner/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/r314-softw/burner/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/r314-softw/burner/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/r314-softw/burner/compare/v1.2.0...v1.3.0
