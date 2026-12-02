@@ -72,4 +72,6 @@ flutter {
 dependencies {
     // Pushed Nearby requests (see PushChannel.kt and functions/index.js).
     implementation("com.google.firebase:firebase-messaging:26.0.2")
+    // Firebase Auth bot protection tokens (see RecaptchaChannel.kt).
+    implementation("com.google.android.recaptcha:recaptcha:18.9.4")
 }

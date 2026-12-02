@@ -34,6 +34,7 @@ object EngineHolder {
         BackgroundChannel.register(context.applicationContext, created.dartExecutor.binaryMessenger)
         FilesChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
         push = PushChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
+        RecaptchaChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
         return created
     }
 }
