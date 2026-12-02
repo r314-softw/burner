@@ -36,12 +36,12 @@ Future<SavedFile?> _saveToAndroidDownloads(
   Uint8List bytes,
   String mimeType,
 ) async {
-  final temp = await getTemporaryDirectory();
+  const android = AndroidFiles();
+  final temp = await android.cacheDir();
   final source = File('${temp.path}${Platform.pathSeparator}${DateTime.now().microsecondsSinceEpoch}');
   try {
     await source.writeAsBytes(bytes, flush: true);
-    final saved = await const AndroidFiles()
-        .saveToDownloads(source, name: fileName, mimeType: mimeType);
+    final saved = await android.saveToDownloads(source, name: fileName, mimeType: mimeType);
     return saved == null
         ? null
         : SavedFile(name: fileName, path: saved.display, androidSaved: true);

@@ -42,6 +42,11 @@ class AndroidFiles {
     }
   }
 
+  /// A scratch folder in the app cache (path_provider's JNI lookup fails on
+  /// the shared engine, so Android asks the app directly).
+  Future<Directory> cacheDir() async =>
+      Directory((await _channel.invokeMethod<String>('cacheDir'))!);
+
   /// Opens the folder Peteca saves into in the Files app.
   Future<bool> revealDownloads() async {
     try {

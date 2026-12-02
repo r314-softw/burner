@@ -29,6 +29,7 @@ object EngineHolder {
         engine = created
         notifications = AppNotifications(context.applicationContext, created.dartExecutor.binaryMessenger)
         BackgroundChannel.register(context.applicationContext, created.dartExecutor.binaryMessenger)
+        FilesChannel(context.applicationContext, created.dartExecutor.binaryMessenger)
         return created
     }
 }
