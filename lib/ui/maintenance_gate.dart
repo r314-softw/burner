@@ -5,7 +5,7 @@ import '../services/app_config_service.dart';
 import 'splash_screen.dart';
 import 'theme.dart';
 
-/// Shows the pause screen instead of [child] while `config/app` says Burner
+/// Shows the pause screen instead of [child] while `config/app` says Peteca
 /// is in maintenance. Re-checks when the app comes back to the foreground.
 /// Without a [service] (tests) the child is always shown.
 class MaintenanceGate extends StatefulWidget {

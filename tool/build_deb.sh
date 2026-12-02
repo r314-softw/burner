@@ -33,7 +33,7 @@ cp "$ROOT/linux/icons/burner.png" "$PKG/usr/share/icons/hicolor/512x512/apps/$AP
 cat > "$PKG/usr/share/applications/$APP_ID.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Burner
+Name=Peteca
 Comment=Send files and text between your devices
 Exec=/opt/burner/burner %F
 Icon=$APP_ID
@@ -49,7 +49,7 @@ cat > "$PKG/DEBIAN/control" <<CONTROL
 Package: burner
 Version: $VERSION
 Architecture: amd64
-Maintainer: Burner <noreply@berner-314.web.app>
+Maintainer: Peteca <noreply@berner-314.web.app>
 Installed-Size: $INSTALLED_KB
 Depends: libgtk-3-0, libayatana-appindicator3-1, zenity | kdialog
 Recommends: bluez

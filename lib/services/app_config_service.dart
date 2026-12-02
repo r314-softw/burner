@@ -4,7 +4,7 @@ import 'firestore_client.dart';
 class AppStatus {
   const AppStatus({this.maintenance = false, this.message = ''});
 
-  /// Burner is paused for everybody.
+  /// Peteca is paused for everybody.
   final bool maintenance;
 
   /// Optional note shown on the pause screen.
@@ -26,7 +26,7 @@ class AppConfigService {
   final FirestoreClient _firestore;
 
   /// Fails open: if the document is missing or unreadable (offline, rules
-  /// not deployed yet) Burner keeps running.
+  /// not deployed yet) Peteca keeps running.
   Future<AppStatus> fetch() async {
     try {
       final doc = await _firestore.get('config/app');

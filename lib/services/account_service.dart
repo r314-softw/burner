@@ -1,7 +1,7 @@
 import 'auth_service.dart';
 import 'firestore_client.dart';
 
-/// Who is using Burner, for limits and (later) billing.
+/// Who is using Peteca, for limits and (later) billing.
 ///
 /// There is no backend, so a user can't change their own tier: the owner sets
 /// `users/{uid}.tier` in the Firebase console (see `firestore.rules`).

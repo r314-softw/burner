@@ -15,7 +15,7 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Foreground service shown while Burner is "visible nearby": it keeps the
+ * Foreground service shown while Peteca is "visible nearby": it keeps the
  * process (and the shared Flutter engine, see [EngineHolder]) alive so the
  * device can still receive when the app is closed.
  */
@@ -31,7 +31,7 @@ class ReceiverService : Service() {
         ensureChannel(this)
         val notification = buildNotification(
             this,
-            intent?.getStringExtra(EXTRA_TITLE) ?: "Burner is visible nearby",
+            intent?.getStringExtra(EXTRA_TITLE) ?: "Peteca is visible nearby",
             intent?.getStringExtra(EXTRA_TEXT) ?: "",
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -53,7 +53,7 @@ class ReceiverService : Service() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Visible nearby", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Shown while Burner can receive from nearby devices"
+                    description = "Shown while Peteca can receive from nearby devices"
                     setShowBadge(false)
                 },
             )

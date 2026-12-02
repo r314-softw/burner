@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/branding/icon.png" alt="Burner icon" width="112">
+<img src="assets/branding/icon.png" alt="Peteca icon" width="112">
 
-# Burner
+# Peteca
 
 **AirDrop-style sharing for Ubuntu, the web and Android.**
 
@@ -21,10 +21,10 @@ Drop files or text in, get a short code, link or QR code, and pick it up on anot
 
 ---
 
-Drag files (or paste text) into Burner, get a short code like `ABC-234`, a
+Drag files (or paste text) into Peteca, get a short code like `ABC-234`, a
 link and a QR code, then open that code on another device to download
 everything. You can also send a **public link** to someone who doesn't use
-Burner: it opens in any browser without signing in and works once. Or skip
+Peteca: it opens in any browser without signing in and works once. Or skip
 the code entirely with **Nearby**: devices around you find each other over
 Bluetooth, you confirm a 4-digit code, and the files arrive.
 
@@ -63,9 +63,9 @@ design are in <code>assets/prints/</code>.</sub>
 
 - **Drag and drop** files onto the window (Linux desktop and web), or pick
   them with the file chooser (all platforms).
-- **Share to Burner (Android):** pick Burner in any app's share sheet. Files,
+- **Share to Peteca (Android):** pick Peteca in any app's share sheet. Files,
   photos, text and links land on the Send page.
-- **Open With Burner (Ubuntu):** right-click a file → Open With → Burner, or
+- **Open With Peteca (Ubuntu):** right-click a file → Open With → Peteca, or
   run `burner file.pdf`; the files land on the Send page.
 - **Nearby:** the receiver taps **Be visible**, the sender picks it from a
   list, both screens show the same check code, and the receiver accepts.
@@ -75,7 +75,7 @@ design are in <code>assets/prints/</code>.</sub>
   Bluetooth only finds and identifies devices; files still go over the
   internet.
 - **Ubuntu top bar:** a flame icon with Open, Send files…, Receive a code, Be
-  visible nearby, Start with Ubuntu and Quit. Closing the window keeps Burner
+  visible nearby, Start with Ubuntu and Quit. Closing the window keeps Peteca
   running there.
 - **English, Español, Português:** follows the system language; change it
   from the sign-in screen or the account menu.
@@ -86,7 +86,7 @@ design are in <code>assets/prints/</code>.</sub>
 - **Burn after first open**: only the first device that opens the code gets it.
 - **My drops**: your drops, their status and open count, plus usage totals
   (drops sent/received, bytes uploaded/downloaded).
-- **Public links**: share with someone who doesn't use Burner. The link opens
+- **Public links**: share with someone who doesn't use Peteca. The link opens
   in any browser without signing in, works once, and burns when opened.
 - **Signed-in users only** for everything else: without Firebase Auth, the only
   thing anyone can do is open a public link they were given.
@@ -200,7 +200,7 @@ requires it for new buckets, and the free usage quotas still apply.
 - **Android:** Android SDK / Android Studio. Nearby asks for the "Nearby
   devices" permission (Android 12+) or location (Android 11 and older) the
   first time it's used; Bluetooth is optional, so devices without BLE can still
-  install Burner.
+  install Peteca.
 
 ### Commands
 
@@ -235,7 +235,7 @@ flutter build web --release --dart-define-from-file=config/firebase.env.json && 
 ```
 
 The Linux bundle is written to `build/linux/x64/release/bundle/`. To add
-Burner to the Ubuntu app grid and dock, with its icon:
+Peteca to the Ubuntu app grid and dock, with its icon:
 
 ```bash
 ./linux/install-desktop-entry.sh
@@ -307,7 +307,7 @@ flutter analyze && flutter test
 Nearby uses [flutter_blue_plus](https://pub.dev/packages/flutter_blue_plus),
 which is free for personal, nonprofit and educational use; **commercial use
 needs a paid licence** from its authors (or a switch to a BSD-licensed BLE
-package such as `universal_ble`). Burner declares `License.nonprofit` when
+package such as `universal_ble`). Peteca declares `License.nonprofit` when
 connecting.
 
 ## Translations

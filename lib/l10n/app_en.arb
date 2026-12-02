@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Burner",
+  "appTitle": "Peteca",
   "navSend": "Send",
   "navReceive": "Receive",
   "navMyDrops": "My drops",
@@ -119,13 +119,13 @@
   "featureBurnTitle": "Burns on its own",
   "featureBurnBody": "Drops expire, and can vanish after the first open.",
   "sendTitle": "Send",
-  "sendSubtitleMobile": "Pick files or share them to Burner from any app.",
+  "sendSubtitleMobile": "Pick files or share them to Peteca from any app.",
   "sendSubtitleDesktop": "Drop files or text, then share a code, link or QR.",
   "newDrop": "New drop",
   "dropZoneRelease": "Release to add",
   "dropZoneMobile": "Choose files to send",
   "dropZoneDesktop": "Drag files here",
-  "dropZoneHintMobile": "Up to 100 MB each · or Share → Burner from any app",
+  "dropZoneHintMobile": "Up to 100 MB each · or Share → Peteca from any app",
   "dropZoneHintDesktop": "or browse · up to 100 MB each",
   "browseFiles": "Browse files",
   "filesSummary": "{count, plural, =1{1 file} other{{count} files}} · {size}",
@@ -222,7 +222,7 @@
   "receiveSubtitle": "Enter a code, paste a link, or let a nearby device find you.",
   "pasteAndOpen": "Paste and open",
   "openDrop": "Open drop",
-  "codeInvalid": "Enter a 6-character code like ABC-234, or paste a Burner link.",
+  "codeInvalid": "Enter a 6-character code like ABC-234, or paste a Peteca link.",
   "noDropFound": "No drop found for {code}. It may have expired or already been burned.",
   "@noDropFound": {
     "placeholders": {
@@ -338,9 +338,9 @@
   "nothingHere": "Nothing here",
   "linkUsedOrExpired": "This link has expired or was already opened.",
   "linkJustOpened": "This link was just opened by someone else, or it expired.",
-  "openBurner": "Open Burner",
-  "getBurner": "Get Burner",
-  "someoneSentYou": "Someone sent you a burner",
+  "openBurner": "Open Peteca",
+  "getBurner": "Get Peteca",
+  "someoneSentYou": "Someone sent you a peteca",
   "opensOnce": "It opens only once. After you open it the link stops working, so open it on the device where you want to keep it.",
   "open": "Open",
   "publicBurned": "The link no longer works.",
@@ -354,7 +354,7 @@
   },
   "publicSaveBefore": "Save what you need before leaving this page.",
   "nearbyReceiveTitle": "Receive from nearby",
-  "nearbyReceiveBody": "Let Burner devices around you find this one for 10 minutes.",
+  "nearbyReceiveBody": "Let Peteca devices around you find this one for 10 minutes.",
   "beVisible": "Be visible",
   "visible": "Visible",
   "visibleAs": "Visible as {name}",
@@ -365,9 +365,9 @@
       }
     }
   },
-  "visibleBody": "Nearby Burner devices can ask to send you files. You always choose whether to accept.",
+  "visibleBody": "Nearby Peteca devices can ask to send you files. You always choose whether to accept.",
   "visibleAccountOnly": "Your other signed-in devices can find this one. Turn on Bluetooth so people nearby can too.",
-  "visibleWeb": "Your other signed-in devices can find this one. To be found by people nearby, use the Burner app on Ubuntu or Android.",
+  "visibleWeb": "Your other signed-in devices can find this one. To be found by people nearby, use the Peteca app on Ubuntu or Android.",
   "stop": "Stop",
   "receivingFrom": "Receiving from {name}",
   "@receivingFrom": {
@@ -425,10 +425,10 @@
     }
   },
   "nearbySendTitle": "Send to a nearby device",
-  "nearbySendBody": "Your signed-in devices and Burner devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
-  "nearbyEmptyHint": "On the other device, open Burner → Receive → Be visible.",
+  "nearbySendBody": "Your signed-in devices and Peteca devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
+  "nearbyEmptyHint": "On the other device, open Peteca → Receive → Be visible.",
   "findWithBluetooth": "Find with Bluetooth",
-  "findWithBluetoothHint": "Chrome and Edge can find Burner devices around you. Pick one in the browser's list.",
+  "findWithBluetoothHint": "Chrome and Edge can find Peteca devices around you. Pick one in the browser's list.",
   "sectionYourDevices": "Your devices",
   "sectionAround": "Around you",
   "proximityVeryClose": "Very close",
@@ -496,7 +496,7 @@
   "btOffTitle": "Bluetooth is off",
   "btOffBody": "Turn on Bluetooth so nearby devices can find each other. Files still travel over the internet.",
   "btDeniedTitle": "Bluetooth permission needed",
-  "btDeniedBody": "Allow \"Nearby devices\" for Burner in your system settings, then try again.",
+  "btDeniedBody": "Allow \"Nearby devices\" for Peteca in your system settings, then try again.",
   "btUnsupportedTitle": "Bluetooth isn't available here",
   "btUnsupportedBody": "You can still send to your own signed-in devices, or with a code or link.",
   "turnOnBluetooth": "Turn on Bluetooth",
@@ -559,28 +559,28 @@
       }
     }
   },
-  "maintenanceTitle": "Burner is taking a break",
+  "maintenanceTitle": "Peteca is taking a break",
   "maintenanceBody": "We are doing some maintenance. Please try again in a little while.",
   "maintenanceCheckAgain": "Check again",
   "termsTitle": "Terms of use",
   "termsIntro": "Before you start, please read and accept these terms.",
-  "termsContent": "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).",
+  "termsContent": "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Peteca does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Peteca does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Peteca is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).",
   "termsAccept": "I accept",
   "termsDecline": "Decline and sign out",
   "termsLoadError": "Could not load your account. Check your connection.",
-  "paywallTitle": "Burner Pro is coming soon",
+  "paywallTitle": "Peteca Pro is coming soon",
   "paywallBody": "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
-  "trayOpen": "Open Burner",
+  "trayOpen": "Open Peteca",
   "traySendFiles": "Send files…",
   "trayReceive": "Receive a code",
   "trayBeVisible": "Be visible nearby",
   "trayStartAtLogin": "Start with Ubuntu",
-  "trayQuit": "Quit Burner",
+  "trayQuit": "Quit Peteca",
   "showInFolder": "Show in folder",
   "stayVisible": "Stay visible",
-  "stayVisibleHint": "Keep receiving even when Burner is closed.",
+  "stayVisibleHint": "Keep receiving even when Peteca is closed.",
   "visibleToEveryone": "Visible to people nearby",
-  "visibleToEveryoneHint": "Anyone with Burner nearby can send to you. Off: only your own devices.",
+  "visibleToEveryoneHint": "Anyone with Peteca nearby can send to you. Off: only your own devices.",
   "acceptAlways": "Always accept from {name}",
   "@acceptAlways": {
     "placeholders": {
@@ -615,7 +615,7 @@
     }
   },
   "notifTapToReview": "Tap to review",
-  "backgroundTitle": "Burner is visible nearby",
+  "backgroundTitle": "Peteca is visible nearby",
   "backgroundBody": "Ready to receive as {name}",
   "@backgroundBody": {
     "placeholders": {
@@ -632,7 +632,7 @@
       }
     }
   },
-  "updateAvailable": "Burner {version} is available",
+  "updateAvailable": "Peteca {version} is available",
   "@updateAvailable": {
     "placeholders": {
       "version": {
@@ -640,7 +640,7 @@
       }
     }
   },
-  "updateReady": "Burner {version} is ready to install",
+  "updateReady": "Peteca {version} is ready to install",
   "@updateReady": {
     "placeholders": {
       "version": {
@@ -648,7 +648,7 @@
       }
     }
   },
-  "updateDownloading": "Downloading Burner {version}… {percent}%",
+  "updateDownloading": "Downloading Peteca {version}… {percent}%",
   "@updateDownloading": {
     "placeholders": {
       "version": {
@@ -676,8 +676,8 @@
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",
-  "closeTitle": "Keep Burner in the top bar?",
-  "closeBody": "Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
+  "closeTitle": "Keep Peteca in the top bar?",
+  "closeBody": "Peteca can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
   "closeKeep": "Keep in top bar",
   "closeQuit": "Quit"
 }

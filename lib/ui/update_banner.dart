@@ -5,7 +5,7 @@ import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
 
-/// "Burner 1.5.0 is ready: Update and restart" bar at the top of the app.
+/// "Peteca 1.5.0 is ready: Update and restart" bar at the top of the app.
 class UpdateBanner extends StatelessWidget {
   const UpdateBanner({super.key, required this.controller});
 

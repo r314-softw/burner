@@ -89,7 +89,7 @@ void main() {
 
     test('device names are trimmed and capped', () {
       expect(NearbyService.cleanDeviceName('  Ana   Pixel '), 'Ana Pixel');
-      expect(NearbyService.cleanDeviceName(''), 'Burner device');
+      expect(NearbyService.cleanDeviceName(''), 'Peteca device');
       expect(NearbyService.cleanDeviceName('x' * 60).length, NearbyLimits.maxDeviceName);
     });
   });

@@ -20,14 +20,14 @@ void main() {
     MethodCall? seen;
     handle((call) async {
       seen = call;
-      return {'uri': 'content://media/1', 'display': 'Download/Burner/a.pdf'};
+      return {'uri': 'content://media/1', 'display': 'Download/Peteca/a.pdf'};
     });
     final saved = await const AndroidFiles().saveToDownloads(
       File('/tmp/x'),
       name: 'a.pdf',
       mimeType: 'application/pdf',
     );
-    expect(saved!.display, 'Download/Burner/a.pdf');
+    expect(saved!.display, 'Download/Peteca/a.pdf');
     expect(seen!.arguments['name'], 'a.pdf');
   });
 

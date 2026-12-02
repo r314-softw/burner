@@ -13,7 +13,7 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Called when first Flutter frame received.
 // True when launched with --hidden (the "start with Ubuntu" autostart entry):
-// Burner starts in the top bar and the window stays hidden until opened from
+// Peteca starts in the top bar and the window stays hidden until opened from
 // the tray menu (lib/desktop/desktop_integration_linux.dart).
 static gboolean start_hidden(MyApplication* self) {
   if (self->dart_entrypoint_arguments == nullptr) return FALSE;
@@ -48,7 +48,7 @@ static void my_application_activate(GApplication* application) {
   // No native title bar: Flutter draws its own (lib/desktop/window_frame_linux.dart)
   // with rounded corners, so the window needs an alpha channel. Without a
   // compositor the window stays opaque and square.
-  gtk_window_set_title(window, "Burner");
+  gtk_window_set_title(window, "Peteca");
   gtk_window_set_decorated(window, FALSE);
   GdkScreen* screen = gtk_window_get_screen(window);
   GdkVisual* visual = gdk_screen_get_rgba_visual(screen);

@@ -19,7 +19,7 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * Receives "Share → Burner" from other apps (ACTION_SEND / ACTION_SEND_MULTIPLE)
+ * Receives "Share → Peteca" from other apps (ACTION_SEND / ACTION_SEND_MULTIPLE)
  * and hands the content to Dart over the `burner/share` channel.
  *
  * Shared files arrive as content:// URIs that may stop being readable once the
@@ -117,7 +117,7 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * Copies the file at [path] into the public Download/Burner folder
+     * Copies the file at [path] into the public Download/Peteca folder
      * (MediaStore, Android 10+) without showing a dialog.
      */
     private fun saveToDownloads(path: String?, name: String?, mime: String?, result: MethodChannel.Result) {
@@ -135,7 +135,7 @@ class MainActivity : FlutterActivity() {
                 val values = ContentValues().apply {
                     put(MediaStore.Downloads.DISPLAY_NAME, name)
                     put(MediaStore.Downloads.MIME_TYPE, mime ?: "application/octet-stream")
-                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/Burner")
+                    put(MediaStore.Downloads.RELATIVE_PATH, "Download/Peteca")
                     put(MediaStore.Downloads.IS_PENDING, 1)
                 }
                 val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
@@ -150,7 +150,7 @@ class MainActivity : FlutterActivity() {
                     if (it.moveToFirst()) finalName = it.getString(0)
                 }
                 main.post {
-                    result.success(mapOf("uri" to uri.toString(), "display" to "Download/Burner/$finalName"))
+                    result.success(mapOf("uri" to uri.toString(), "display" to "Download/Peteca/$finalName"))
                 }
             } catch (e: Exception) {
                 main.post { result.error("SAVE_FAILED", e.message, null) }
@@ -158,9 +158,9 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /** Opens Download/Burner in the Files app, or the Downloads list. */
+    /** Opens Download/Peteca in the Files app, or the Downloads list. */
     private fun revealDownloads(): Boolean {
-        val folder = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FBurner")
+        val folder = Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload%2FPeteca")
         val open = Intent(Intent.ACTION_VIEW)
             .setDataAndType(folder, "vnd.android.document/directory")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

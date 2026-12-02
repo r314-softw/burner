@@ -127,7 +127,7 @@ class UpdateController extends ChangeNotifier {
     }
   }
 
-  /// Installs the downloaded update and restarts Burner.
+  /// Installs the downloaded update and restarts Peteca.
   Future<void> installNow() async {
     if (_stage == UpdateStage.available || _stage == UpdateStage.failed) {
       await download();

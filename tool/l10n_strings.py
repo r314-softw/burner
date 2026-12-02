@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source of truth for Burner's UI strings in English, Spanish and Portuguese.
+"""Source of truth for Peteca's UI strings in English, Spanish and Portuguese.
 
 Generates lib/l10n/app_{en,es,pt}.arb (Flutter gen-l10n input). Edit strings
 here, then run:
@@ -20,7 +20,7 @@ I = "int"
 
 STRINGS = {
     # ---- General ----------------------------------------------------------
-    "appTitle": ("Burner", "Burner", "Burner"),
+    "appTitle": ("Peteca", "Peteca", "Peteca"),
     "navSend": ("Send", "Enviar", "Enviar"),
     "navReceive": ("Receive", "Recibir", "Receber"),
     "navMyDrops": ("My drops", "Mis envíos", "Meus envios"),
@@ -152,9 +152,9 @@ STRINGS = {
     # ---- Send -------------------------------------------------------------
     "sendTitle": ("Send", "Enviar", "Enviar"),
     "sendSubtitleMobile": (
-        "Pick files or share them to Burner from any app.",
-        "Elige archivos o compártelos con Burner desde cualquier app.",
-        "Escolha arquivos ou compartilhe com o Burner de qualquer app.",
+        "Pick files or share them to Peteca from any app.",
+        "Elige archivos o compártelos con Peteca desde cualquier app.",
+        "Escolha arquivos ou compartilhe com a Peteca de qualquer app.",
     ),
     "sendSubtitleDesktop": (
         "Drop files or text, then share a code, link or QR.",
@@ -166,9 +166,9 @@ STRINGS = {
     "dropZoneMobile": ("Choose files to send", "Elige archivos para enviar", "Escolha arquivos para enviar"),
     "dropZoneDesktop": ("Drag files here", "Arrastra archivos aquí", "Arraste arquivos para cá"),
     "dropZoneHintMobile": (
-        "Up to 100 MB each · or Share → Burner from any app",
-        "Hasta 100 MB cada uno · o Compartir → Burner desde cualquier app",
-        "Até 100 MB cada · ou Compartilhar → Burner de qualquer app",
+        "Up to 100 MB each · or Share → Peteca from any app",
+        "Hasta 100 MB cada uno · o Compartir → Peteca desde cualquier app",
+        "Até 100 MB cada · ou Compartilhar → Peteca de qualquer app",
     ),
     "dropZoneHintDesktop": (
         "or browse · up to 100 MB each",
@@ -268,9 +268,9 @@ STRINGS = {
     "pasteAndOpen": ("Paste and open", "Pegar y abrir", "Colar e abrir"),
     "openDrop": ("Open drop", "Abrir envío", "Abrir envio"),
     "codeInvalid": (
-        "Enter a 6-character code like ABC-234, or paste a Burner link.",
-        "Escribe un código de 6 caracteres como ABC-234, o pega un enlace de Burner.",
-        "Digite um código de 6 caracteres como ABC-234 ou cole um link do Burner.",
+        "Enter a 6-character code like ABC-234, or paste a Peteca link.",
+        "Escribe un código de 6 caracteres como ABC-234, o pega un enlace de Peteca.",
+        "Digite um código de 6 caracteres como ABC-234 ou cole um link da Peteca.",
     ),
     "noDropFound": (
         "No drop found for {code}. It may have expired or already been burned.",
@@ -355,9 +355,9 @@ STRINGS = {
         "Alguien acaba de abrir este enlace, o caducó.",
         "Alguém acabou de abrir este link, ou ele expirou.",
     ),
-    "openBurner": ("Open Burner", "Abrir Burner", "Abrir o Burner"),
-    "getBurner": ("Get Burner", "Obtener Burner", "Conhecer o Burner"),
-    "someoneSentYou": ("Someone sent you a burner", "Alguien te envió un burner", "Alguém te enviou um burner"),
+    "openBurner": ("Open Peteca", "Abrir Peteca", "Abrir a Peteca"),
+    "getBurner": ("Get Peteca", "Obtener Peteca", "Conhecer a Peteca"),
+    "someoneSentYou": ("Someone sent you a peteca", "Alguien te envió una peteca", "Alguém te enviou uma peteca"),
     "opensOnce": (
         "It opens only once. After you open it the link stops working, so open it on the device where you want to keep it.",
         "Solo se abre una vez. Después el enlace deja de funcionar, así que ábrelo en el dispositivo donde quieras guardarlo.",
@@ -380,17 +380,17 @@ STRINGS = {
     # ---- Nearby: receive --------------------------------------------------
     "nearbyReceiveTitle": ("Receive from nearby", "Recibir de cerca", "Receber de perto"),
     "nearbyReceiveBody": (
-        "Let Burner devices around you find this one for 10 minutes.",
-        "Deja que los dispositivos Burner a tu alrededor encuentren este durante 10 minutos.",
-        "Deixe dispositivos Burner ao seu redor encontrarem este por 10 minutos.",
+        "Let Peteca devices around you find this one for 10 minutes.",
+        "Deja que los dispositivos Peteca a tu alrededor encuentren este durante 10 minutos.",
+        "Deixe dispositivos Peteca ao seu redor encontrarem este por 10 minutos.",
     ),
     "beVisible": ("Be visible", "Hacerse visible", "Ficar visível"),
     "visible": ("Visible", "Visible", "Visível"),
     "visibleAs": ("Visible as {name}", "Visible como {name}", "Visível como {name}", {"name": S}),
     "visibleBody": (
-        "Nearby Burner devices can ask to send you files. You always choose whether to accept.",
-        "Los dispositivos Burner cercanos pueden pedir enviarte archivos. Tú siempre decides si aceptar.",
-        "Dispositivos Burner próximos podem pedir para te enviar arquivos. Você sempre decide se aceita.",
+        "Nearby Peteca devices can ask to send you files. You always choose whether to accept.",
+        "Los dispositivos Peteca cercanos pueden pedir enviarte archivos. Tú siempre decides si aceptar.",
+        "Dispositivos Peteca próximos podem pedir para te enviar arquivos. Você sempre decide se aceita.",
     ),
     "visibleAccountOnly": (
         "Your other signed-in devices can find this one. Turn on Bluetooth so people nearby can too.",
@@ -398,9 +398,9 @@ STRINGS = {
         "Seus outros dispositivos conectados podem encontrar este. Ative o Bluetooth para que pessoas próximas também possam.",
     ),
     "visibleWeb": (
-        "Your other signed-in devices can find this one. To be found by people nearby, use the Burner app on Ubuntu or Android.",
-        "Tus otros dispositivos con sesión iniciada pueden encontrar este. Para que te encuentren personas cercanas, usa la app de Burner en Ubuntu o Android.",
-        "Seus outros dispositivos conectados podem encontrar este. Para ser encontrado por pessoas próximas, use o app do Burner no Ubuntu ou Android.",
+        "Your other signed-in devices can find this one. To be found by people nearby, use the Peteca app on Ubuntu or Android.",
+        "Tus otros dispositivos con sesión iniciada pueden encontrar este. Para que te encuentren personas cercanas, usa la app de Peteca en Ubuntu o Android.",
+        "Seus outros dispositivos conectados podem encontrar este. Para ser encontrado por pessoas próximas, use o app da Peteca no Ubuntu ou Android.",
     ),
     "stop": ("Stop", "Detener", "Parar"),
     "receivingFrom": ("Receiving from {name}", "Recibiendo de {name}", "Recebendo de {name}", {"name": S}),
@@ -439,20 +439,20 @@ STRINGS = {
     # ---- Nearby: send -----------------------------------------------------
     "nearbySendTitle": ("Send to a nearby device", "Enviar a un dispositivo cercano", "Enviar para um dispositivo próximo"),
     "nearbySendBody": (
-        "Your signed-in devices and Burner devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
-        "Tus dispositivos con sesión iniciada y los dispositivos Burner cercanos con «Hacerse visible» activado. El Bluetooth solo los encuentra; los archivos viajan por internet, cifrados.",
-        "Seus dispositivos conectados e dispositivos Burner próximos com \"Ficar visível\" ativado. O Bluetooth só os encontra; os arquivos vão pela internet, criptografados.",
+        "Your signed-in devices and Peteca devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
+        "Tus dispositivos con sesión iniciada y los dispositivos Peteca cercanos con «Hacerse visible» activado. El Bluetooth solo los encuentra; los archivos viajan por internet, cifrados.",
+        "Seus dispositivos conectados e dispositivos Peteca próximos com \"Ficar visível\" ativado. O Bluetooth só os encontra; os arquivos vão pela internet, criptografados.",
     ),
     "nearbyEmptyHint": (
-        "On the other device, open Burner → Receive → Be visible.",
-        "En el otro dispositivo, abre Burner → Recibir → Hacerse visible.",
-        "No outro dispositivo, abra Burner → Receber → Ficar visível.",
+        "On the other device, open Peteca → Receive → Be visible.",
+        "En el otro dispositivo, abre Peteca → Recibir → Hacerse visible.",
+        "No outro dispositivo, abra Peteca → Receber → Ficar visível.",
     ),
     "findWithBluetooth": ("Find with Bluetooth", "Buscar con Bluetooth", "Procurar com Bluetooth"),
     "findWithBluetoothHint": (
-        "Chrome and Edge can find Burner devices around you. Pick one in the browser's list.",
-        "Chrome y Edge pueden encontrar dispositivos Burner a tu alrededor. Elige uno en la lista del navegador.",
-        "Chrome e Edge podem encontrar dispositivos Burner ao seu redor. Escolha um na lista do navegador.",
+        "Chrome and Edge can find Peteca devices around you. Pick one in the browser's list.",
+        "Chrome y Edge pueden encontrar dispositivos Peteca a tu alrededor. Elige uno en la lista del navegador.",
+        "Chrome e Edge podem encontrar dispositivos Peteca ao seu redor. Escolha um na lista do navegador.",
     ),
     "sectionYourDevices": ("Your devices", "Tus dispositivos", "Seus dispositivos"),
     "sectionAround": ("Around you", "A tu alrededor", "Ao seu redor"),
@@ -498,9 +498,9 @@ STRINGS = {
     ),
     "btDeniedTitle": ("Bluetooth permission needed", "Se necesita permiso de Bluetooth", "Permissão de Bluetooth necessária"),
     "btDeniedBody": (
-        "Allow \"Nearby devices\" for Burner in your system settings, then try again.",
-        "Permite «Dispositivos cercanos» para Burner en los ajustes del sistema y vuelve a intentarlo.",
-        "Permita \"Dispositivos próximos\" para o Burner nas configurações do sistema e tente de novo.",
+        "Allow \"Nearby devices\" for Peteca in your system settings, then try again.",
+        "Permite «Dispositivos cercanos» para Peteca en los ajustes del sistema y vuelve a intentarlo.",
+        "Permita \"Dispositivos próximos\" para a Peteca nas configurações do sistema e tente de novo.",
     ),
     "btUnsupportedTitle": ("Bluetooth isn't available here", "El Bluetooth no está disponible aquí", "O Bluetooth não está disponível aqui"),
     "btUnsupportedBody": (
@@ -577,7 +577,7 @@ STRINGS = {
     ),
 
     # ---- Maintenance, terms, plans ------------------------------------------
-    "maintenanceTitle": ("Burner is taking a break", "Burner está en pausa", "O Burner está em pausa"),
+    "maintenanceTitle": ("Peteca is taking a break", "Peteca está en pausa", "A Peteca está em pausa"),
     "maintenanceBody": (
         "We are doing some maintenance. Please try again in a little while.",
         "Estamos haciendo mantenimiento. Inténtalo de nuevo en un rato.",
@@ -592,19 +592,19 @@ STRINGS = {
     ),
     "termsContent": (
         "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n"
-        "2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n"
-        "3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n"
-        "4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n"
+        "2. Drops are temporary. They expire or burn after being opened, and Peteca does not promise delivery or keep copies.\n\n"
+        "3. Anyone who has a drop code or link can open it. Peteca does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n"
+        "4. Peteca is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n"
         "5. We record that you accepted these terms (version and date).",
         "1. Comparte solo lo que tengas derecho a compartir. Nada ilegal, abusivo o dañino, ni malware.\n\n"
-        "2. Los envíos son temporales. Caducan o se queman al abrirse, y Burner no garantiza la entrega ni guarda copias.\n\n"
-        "3. Cualquiera que tenga el código o el enlace puede abrir un envío. Burner no cifra los archivos de extremo a extremo, así que no compartas secretos que no estés dispuesto a exponer.\n\n"
-        "4. Burner se ofrece tal cual, sin garantía. El uso puede limitarse, pausarse o suspenderse, por ejemplo por abuso o mantenimiento.\n\n"
+        "2. Los envíos son temporales. Caducan o se queman al abrirse, y Peteca no garantiza la entrega ni guarda copias.\n\n"
+        "3. Cualquiera que tenga el código o el enlace puede abrir un envío. Peteca no cifra los archivos de extremo a extremo, así que no compartas secretos que no estés dispuesto a exponer.\n\n"
+        "4. Peteca se ofrece tal cual, sin garantía. El uso puede limitarse, pausarse o suspenderse, por ejemplo por abuso o mantenimiento.\n\n"
         "5. Registramos que aceptaste estos términos (versión y fecha).",
         "1. Compartilhe apenas o que você tem direito de compartilhar. Nada ilegal, abusivo ou nocivo, nem malware.\n\n"
-        "2. Os envios são temporários. Expiram ou queimam ao serem abertos, e o Burner não garante a entrega nem guarda cópias.\n\n"
-        "3. Qualquer pessoa com o código ou o link pode abrir um envio. O Burner não criptografa os arquivos de ponta a ponta, então não compartilhe segredos que você não aceita expor.\n\n"
-        "4. O Burner é oferecido como está, sem garantia. O uso pode ser limitado, pausado ou suspenso, por exemplo por abuso ou manutenção.\n\n"
+        "2. Os envios são temporários. Expiram ou queimam ao serem abertos, e a Peteca não garante a entrega nem guarda cópias.\n\n"
+        "3. Qualquer pessoa com o código ou o link pode abrir um envio. A Peteca não criptografa os arquivos de ponta a ponta, então não compartilhe segredos que você não aceita expor.\n\n"
+        "4. A Peteca é oferecido como está, sem garantia. O uso pode ser limitado, pausado ou suspenso, por exemplo por abuso ou manutenção.\n\n"
         "5. Registramos que você aceitou estes termos (versão e data).",
     ),
     "termsAccept": ("I accept", "Acepto", "Eu aceito"),
@@ -614,7 +614,7 @@ STRINGS = {
         "No se pudo cargar tu cuenta. Comprueba tu conexión.",
         "Não foi possível carregar sua conta. Verifique sua conexão.",
     ),
-    "paywallTitle": ("Burner Pro is coming soon", "Burner Pro llegará pronto", "O Burner Pro chega em breve"),
+    "paywallTitle": ("Peteca Pro is coming soon", "Peteca Pro llegará pronto", "A Peteca Pro chega em breve"),
     "paywallBody": (
         "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
         "Los archivos más grandes y límites de envío más altos estarán disponibles con un plan de pago. Todavía no hay nada que comprar.",
@@ -622,24 +622,24 @@ STRINGS = {
     ),
 
     # ---- Ubuntu top bar ---------------------------------------------------
-    "trayOpen": ("Open Burner", "Abrir Burner", "Abrir o Burner"),
+    "trayOpen": ("Open Peteca", "Abrir Peteca", "Abrir a Peteca"),
     "traySendFiles": ("Send files…", "Enviar archivos…", "Enviar arquivos…"),
     "trayReceive": ("Receive a code", "Recibir un código", "Receber um código"),
     "trayBeVisible": ("Be visible nearby", "Visible para cercanos", "Visível para quem está perto"),
     "trayStartAtLogin": ("Start with Ubuntu", "Iniciar con Ubuntu", "Iniciar com o Ubuntu"),
-    "trayQuit": ("Quit Burner", "Salir de Burner", "Sair do Burner"),
+    "trayQuit": ("Quit Peteca", "Salir de Peteca", "Sair da Peteca"),
     "showInFolder": ("Show in folder", "Mostrar en la carpeta", "Mostrar na pasta"),
     "stayVisible": ("Stay visible", "Seguir visible", "Continuar visível"),
     "stayVisibleHint": (
-        "Keep receiving even when Burner is closed.",
-        "Sigue recibiendo aunque Burner esté cerrado.",
-        "Continue recebendo mesmo com o Burner fechado.",
+        "Keep receiving even when Peteca is closed.",
+        "Sigue recibiendo aunque Peteca esté cerrado.",
+        "Continue recebendo mesmo com a Peteca fechado.",
     ),
     "visibleToEveryone": ("Visible to people nearby", "Visible para quien esté cerca", "Visível para quem está perto"),
     "visibleToEveryoneHint": (
-        "Anyone with Burner nearby can send to you. Off: only your own devices.",
-        "Cualquiera con Burner cerca puede enviarte. Desactivado: solo tus dispositivos.",
-        "Qualquer pessoa com o Burner por perto pode enviar para você. Desativado: só seus dispositivos.",
+        "Anyone with Peteca nearby can send to you. Off: only your own devices.",
+        "Cualquiera con Peteca cerca puede enviarte. Desactivado: solo tus dispositivos.",
+        "Qualquer pessoa com a Peteca por perto pode enviar para você. Desativado: só seus dispositivos.",
     ),
     "acceptAlways": ("Always accept from {name}", "Aceptar siempre de {name}", "Sempre aceitar de {name}", {"name": S}),
     "notifReceivedTitle": ("Received from {name}", "Recibido de {name}", "Recebido de {name}", {"name": S}),
@@ -657,7 +657,7 @@ STRINGS = {
         {"count": I},
     ),
     "notifTapToReview": ("Tap to review", "Toca para revisar", "Toque para revisar"),
-    "backgroundTitle": ("Burner is visible nearby", "Burner está visible cerca", "O Burner está visível por perto"),
+    "backgroundTitle": ("Peteca is visible nearby", "Peteca está visible cerca", "A Peteca está visível por perto"),
     "backgroundBody": (
         "Ready to receive as {name}",
         "Listo para recibir como {name}",
@@ -665,9 +665,9 @@ STRINGS = {
         {"name": S},
     ),
     "textFrom": ("Text from {name}", "Texto de {name}", "Texto de {name}", {"name": S}),
-    "updateAvailable": ("Burner {version} is available", "Burner {version} está disponible", "O Burner {version} está disponível", {"version": S}),
-    "updateReady": ("Burner {version} is ready to install", "Burner {version} está listo para instalar", "O Burner {version} está pronto para instalar", {"version": S}),
-    "updateDownloading": ("Downloading Burner {version}… {percent}%", "Descargando Burner {version}… {percent}%", "Baixando o Burner {version}… {percent}%", {"version": S, "percent": I}),
+    "updateAvailable": ("Peteca {version} is available", "Peteca {version} está disponible", "A Peteca {version} está disponível", {"version": S}),
+    "updateReady": ("Peteca {version} is ready to install", "Peteca {version} está listo para instalar", "A Peteca {version} está pronto para instalar", {"version": S}),
+    "updateDownloading": ("Downloading Peteca {version}… {percent}%", "Descargando Peteca {version}… {percent}%", "Baixando a Peteca {version}… {percent}%", {"version": S, "percent": I}),
     "updateInstalling": ("Installing the update…", "Instalando la actualización…", "Instalando a atualização…"),
     "updateFailed": ("Could not update to {version}", "No se pudo actualizar a {version}", "Não foi possível atualizar para a {version}", {"version": S}),
     "updateNow": ("Update", "Actualizar", "Atualizar"),
@@ -678,11 +678,11 @@ STRINGS = {
     "windowMinimize": ("Minimize", "Minimizar", "Minimizar"),
     "windowMaximize": ("Maximize", "Maximizar", "Maximizar"),
     "windowRestore": ("Restore", "Restaurar", "Restaurar"),
-    "closeTitle": ("Keep Burner in the top bar?", "¿Mantener Burner en la barra superior?", "Manter o Burner na barra superior?"),
+    "closeTitle": ("Keep Peteca in the top bar?", "¿Mantener Peteca en la barra superior?", "Manter a Peteca na barra superior?"),
     "closeBody": (
-        "Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
-        "Burner puede seguir funcionando en la barra superior para que lo abras cuando quieras y sigas visible para dispositivos cercanos.",
-        "O Burner pode continuar rodando na barra superior para você abrir quando quiser e continuar visível para dispositivos próximos.",
+        "Peteca can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
+        "Peteca puede seguir funcionando en la barra superior para que lo abras cuando quieras y sigas visible para dispositivos cercanos.",
+        "A Peteca pode continuar rodando na barra superior para você abrir quando quiser e continuar visível para dispositivos próximos.",
     ),
     "closeKeep": ("Keep in top bar", "Mantener en la barra", "Manter na barra"),
     "closeQuit": ("Quit", "Salir", "Sair"),

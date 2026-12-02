@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Burner's app icons and splash images for Android, web and Linux.
+"""Generate Peteca's app icons and splash images for Android, web and Linux.
 
 The artwork is the Material `local_fire_department` glyph (the flame used in
 the app UI) rendered from Flutter's bundled MaterialIcons font, filled with an

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Burner's design system: ember brand on warm neutrals, Material 3,
+/// Peteca's design system: ember brand on warm neutrals, Material 3,
 /// light + dark, Inter for UI text and JetBrains Mono for codes.
 ///
 /// Components read colours from [Theme.of] / [BurnerColors.of], never from

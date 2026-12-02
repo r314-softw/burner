@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Burner — Cloud Storage rules.
+// Peteca — Cloud Storage rules.
 // Objects live at drops/{ownerUid}/{folder}/{index}_{fileName}, where folder is
 //  - a 20-char random id for private drops, or
 //  - the drop's 24-char public token for public-link drops.

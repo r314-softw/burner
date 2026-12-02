@@ -14,7 +14,7 @@ external JSObject? get _webBluetooth;
 
 /// Browsers can't advertise, and can't passively read advertisement data
 /// without an experimental flag. What Chrome and Edge *can* do is show the
-/// system Bluetooth chooser filtered to Burner devices; we then connect and
+/// system Bluetooth chooser filtered to Peteca devices; we then connect and
 /// read the beacon id from a GATT characteristic the apps serve.
 class WebRadio implements NearbyRadio {
   @override
@@ -62,7 +62,7 @@ class WebRadio implements NearbyRadio {
       final result = await found.future.timeout(const Duration(minutes: 2), onTimeout: () => null);
       if (result == null) return null;
       final device = result.device;
-      // Burner is a personal / nonprofit project under the FlutterBluePlus
+      // Peteca is a personal / nonprofit project under the FlutterBluePlus
       // license; commercial use needs a commercial license (see README).
       await device.connect(license: License.nonprofit, mtu: null, timeout: const Duration(seconds: 15));
       try {

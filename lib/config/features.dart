@@ -11,7 +11,7 @@ class Features {
   /// also disable sign-ups in Firebase Authentication → Settings → User actions.
   static const signUpEnabled = bool.fromEnvironment('BURNER_SIGNUP_ENABLED');
 
-  /// Shows the "Burner Pro is coming soon" placeholder when a free user hits
+  /// Shows the "Peteca Pro is coming soon" placeholder when a free user hits
   /// a limit. Off by default (users just see the limit message). Turn on
   /// with `"BURNER_PAYWALL_ENABLED": "true"`.
   static const paywallEnabled = bool.fromEnvironment('BURNER_PAYWALL_ENABLED');

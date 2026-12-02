@@ -6,7 +6,7 @@ import io.flutter.embedding.engine.FlutterEngine
 /**
  * Keeps one Flutter engine for the whole process instead of one per activity.
  *
- * While Burner is "visible nearby" a foreground service keeps the process
+ * While Peteca is "visible nearby" a foreground service keeps the process
  * alive; with a shared engine the Dart side (Bluetooth beacon, polling for
  * requests, downloads, notifications) keeps running after the screen is
  * closed or the app is swiped away, and the activity simply re-attaches to it.

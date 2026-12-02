@@ -1,6 +1,6 @@
 import 'nearby_radio.dart';
 
-/// A platform without Bluetooth support (e.g. desktop targets Burner doesn't
+/// A platform without Bluetooth support (e.g. desktop targets Peteca doesn't
 /// ship). Nearby still works between devices on the same account.
 class UnsupportedRadio implements NearbyRadio {
   @override
@@ -23,7 +23,7 @@ class UnsupportedRadio implements NearbyRadio {
 
   @override
   Future<void> startAdvertising(String beaconId) async =>
-      throw UnsupportedError('Nearby needs the Burner app for Ubuntu or Android.');
+      throw UnsupportedError('Nearby needs the Peteca app for Ubuntu or Android.');
 
   @override
   Future<void> stopAdvertising() async {}

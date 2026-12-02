@@ -49,13 +49,13 @@ enum CloseBehavior { ask, hideToTray, quit }
 /// with a menu, closing the window to the tray, and "start with Ubuntu".
 /// A no-op on web and Android.
 abstract class DesktopIntegration extends ChangeNotifier {
-  /// Burner draws its own title bar and rounded corners (Ubuntu desktop).
+  /// Peteca draws its own title bar and rounded corners (Ubuntu desktop).
   bool get customFrame => false;
 
   /// True once the top-bar icon is showing.
   bool get trayAvailable;
 
-  /// Whether Burner starts (hidden, in the top bar) when you log in.
+  /// Whether Peteca starts (hidden, in the top bar) when you log in.
   bool get startsAtLogin;
 
   CloseBehavior get closeBehavior;

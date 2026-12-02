@@ -29,7 +29,7 @@ Future<SavedFile?> saveFile(String fileName, Uint8List bytes, String mimeType) a
   return SavedFile(name: fileName, path: file.path);
 }
 
-/// Saves straight into Download/Burner without asking where; null when the
+/// Saves straight into Download/Peteca without asking where; null when the
 /// device can't (Android 9 and older), so the caller falls back to the dialog.
 Future<SavedFile?> _saveToAndroidDownloads(
   String fileName,

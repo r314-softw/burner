@@ -1,4 +1,4 @@
-/// A published Burner release that this platform can install.
+/// A published Peteca release that this platform can install.
 class ReleaseInfo {
   const ReleaseInfo({
     required this.version,

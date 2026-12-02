@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Keeps Burner alive while its window or screen is closed, so a device
+/// Keeps Peteca alive while its window or screen is closed, so a device
 /// that is "visible nearby" can still receive. On Android this is a
-/// foreground service with a persistent "Burner is visible" notification. On
+/// foreground service with a persistent "Peteca is visible" notification. On
 /// Ubuntu the top-bar icon already keeps the app running, and elsewhere there
 /// is nothing to do.
 abstract class BackgroundHost {

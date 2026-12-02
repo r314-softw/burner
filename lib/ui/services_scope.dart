@@ -44,7 +44,7 @@ class ServicesScope extends InheritedWidget {
   final AuthService auth;
   final DropService drops;
 
-  /// Files/text shared into Burner (Android share sheet, Linux arguments).
+  /// Files/text shared into Peteca (Android share sheet, Linux arguments).
   final ShareIntake shareIntake;
 
   /// Nearby: Firestore side, Bluetooth radio and this device's name.
@@ -88,7 +88,7 @@ class ServicesScope extends InheritedWidget {
   /// Shareable link for [drop], or null when no web URL is known.
   ///
   /// Links go to `/s` (served by `web/share.html`), which gives messengers a
-  /// "Someone sent you a burner" preview and then forwards to the app.
+  /// "Someone sent you a peteca" preview and then forwards to the app.
   /// Private drops use `?code=`, public ones `?p=<token>`.
   String? linkFor(Drop drop) {
     final query = {drop.isPublic ? 'p' : 'code': drop.code};

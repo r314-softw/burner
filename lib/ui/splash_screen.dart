@@ -23,7 +23,7 @@ class SplashScreen extends StatelessWidget {
             BurnerFlame(size: 96),
             SizedBox(height: 16),
             Text(
-              'Burner',
+              'Peteca',
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 22,

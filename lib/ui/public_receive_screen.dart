@@ -23,7 +23,7 @@ class PublicReceiveScreen extends StatefulWidget {
 
   final String token;
 
-  /// Called by "Open Burner" when shown as the app's start page. When null
+  /// Called by "Open Peteca" when shown as the app's start page. When null
   /// (pushed from the Receive page), the screen simply pops.
   final VoidCallback? onLeave;
 

@@ -51,6 +51,6 @@ class DeviceIdentity extends ChangeNotifier {
         'android' => 'Android phone',
         'linux' => 'Ubuntu computer',
         'web' => 'Web browser',
-        _ => 'Burner device',
+        _ => 'Peteca device',
       };
 }

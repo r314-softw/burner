@@ -147,7 +147,7 @@ class LinuxDesktopIntegration extends DesktopIntegration with TrayListener, Wind
       await file.writeAsString('''
 [Desktop Entry]
 Type=Application
-Name=Burner
+Name=Peteca
 Comment=Send files and text between your devices
 Exec=${Platform.resolvedExecutable} $hiddenFlag
 Icon=com.example.burner

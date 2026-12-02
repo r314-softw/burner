@@ -127,7 +127,7 @@ void main() {
     );
     await tester.pumpWidget(_app(auth, drops));
     expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.text('Burner'), findsOneWidget);
+    expect(find.text('Peteca'), findsOneWidget);
     await tester.runAsync(auth.restore);
     await tester.pump();
     expect(find.byType(AuthScreen), findsOneWidget);

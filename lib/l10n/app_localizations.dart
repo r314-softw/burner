@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Burner'**
+  /// **'Peteca'**
   String get appTitle;
 
   /// No description provided for @navSend.
@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @sendSubtitleMobile.
   ///
   /// In en, this message translates to:
-  /// **'Pick files or share them to Burner from any app.'**
+  /// **'Pick files or share them to Peteca from any app.'**
   String get sendSubtitleMobile;
 
   /// No description provided for @sendSubtitleDesktop.
@@ -499,7 +499,7 @@ abstract class AppLocalizations {
   /// No description provided for @dropZoneHintMobile.
   ///
   /// In en, this message translates to:
-  /// **'Up to 100 MB each · or Share → Burner from any app'**
+  /// **'Up to 100 MB each · or Share → Peteca from any app'**
   String get dropZoneHintMobile;
 
   /// No description provided for @dropZoneHintDesktop.
@@ -727,7 +727,7 @@ abstract class AppLocalizations {
   /// No description provided for @codeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a 6-character code like ABC-234, or paste a Burner link.'**
+  /// **'Enter a 6-character code like ABC-234, or paste a Peteca link.'**
   String get codeInvalid;
 
   /// No description provided for @noDropFound.
@@ -961,19 +961,19 @@ abstract class AppLocalizations {
   /// No description provided for @openBurner.
   ///
   /// In en, this message translates to:
-  /// **'Open Burner'**
+  /// **'Open Peteca'**
   String get openBurner;
 
   /// No description provided for @getBurner.
   ///
   /// In en, this message translates to:
-  /// **'Get Burner'**
+  /// **'Get Peteca'**
   String get getBurner;
 
   /// No description provided for @someoneSentYou.
   ///
   /// In en, this message translates to:
-  /// **'Someone sent you a burner'**
+  /// **'Someone sent you a peteca'**
   String get someoneSentYou;
 
   /// No description provided for @opensOnce.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @nearbyReceiveBody.
   ///
   /// In en, this message translates to:
-  /// **'Let Burner devices around you find this one for 10 minutes.'**
+  /// **'Let Peteca devices around you find this one for 10 minutes.'**
   String get nearbyReceiveBody;
 
   /// No description provided for @beVisible.
@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @visibleBody.
   ///
   /// In en, this message translates to:
-  /// **'Nearby Burner devices can ask to send you files. You always choose whether to accept.'**
+  /// **'Nearby Peteca devices can ask to send you files. You always choose whether to accept.'**
   String get visibleBody;
 
   /// No description provided for @visibleAccountOnly.
@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// No description provided for @visibleWeb.
   ///
   /// In en, this message translates to:
-  /// **'Your other signed-in devices can find this one. To be found by people nearby, use the Burner app on Ubuntu or Android.'**
+  /// **'Your other signed-in devices can find this one. To be found by people nearby, use the Peteca app on Ubuntu or Android.'**
   String get visibleWeb;
 
   /// No description provided for @stop.
@@ -1153,13 +1153,13 @@ abstract class AppLocalizations {
   /// No description provided for @nearbySendBody.
   ///
   /// In en, this message translates to:
-  /// **'Your signed-in devices and Burner devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.'**
+  /// **'Your signed-in devices and Peteca devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.'**
   String get nearbySendBody;
 
   /// No description provided for @nearbyEmptyHint.
   ///
   /// In en, this message translates to:
-  /// **'On the other device, open Burner → Receive → Be visible.'**
+  /// **'On the other device, open Peteca → Receive → Be visible.'**
   String get nearbyEmptyHint;
 
   /// No description provided for @findWithBluetooth.
@@ -1171,7 +1171,7 @@ abstract class AppLocalizations {
   /// No description provided for @findWithBluetoothHint.
   ///
   /// In en, this message translates to:
-  /// **'Chrome and Edge can find Burner devices around you. Pick one in the browser\'s list.'**
+  /// **'Chrome and Edge can find Peteca devices around you. Pick one in the browser\'s list.'**
   String get findWithBluetoothHint;
 
   /// No description provided for @sectionYourDevices.
@@ -1327,7 +1327,7 @@ abstract class AppLocalizations {
   /// No description provided for @btDeniedBody.
   ///
   /// In en, this message translates to:
-  /// **'Allow \"Nearby devices\" for Burner in your system settings, then try again.'**
+  /// **'Allow \"Nearby devices\" for Peteca in your system settings, then try again.'**
   String get btDeniedBody;
 
   /// No description provided for @btUnsupportedTitle.
@@ -1459,7 +1459,7 @@ abstract class AppLocalizations {
   /// No description provided for @maintenanceTitle.
   ///
   /// In en, this message translates to:
-  /// **'Burner is taking a break'**
+  /// **'Peteca is taking a break'**
   String get maintenanceTitle;
 
   /// No description provided for @maintenanceBody.
@@ -1489,7 +1489,7 @@ abstract class AppLocalizations {
   /// No description provided for @termsContent.
   ///
   /// In en, this message translates to:
-  /// **'1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).'**
+  /// **'1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Peteca does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Peteca does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Peteca is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).'**
   String get termsContent;
 
   /// No description provided for @termsAccept.
@@ -1513,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @paywallTitle.
   ///
   /// In en, this message translates to:
-  /// **'Burner Pro is coming soon'**
+  /// **'Peteca Pro is coming soon'**
   String get paywallTitle;
 
   /// No description provided for @paywallBody.
@@ -1525,7 +1525,7 @@ abstract class AppLocalizations {
   /// No description provided for @trayOpen.
   ///
   /// In en, this message translates to:
-  /// **'Open Burner'**
+  /// **'Open Peteca'**
   String get trayOpen;
 
   /// No description provided for @traySendFiles.
@@ -1555,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @trayQuit.
   ///
   /// In en, this message translates to:
-  /// **'Quit Burner'**
+  /// **'Quit Peteca'**
   String get trayQuit;
 
   /// No description provided for @showInFolder.
@@ -1573,7 +1573,7 @@ abstract class AppLocalizations {
   /// No description provided for @stayVisibleHint.
   ///
   /// In en, this message translates to:
-  /// **'Keep receiving even when Burner is closed.'**
+  /// **'Keep receiving even when Peteca is closed.'**
   String get stayVisibleHint;
 
   /// No description provided for @visibleToEveryone.
@@ -1585,7 +1585,7 @@ abstract class AppLocalizations {
   /// No description provided for @visibleToEveryoneHint.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with Burner nearby can send to you. Off: only your own devices.'**
+  /// **'Anyone with Peteca nearby can send to you. Off: only your own devices.'**
   String get visibleToEveryoneHint;
 
   /// No description provided for @acceptAlways.
@@ -1627,7 +1627,7 @@ abstract class AppLocalizations {
   /// No description provided for @backgroundTitle.
   ///
   /// In en, this message translates to:
-  /// **'Burner is visible nearby'**
+  /// **'Peteca is visible nearby'**
   String get backgroundTitle;
 
   /// No description provided for @backgroundBody.
@@ -1645,19 +1645,19 @@ abstract class AppLocalizations {
   /// No description provided for @updateAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Burner {version} is available'**
+  /// **'Peteca {version} is available'**
   String updateAvailable(String version);
 
   /// No description provided for @updateReady.
   ///
   /// In en, this message translates to:
-  /// **'Burner {version} is ready to install'**
+  /// **'Peteca {version} is ready to install'**
   String updateReady(String version);
 
   /// No description provided for @updateDownloading.
   ///
   /// In en, this message translates to:
-  /// **'Downloading Burner {version}… {percent}%'**
+  /// **'Downloading Peteca {version}… {percent}%'**
   String updateDownloading(String version, int percent);
 
   /// No description provided for @updateInstalling.
@@ -1723,13 +1723,13 @@ abstract class AppLocalizations {
   /// No description provided for @closeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Keep Burner in the top bar?'**
+  /// **'Keep Peteca in the top bar?'**
   String get closeTitle;
 
   /// No description provided for @closeBody.
   ///
   /// In en, this message translates to:
-  /// **'Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.'**
+  /// **'Peteca can keep running in the top bar, so you can open it any time and stay visible to nearby devices.'**
   String get closeBody;
 
   /// No description provided for @closeKeep.

@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Burner — Cloud Firestore rules.
+// Peteca — Cloud Firestore rules.
 // Keep the limits in sync with DropLimits in lib/services/drop_service.dart.
 service cloud.firestore {
   match /databases/{database}/documents {

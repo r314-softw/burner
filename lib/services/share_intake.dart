@@ -2,7 +2,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Content handed to Burner from outside the app.
+/// Content handed to Peteca from outside the app.
 class SharedPayload {
   const SharedPayload({this.files = const [], this.text = ''});
 
@@ -12,12 +12,12 @@ class SharedPayload {
   bool get isEmpty => files.isEmpty && text.trim().isEmpty;
 }
 
-/// Collects content shared *into* Burner and holds it until the Send page
+/// Collects content shared *into* Peteca and holds it until the Send page
 /// takes it:
-/// - Android: "Share → Burner" from the system share sheet (see
+/// - Android: "Share → Peteca" from the system share sheet (see
 ///   `MainActivity.kt`, channel `burner/share`), on cold and warm start.
 /// - Linux: file paths passed on the command line (`burner a.pdf b.png`,
-///   "Open With Burner").
+///   "Open With Peteca").
 ///
 /// The payload survives the sign-in screen: it's only cleared by [take].
 class ShareIntake extends ChangeNotifier {

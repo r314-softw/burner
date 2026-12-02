@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
-/// The Bluetooth LE advertisement Burner broadcasts while "visible nearby".
+/// The Bluetooth LE advertisement Peteca broadcasts while "visible nearby".
 ///
 /// It carries nothing but a random, short-lived beacon id in the manufacturer
 /// data. No name, email or file information goes over the air: a sender that
@@ -20,7 +20,7 @@ class BeaconPayload {
   const BeaconPayload._();
 
   /// Bluetooth SIG company id 0xFFFF: "reserved for internal use / testing".
-  /// Burner has no assigned id; 0xFFFF plus the magic prefix keeps scans
+  /// Peteca has no assigned id; 0xFFFF plus the magic prefix keeps scans
   /// specific enough.
   static const manufacturerId = 0xFFFF;
   static const magic = [0x42, 0x52];

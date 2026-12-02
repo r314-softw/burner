@@ -9,7 +9,7 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
-  String get appTitle => 'Burner';
+  String get appTitle => 'Peteca';
 
   @override
   String get navSend => 'Enviar';
@@ -236,7 +236,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sendSubtitleMobile =>
-      'Escolha arquivos ou compartilhe com o Burner de qualquer app.';
+      'Escolha arquivos ou compartilhe com a Peteca de qualquer app.';
 
   @override
   String get sendSubtitleDesktop =>
@@ -256,7 +256,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dropZoneHintMobile =>
-      'Até 100 MB cada · ou Compartilhar → Burner de qualquer app';
+      'Até 100 MB cada · ou Compartilhar → Peteca de qualquer app';
 
   @override
   String get dropZoneHintDesktop => 'ou procure · até 100 MB cada';
@@ -412,7 +412,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get codeInvalid =>
-      'Digite um código de 6 caracteres como ABC-234 ou cole um link do Burner.';
+      'Digite um código de 6 caracteres como ABC-234 ou cole um link da Peteca.';
 
   @override
   String noDropFound(String code) {
@@ -561,13 +561,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Alguém acabou de abrir este link, ou ele expirou.';
 
   @override
-  String get openBurner => 'Abrir o Burner';
+  String get openBurner => 'Abrir a Peteca';
 
   @override
-  String get getBurner => 'Conhecer o Burner';
+  String get getBurner => 'Conhecer a Peteca';
 
   @override
-  String get someoneSentYou => 'Alguém te enviou um burner';
+  String get someoneSentYou => 'Alguém te enviou uma peteca';
 
   @override
   String get opensOnce =>
@@ -593,7 +593,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nearbyReceiveBody =>
-      'Deixe dispositivos Burner ao seu redor encontrarem este por 10 minutos.';
+      'Deixe dispositivos Peteca ao seu redor encontrarem este por 10 minutos.';
 
   @override
   String get beVisible => 'Ficar visível';
@@ -608,7 +608,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get visibleBody =>
-      'Dispositivos Burner próximos podem pedir para te enviar arquivos. Você sempre decide se aceita.';
+      'Dispositivos Peteca próximos podem pedir para te enviar arquivos. Você sempre decide se aceita.';
 
   @override
   String get visibleAccountOnly =>
@@ -616,7 +616,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get visibleWeb =>
-      'Seus outros dispositivos conectados podem encontrar este. Para ser encontrado por pessoas próximas, use o app do Burner no Ubuntu ou Android.';
+      'Seus outros dispositivos conectados podem encontrar este. Para ser encontrado por pessoas próximas, use o app da Peteca no Ubuntu ou Android.';
 
   @override
   String get stop => 'Parar';
@@ -685,18 +685,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get nearbySendBody =>
-      'Seus dispositivos conectados e dispositivos Burner próximos com \"Ficar visível\" ativado. O Bluetooth só os encontra; os arquivos vão pela internet, criptografados.';
+      'Seus dispositivos conectados e dispositivos Peteca próximos com \"Ficar visível\" ativado. O Bluetooth só os encontra; os arquivos vão pela internet, criptografados.';
 
   @override
   String get nearbyEmptyHint =>
-      'No outro dispositivo, abra Burner → Receber → Ficar visível.';
+      'No outro dispositivo, abra Peteca → Receber → Ficar visível.';
 
   @override
   String get findWithBluetooth => 'Procurar com Bluetooth';
 
   @override
   String get findWithBluetoothHint =>
-      'Chrome e Edge podem encontrar dispositivos Burner ao seu redor. Escolha um na lista do navegador.';
+      'Chrome e Edge podem encontrar dispositivos Peteca ao seu redor. Escolha um na lista do navegador.';
 
   @override
   String get sectionYourDevices => 'Seus dispositivos';
@@ -788,7 +788,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get btDeniedBody =>
-      'Permita \"Dispositivos próximos\" para o Burner nas configurações do sistema e tente de novo.';
+      'Permita \"Dispositivos próximos\" para a Peteca nas configurações do sistema e tente de novo.';
 
   @override
   String get btUnsupportedTitle => 'O Bluetooth não está disponível aqui';
@@ -869,7 +869,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get maintenanceTitle => 'O Burner está em pausa';
+  String get maintenanceTitle => 'A Peteca está em pausa';
 
   @override
   String get maintenanceBody =>
@@ -886,7 +886,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get termsContent =>
-      '1. Compartilhe apenas o que você tem direito de compartilhar. Nada ilegal, abusivo ou nocivo, nem malware.\n\n2. Os envios são temporários. Expiram ou queimam ao serem abertos, e o Burner não garante a entrega nem guarda cópias.\n\n3. Qualquer pessoa com o código ou o link pode abrir um envio. O Burner não criptografa os arquivos de ponta a ponta, então não compartilhe segredos que você não aceita expor.\n\n4. O Burner é oferecido como está, sem garantia. O uso pode ser limitado, pausado ou suspenso, por exemplo por abuso ou manutenção.\n\n5. Registramos que você aceitou estes termos (versão e data).';
+      '1. Compartilhe apenas o que você tem direito de compartilhar. Nada ilegal, abusivo ou nocivo, nem malware.\n\n2. Os envios são temporários. Expiram ou queimam ao serem abertos, e a Peteca não garante a entrega nem guarda cópias.\n\n3. Qualquer pessoa com o código ou o link pode abrir um envio. A Peteca não criptografa os arquivos de ponta a ponta, então não compartilhe segredos que você não aceita expor.\n\n4. A Peteca é oferecido como está, sem garantia. O uso pode ser limitado, pausado ou suspenso, por exemplo por abuso ou manutenção.\n\n5. Registramos que você aceitou estes termos (versão e data).';
 
   @override
   String get termsAccept => 'Eu aceito';
@@ -899,14 +899,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível carregar sua conta. Verifique sua conexão.';
 
   @override
-  String get paywallTitle => 'O Burner Pro chega em breve';
+  String get paywallTitle => 'A Peteca Pro chega em breve';
 
   @override
   String get paywallBody =>
       'Arquivos maiores e limites de envio mais altos estarão disponíveis em um plano pago. Ainda não há nada para comprar.';
 
   @override
-  String get trayOpen => 'Abrir o Burner';
+  String get trayOpen => 'Abrir a Peteca';
 
   @override
   String get traySendFiles => 'Enviar arquivos…';
@@ -921,7 +921,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trayStartAtLogin => 'Iniciar com o Ubuntu';
 
   @override
-  String get trayQuit => 'Sair do Burner';
+  String get trayQuit => 'Sair da Peteca';
 
   @override
   String get showInFolder => 'Mostrar na pasta';
@@ -931,14 +931,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get stayVisibleHint =>
-      'Continue recebendo mesmo com o Burner fechado.';
+      'Continue recebendo mesmo com a Peteca fechado.';
 
   @override
   String get visibleToEveryone => 'Visível para quem está perto';
 
   @override
   String get visibleToEveryoneHint =>
-      'Qualquer pessoa com o Burner por perto pode enviar para você. Desativado: só seus dispositivos.';
+      'Qualquer pessoa com a Peteca por perto pode enviar para você. Desativado: só seus dispositivos.';
 
   @override
   String acceptAlways(String name) {
@@ -979,7 +979,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notifTapToReview => 'Toque para revisar';
 
   @override
-  String get backgroundTitle => 'O Burner está visível por perto';
+  String get backgroundTitle => 'A Peteca está visível por perto';
 
   @override
   String backgroundBody(String name) {
@@ -993,17 +993,17 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String updateAvailable(String version) {
-    return 'O Burner $version está disponível';
+    return 'A Peteca $version está disponível';
   }
 
   @override
   String updateReady(String version) {
-    return 'O Burner $version está pronto para instalar';
+    return 'A Peteca $version está pronto para instalar';
   }
 
   @override
   String updateDownloading(String version, int percent) {
-    return 'Baixando o Burner $version… $percent%';
+    return 'Baixando a Peteca $version… $percent%';
   }
 
   @override
@@ -1039,11 +1039,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get windowRestore => 'Restaurar';
 
   @override
-  String get closeTitle => 'Manter o Burner na barra superior?';
+  String get closeTitle => 'Manter a Peteca na barra superior?';
 
   @override
   String get closeBody =>
-      'O Burner pode continuar rodando na barra superior para você abrir quando quiser e continuar visível para dispositivos próximos.';
+      'A Peteca pode continuar rodando na barra superior para você abrir quando quiser e continuar visível para dispositivos próximos.';
 
   @override
   String get closeKeep => 'Manter na barra';

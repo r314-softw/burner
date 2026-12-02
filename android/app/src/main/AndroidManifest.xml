@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- Nearby in the background: a foreground service keeps Burner able to
+    <!-- Nearby in the background: a foreground service keeps Peteca able to
          receive while the app is closed, with a notification for requests
          and received files. CHANGE_NETWORK_STATE makes the connectedDevice
          service type valid on Android 14+ even before Bluetooth is granted. -->
@@ -13,7 +13,7 @@
 
     <!-- Nearby: Bluetooth LE is only used to discover and identify devices;
          files still travel over the internet. Optional, so devices without
-         BLE can install Burner. -->
+         BLE can install Peteca. -->
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false"/>
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation"
@@ -24,7 +24,7 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30"/>
     <application
-        android:label="Burner"
+        android:label="Peteca"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -48,14 +48,14 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- "Share → Burner" from any app: files, photos, text and links.
+            <!-- "Share → Peteca" from any app: files, photos, text and links.
                  Handled in MainActivity.kt (channel burner/share). -->
-            <intent-filter android:label="Burner">
+            <intent-filter android:label="Peteca">
                 <action android:name="android.intent.action.SEND"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="*/*"/>
             </intent-filter>
-            <intent-filter android:label="Burner">
+            <intent-filter android:label="Peteca">
                 <action android:name="android.intent.action.SEND_MULTIPLE"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <data android:mimeType="*/*"/>

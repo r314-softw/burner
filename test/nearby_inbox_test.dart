@@ -134,7 +134,7 @@ void main() {
 
   test('being visible starts the background service and stops it again', () async {
     await receiver.start();
-    expect(background.calls.single, startsWith('start:Burner is visible nearby'));
+    expect(background.calls.single, startsWith('start:Peteca is visible nearby'));
     expect(background.calls.single, contains('Ana Pixel'));
     expect(notifier.permissionAsked, isTrue);
     await receiver.stop();

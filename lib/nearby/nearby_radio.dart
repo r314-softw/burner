@@ -15,7 +15,7 @@ enum RadioStatus {
   unsupported,
 }
 
-/// A Burner beacon heard during a scan.
+/// A Peteca beacon heard during a scan.
 class RadioSighting {
   const RadioSighting({required this.beaconId, required this.rssi});
 
@@ -50,11 +50,11 @@ abstract class NearbyRadio {
   Future<void> startAdvertising(String beaconId);
   Future<void> stopAdvertising();
 
-  /// Sightings of Burner beacons, one event per advertisement heard.
+  /// Sightings of Peteca beacons, one event per advertisement heard.
   Stream<RadioSighting> scan();
   Future<void> stopScan();
 
-  /// Opens the system Bluetooth chooser filtered to Burner devices, connects
+  /// Opens the system Bluetooth chooser filtered to Peteca devices, connects
   /// to the chosen one and reads its beacon id over GATT. Null if the user
   /// cancelled. Only when [canPick].
   Future<RadioSighting?> pick();

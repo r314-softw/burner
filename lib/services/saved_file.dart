@@ -18,6 +18,6 @@ class SavedFile {
   /// True when the file's folder can be opened in the file manager.
   bool get canReveal => path != null || androidSaved;
 
-  /// Saved by Burner into Android's public Download/Burner folder.
+  /// Saved by Peteca into Android's public Download/Peteca folder.
   final bool androidSaved;
 }

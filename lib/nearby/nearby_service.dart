@@ -191,7 +191,7 @@ class NearbyService {
   /// Trims and caps a device name to what the rules accept.
   static String cleanDeviceName(String name) {
     final trimmed = name.trim().replaceAll(RegExp(r'\s+'), ' ');
-    if (trimmed.isEmpty) return 'Burner device';
+    if (trimmed.isEmpty) return 'Peteca device';
     return trimmed.length > NearbyLimits.maxDeviceName
         ? trimmed.substring(0, NearbyLimits.maxDeviceName)
         : trimmed;

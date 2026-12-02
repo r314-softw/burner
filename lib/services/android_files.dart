@@ -9,7 +9,7 @@ class AndroidSaved {
   /// `content://` URI of the saved file.
   final String uri;
 
-  /// Human-readable location, e.g. `Download/Burner/report.pdf`.
+  /// Human-readable location, e.g. `Download/Peteca/report.pdf`.
   final String display;
 }
 
@@ -21,7 +21,7 @@ class AndroidFiles {
 
   final MethodChannel _channel;
 
-  /// Copies [source] into the public `Download/Burner` folder (no dialog).
+  /// Copies [source] into the public `Download/Peteca` folder (no dialog).
   /// Returns null where that isn't supported (Android 9 and older), so the
   /// caller can fall back to the system "save as" dialog.
   Future<AndroidSaved?> saveToDownloads(
@@ -42,7 +42,7 @@ class AndroidFiles {
     }
   }
 
-  /// Opens the folder Burner saves into in the Files app.
+  /// Opens the folder Peteca saves into in the Files app.
   Future<bool> revealDownloads() async {
     try {
       return await _channel.invokeMethod<bool>('revealDownloads') ?? false;

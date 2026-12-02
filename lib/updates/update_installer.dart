@@ -18,7 +18,7 @@ abstract class UpdateInstaller {
   /// SHA-256 of the file at [path] (lowercase hex).
   Future<String> sha256Of(String path);
 
-  /// Installs the package at [path], then restarts Burner.
+  /// Installs the package at [path], then restarts Peteca.
   Future<void> install(String path);
 }
 

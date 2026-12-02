@@ -33,7 +33,7 @@ class LinuxNotifier implements AppNotifier {
   Future<void> show(AppNotification n) async {
     final withActions = n.buttons.isNotEmpty && await _actionsSupported();
     final args = [
-      '--app-name=Burner',
+      '--app-name=Peteca',
       '--icon=burner',
       '--urgency=normal',
       if (withActions) ...[

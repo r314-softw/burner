@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'release_info.dart';
 
-/// Asks GitHub whether a newer Burner release exists for this platform.
+/// Asks GitHub whether a newer Peteca release exists for this platform.
 class UpdateChecker {
   UpdateChecker({
     required this.currentVersion,
