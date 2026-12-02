@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-02
+
 ### Added
 - **Download your own drop** from My drops: the drop's card has a
   **Download** button (and **Copy text** for text), so you don't have to copy
@@ -181,7 +183,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/r314-softw/burner/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/r314-softw/burner/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/r314-softw/burner/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/r314-softw/burner/compare/v1.3.0...v1.4.0
