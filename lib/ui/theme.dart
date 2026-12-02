@@ -567,12 +567,21 @@ class Breakpoints {
 }
 
 /// Shows a floating message.
-void showMessage(BuildContext context, String text, {bool error = false}) {
+void showMessage(
+  BuildContext context,
+  String text, {
+  bool error = false,
+  String? actionLabel,
+  VoidCallback? onAction,
+}) {
   final colors = BurnerColors.of(context);
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        action: actionLabel == null || onAction == null
+            ? null
+            : SnackBarAction(label: actionLabel, onPressed: onAction),
         content: Row(
           children: [
             Icon(

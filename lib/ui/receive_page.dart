@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../models/drop.dart';
 import '../nearby/nearby_controllers.dart';
+import '../services/file_revealer.dart';
 import '../services/file_saver.dart';
 import '../util/codes.dart';
 import 'errors.dart';
@@ -122,7 +123,7 @@ class _ReceivePageState extends State<ReceivePage> {
     }
   }
 
-  Future<void> _download(DropFile file) async {
+  Future<SavedFile?> _download(DropFile file) async {
     final drops = ServicesScope.of(context).drops;
     setState(() => _progress[file.path] = 0);
     try {
@@ -130,23 +131,28 @@ class _ReceivePageState extends State<ReceivePage> {
         if (mounted && total > 0) setState(() => _progress[file.path] = got / total);
       });
       final where = await saveDownloadedFile(file.name, bytes, mimeType: file.contentType);
-      if (!mounted) return;
+      if (!mounted) return null;
       if (where != null) {
         setState(() => _saved.add(file.path));
-        showMessage(context, savedMessage(context.l10n, where));
+        showSaved(context, where);
       }
+      return where;
     } catch (e) {
       if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
+      return null;
     } finally {
       if (mounted) setState(() => _progress.remove(file.path));
     }
   }
 
+  /// Downloads every file, then opens the folder they went to.
   Future<void> _downloadAll() async {
+    SavedFile? last;
     for (final f in _drop!.files) {
-      if (!_saved.contains(f.path)) await _download(f);
+      if (!_saved.contains(f.path)) last = await _download(f) ?? last;
       if (!mounted) return;
     }
+    if (last != null && last.canReveal) revealSavedFile(last);
   }
 
   @override

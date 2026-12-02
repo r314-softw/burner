@@ -576,6 +576,7 @@
   "trayBeVisible": "Be visible nearby",
   "trayStartAtLogin": "Start with Ubuntu",
   "trayQuit": "Quit Burner",
+  "showInFolder": "Show in folder",
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",

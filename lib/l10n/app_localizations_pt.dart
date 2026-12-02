@@ -924,6 +924,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trayQuit => 'Sair do Burner';
 
   @override
+  String get showInFolder => 'Mostrar na pasta';
+
+  @override
   String get windowMinimize => 'Minimizar';
 
   @override

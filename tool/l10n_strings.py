@@ -628,6 +628,7 @@ STRINGS = {
     "trayBeVisible": ("Be visible nearby", "Visible para cercanos", "Visível para quem está perto"),
     "trayStartAtLogin": ("Start with Ubuntu", "Iniciar con Ubuntu", "Iniciar com o Ubuntu"),
     "trayQuit": ("Quit Burner", "Salir de Burner", "Sair do Burner"),
+    "showInFolder": ("Show in folder", "Mostrar en la carpeta", "Mostrar na pasta"),
     "windowMinimize": ("Minimize", "Minimizar", "Minimizar"),
     "windowMaximize": ("Maximize", "Maximizar", "Maximizar"),
     "windowRestore": ("Restore", "Restaurar", "Restaurar"),

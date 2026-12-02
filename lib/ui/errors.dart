@@ -1,11 +1,15 @@
+import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
 import '../l10n/app_localizations.dart';
 import '../nearby/nearby_controllers.dart';
 import '../services/drop_service.dart';
 import '../services/firebase_exception.dart';
+import '../services/file_revealer.dart';
 import '../services/saved_file.dart';
 import '../util/format.dart';
+import 'locale_controller.dart';
+import 'theme.dart';
 
 /// Turns any error thrown by the services (or a [NearbyNotice]) into a
 /// sentence in the user's language. Without [l] it falls back to English.
@@ -97,4 +101,16 @@ String savedMessage(AppLocalizations l, SavedFile f) {
   if (f.path != null) return l.savedTo(f.path!);
   if (f.browserDownload) return l.downloadedFile(f.name);
   return l.savedFile(f.name);
+}
+
+/// Tells the user where a download went, with a button that opens that folder
+/// in the file manager when the platform can.
+void showSaved(BuildContext context, SavedFile file) {
+  final l = context.l10n;
+  showMessage(
+    context,
+    savedMessage(l, file),
+    actionLabel: file.canReveal ? l.showInFolder : null,
+    onAction: file.canReveal ? () => revealSavedFile(file) : null,
+  );
 }

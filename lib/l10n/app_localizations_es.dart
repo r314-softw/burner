@@ -927,6 +927,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trayQuit => 'Salir de Burner';
 
   @override
+  String get showInFolder => 'Mostrar en la carpeta';
+
+  @override
   String get windowMinimize => 'Minimizar';
 
   @override

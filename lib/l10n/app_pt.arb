@@ -243,6 +243,7 @@
   "trayBeVisible": "Visível para quem está perto",
   "trayStartAtLogin": "Iniciar com o Ubuntu",
   "trayQuit": "Sair do Burner",
+  "showInFolder": "Mostrar na pasta",
   "windowMinimize": "Minimizar",
   "windowMaximize": "Maximizar",
   "windowRestore": "Restaurar",

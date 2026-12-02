@@ -1558,6 +1558,12 @@ abstract class AppLocalizations {
   /// **'Quit Burner'**
   String get trayQuit;
 
+  /// No description provided for @showInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get showInFolder;
+
   /// No description provided for @windowMinimize.
   ///
   /// In en, this message translates to:
