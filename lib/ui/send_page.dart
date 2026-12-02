@@ -92,12 +92,12 @@ class _SendPageState extends State<SendPage> {
   }
 
   DropRequest _request() => DropRequest(
-        text: _text.text,
-        files: _files.map((f) => f.file).toList(),
-        ttl: _ttl,
-        burnAfterRead: _burnAfterRead,
-        isPublic: _public,
-      );
+    text: _text.text,
+    files: _files.map((f) => f.file).toList(),
+    ttl: _ttl,
+    burnAfterRead: _burnAfterRead,
+    isPublic: _public,
+  );
 
   Future<void> _addFiles(Iterable<XFile> files, {bool announce = false}) async {
     final added = <_PendingFile>[];
@@ -122,11 +122,17 @@ class _SendPageState extends State<SendPage> {
 
   Future<void> _pickFiles() async {
     try {
-      final picked = await FilePicker.pickFiles(dialogTitle: context.l10n.dropZoneMobile);
+      final picked = await FilePicker.pickFiles(
+        dialogTitle: context.l10n.dropZoneMobile,
+      );
       await _addFiles(picked.map((p) => p.xFile));
     } catch (e) {
       if (mounted) {
-        showMessage(context, context.l10n.filePickerError(describeError(e, context.l10n)), error: true);
+        showMessage(
+          context,
+          context.l10n.filePickerError(describeError(e, context.l10n)),
+          error: true,
+        );
       }
     }
   }
@@ -137,15 +143,17 @@ class _SendPageState extends State<SendPage> {
       _addFiles(details.files);
     } else if ((details.rawText ?? '').trim().isNotEmpty) {
       final current = _text.text;
-      _text.text = current.isEmpty ? details.rawText! : '$current\n${details.rawText}';
+      _text.text = current.isEmpty
+          ? details.rawText!
+          : '$current\n${details.rawText}';
       setState(() => _created = null);
     }
   }
 
   void _clear() => setState(() {
-        _files.clear();
-        _text.clear();
-      });
+    _files.clear();
+    _text.clear();
+  });
 
   Future<void> _send() async {
     setState(() {
@@ -154,11 +162,11 @@ class _SendPageState extends State<SendPage> {
     });
     try {
       final drop = await ServicesScope.of(context).drops.create(
-            _request(),
-            onProgress: (sent, total) {
-              if (mounted && total > 0) setState(() => _progress = sent / total);
-            },
-          );
+        _request(),
+        onProgress: (sent, total) {
+          if (mounted && total > 0) setState(() => _progress = sent / total);
+        },
+      );
       if (!mounted) return;
       setState(() {
         _created = drop;
@@ -166,7 +174,8 @@ class _SendPageState extends State<SendPage> {
         _text.clear();
       });
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
+      if (mounted)
+        showMessage(context, describeError(e, context.l10n), error: true);
     } finally {
       if (mounted) {
         setState(() {
@@ -178,8 +187,11 @@ class _SendPageState extends State<SendPage> {
   }
 
   Future<void> _sendNearby() async {
-    final delivered =
-        await showNearbySendSheet(context, _request(), ownBeaconId: widget.ownBeaconId);
+    final delivered = await showNearbySendSheet(
+      context,
+      _request(),
+      ownBeaconId: widget.ownBeaconId,
+    );
     if (delivered && mounted) {
       _clear();
       showMessage(context, context.l10n.deliveredBurns);
@@ -200,14 +212,21 @@ class _SendPageState extends State<SendPage> {
       onDragExited: (_) => setState(() => _dragging = false),
       onDragDone: _onDragDone,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.xl,
+          Space.lg,
+          Space.xxxl,
+        ),
         children: [
           ContentWidth(
             child: StaggeredColumn(
               children: [
                 PageHeader(
                   title: l.sendTitle,
-                  subtitle: isMobile ? l.sendSubtitleMobile : l.sendSubtitleDesktop,
+                  subtitle: isMobile
+                      ? l.sendSubtitleMobile
+                      : l.sendSubtitleDesktop,
                 ),
                 AnimatedSwitcher(
                   duration: Motion.of(context, Motion.medium),
@@ -241,37 +260,60 @@ class _SendPageState extends State<SendPage> {
                           FadeSlideIn(
                             index: i,
                             child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: Space.lg,
+                              ),
                               leading: IconBadge(
-                                fileIcon(f.file.name,
-                                    f.file.mimeType ?? guessContentType(f.file.name)),
+                                fileIcon(
+                                  f.file.name,
+                                  f.file.mimeType ??
+                                      guessContentType(f.file.name),
+                                ),
                                 size: 40,
                                 tone: PillTone.neutral,
                               ),
-                              title: Text(f.file.name,
-                                  maxLines: 1, overflow: TextOverflow.ellipsis, style: t.titleSmall),
-                              subtitle: Text(formatBytes(f.size),
-                                  style: t.bodySmall?.copyWith(color: c.textMuted)),
+                              title: Text(
+                                f.file.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.titleSmall,
+                              ),
+                              subtitle: Text(
+                                formatBytes(f.size),
+                                style: t.bodySmall?.copyWith(
+                                  color: c.textMuted,
+                                ),
+                              ),
                               trailing: IconButton(
                                 tooltip: l.removeFile(f.file.name),
                                 icon: const Icon(Icons.close_rounded),
-                                onPressed:
-                                    _sending ? null : () => setState(() => _files.remove(f)),
+                                onPressed: _sending
+                                    ? null
+                                    : () => setState(() => _files.remove(f)),
                               ),
                             ),
                           ),
                         const Divider(height: Space.lg),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.lg,
+                          ),
                           child: Row(
                             children: [
                               Text(
-                                l.filesSummary(_files.length, formatBytes(totalBytes)),
-                                style: t.bodySmall?.copyWith(color: c.textMuted),
+                                l.filesSummary(
+                                  _files.length,
+                                  formatBytes(totalBytes),
+                                ),
+                                style: t.bodySmall?.copyWith(
+                                  color: c.textMuted,
+                                ),
                               ),
                               const Spacer(),
                               TextButton(
-                                onPressed: _sending ? null : () => setState(_files.clear),
+                                onPressed: _sending
+                                    ? null
+                                    : () => setState(_files.clear),
                                 child: Text(l.clearAll),
                               ),
                             ],
@@ -288,8 +330,15 @@ class _SendPageState extends State<SendPage> {
                   minLines: 3,
                   maxLines: 8,
                   maxLength: DropLimits.maxTextChars,
-                  buildCounter: (context, {required currentLength, required isFocused, maxLength}) =>
-                      currentLength > 1000 ? Text('$currentLength / $maxLength') : null,
+                  buildCounter:
+                      (
+                        context, {
+                        required currentLength,
+                        required isFocused,
+                        maxLength,
+                      }) => currentLength > 1000
+                      ? Text('$currentLength / $maxLength')
+                      : null,
                   onChanged: (_) => setState(() => _created = null),
                   decoration: InputDecoration(
                     labelText: l.textLabel,
@@ -310,7 +359,11 @@ class _SendPageState extends State<SendPage> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.timer_outlined, size: 20, color: c.textMuted),
+                          Icon(
+                            Icons.timer_outlined,
+                            size: 20,
+                            color: c.textMuted,
+                          ),
                           const SizedBox(width: Space.sm),
                           Text(l.expiresAfter, style: t.titleSmall),
                         ],
@@ -323,7 +376,9 @@ class _SendPageState extends State<SendPage> {
                             ButtonSegment(value: d, label: Text(_shortTtl(d))),
                         ],
                         selected: {_ttl},
-                        onSelectionChanged: _sending ? null : (s) => setState(() => _ttl = s.first),
+                        onSelectionChanged: _sending
+                            ? null
+                            : (s) => setState(() => _ttl = s.first),
                       ),
                       const SizedBox(height: Space.sm),
                       _OptionSwitch(
@@ -331,7 +386,9 @@ class _SendPageState extends State<SendPage> {
                         title: l.publicLink,
                         subtitle: l.publicLinkHint,
                         value: _public,
-                        onChanged: _sending ? null : (v) => setState(() => _public = v),
+                        onChanged: _sending
+                            ? null
+                            : (v) => setState(() => _public = v),
                       ),
                       _OptionSwitch(
                         icon: Icons.local_fire_department_outlined,
@@ -358,7 +415,9 @@ class _SendPageState extends State<SendPage> {
                   const SizedBox(height: Space.md),
                 ],
                 GradientButton(
-                  label: _public ? l.createPublicLink : l.createDrop(durationLabel(l, _ttl)),
+                  label: _public
+                      ? l.createPublicLink
+                      : l.createDrop(durationLabel(l, _ttl)),
                   icon: Icons.local_fire_department_rounded,
                   busy: _sending,
                   onPressed: _canSend ? _send : null,
@@ -366,7 +425,9 @@ class _SendPageState extends State<SendPage> {
                 const SizedBox(height: Space.md),
                 OutlinedButton.icon(
                   onPressed: _canSend && !_public ? _sendNearby : null,
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52),
+                  ),
                   icon: const Icon(Icons.bluetooth_searching_rounded),
                   label: Text(l.sendNearby),
                 ),
@@ -419,13 +480,20 @@ class _OptionSwitch extends StatelessWidget {
       onChanged: onChanged,
       secondary: Icon(icon, color: c.textMuted),
       title: Text(title, style: t.titleSmall),
-      subtitle: Text(subtitle, style: t.bodySmall?.copyWith(color: c.textMuted)),
+      subtitle: Text(
+        subtitle,
+        style: t.bodySmall?.copyWith(color: c.textMuted),
+      ),
     );
   }
 }
 
 class _DropZone extends StatelessWidget {
-  const _DropZone({required this.dragging, required this.isMobile, required this.onPick});
+  const _DropZone({
+    required this.dragging,
+    required this.isMobile,
+    required this.onPick,
+  });
 
   final bool dragging;
   final bool isMobile;
@@ -437,40 +505,46 @@ class _DropZone extends StatelessWidget {
     final c = BurnerColors.of(context);
     final l = context.l10n;
     return DashedBorder(
-      color: dragging ? c.accent : c.borderStrong,
-      strokeWidth: dragging ? 2.5 : 1.5,
+      color: dragging ? c.accentStrong : c.accentStrong.withAlpha(135),
+      strokeWidth: dragging ? 3 : 0.9,
       child: AnimatedContainer(
         duration: Motion.of(context, Motion.fast),
-        padding: EdgeInsets.symmetric(horizontal: Space.xl, vertical: isMobile ? Space.xl : 40),
-        decoration: BoxDecoration(
-          color: dragging ? c.accentSoft : c.surface,
-          borderRadius: BorderRadius.circular(Radii.lg),
+        padding: EdgeInsets.symmetric(
+          horizontal: Space.xl,
+          vertical: isMobile ? Space.xl : 40,
         ),
-        child: Column(
+        decoration: BoxDecoration(
+          color: c.background,
+          borderRadius: BorderRadius.circular(Radii.xl),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
+            Spacer(),
             AnimatedScale(
               duration: Motion.of(context, Motion.medium),
               curve: Curves.easeOutBack,
               scale: dragging ? 1.15 : 1,
               child: Floating(
                 child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  gradient: BurnerColors.emberGradient,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: AnimatedSwitcher(
-                  duration: Motion.of(context, Motion.fast),
-                  transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
-                  child: Icon(
-                    dragging ? Icons.download_rounded : Icons.upload_rounded,
-                    key: ValueKey(dragging),
-                    size: 32,
-                    color: const Color(0xFF1C0F06),
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    gradient: BurnerColors.emberGradient,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: Motion.of(context, Motion.fast),
+                    transitionBuilder: (child, a) =>
+                        ScaleTransition(scale: a, child: child),
+                    child: Icon(
+                      dragging ? Icons.download_rounded : Icons.upload_rounded,
+                      key: ValueKey(dragging),
+                      size: 32,
+                      color: const Color(0xFF1C0F06),
+                    ),
                   ),
                 ),
-              ),
               ),
             ),
             const SizedBox(height: Space.lg),
@@ -478,17 +552,15 @@ class _DropZone extends StatelessWidget {
               dragging
                   ? l.dropZoneRelease
                   : isMobile
-                      ? l.dropZoneMobile
-                      : l.dropZoneDesktop,
+                  ? l.dropZoneMobile
+                  : l.dropZoneDesktop,
               style: t.titleMedium,
               textAlign: TextAlign.center,
             ),
             if (!dragging) ...[
               const SizedBox(height: Space.xs),
               Text(
-                isMobile
-                    ? l.dropZoneHintMobile
-                    : l.dropZoneHintDesktop,
+                isMobile ? l.dropZoneHintMobile : l.dropZoneHintDesktop,
                 style: t.bodySmall?.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),
@@ -498,6 +570,7 @@ class _DropZone extends StatelessWidget {
                 icon: const Icon(Icons.folder_open_rounded),
                 label: Text(l.browseFiles),
               ),
+              Spacer(),
             ],
           ],
         ),

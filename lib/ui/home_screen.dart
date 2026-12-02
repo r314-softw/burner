@@ -58,7 +58,8 @@ class _HomeScreenState extends State<HomeScreen> {
         radio: s.radio,
         service: s.nearby,
         identity: s.identity,
-        describe: (e) => mounted ? describeError(e, context.l10n) : describeError(e),
+        describe: (e) =>
+            mounted ? describeError(e, context.l10n) : describeError(e),
       );
       _receiver = receiver;
       _subs
@@ -70,16 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
       if (s.shareIntake.pending != null) _index = 0;
 
       _desktop = s.desktop;
-      s.desktop.start(
-        actions: TrayActions(
-          openTab: (tab) => mounted ? _select(tab) : null,
-          sendFiles: _pickFilesFromTray,
-          toggleVisible: () => receiver.state == VisibilityState.visible
-              ? receiver.stop()
-              : receiver.start(),
-        ),
-        onCloseRequested: _askCloseBehavior,
-      ).then((_) => _updateTray());
+      s.desktop
+          .start(
+            actions: TrayActions(
+              openTab: (tab) => mounted ? _select(tab) : null,
+              sendFiles: _pickFilesFromTray,
+              toggleVisible: () => receiver.state == VisibilityState.visible
+                  ? receiver.stop()
+                  : receiver.start(),
+            ),
+            onCloseRequested: _askCloseBehavior,
+          )
+          .then((_) => _updateTray());
     }
     // Locale may have changed: relabel the top-bar menu and default name.
     final l = context.l10n;
@@ -136,7 +139,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return showDialog<CloseBehavior>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Center(child: IconBadge(Icons.space_dashboard_outlined, size: 56)),
+        icon: const Center(
+          child: IconBadge(Icons.space_dashboard_outlined, size: 56),
+        ),
         title: Text(l.closeTitle),
         content: Text(l.closeBody),
         actionsAlignment: MainAxisAlignment.spaceBetween,
@@ -190,14 +195,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final receiver = _receiver!;
     final destinations = [
-      (icon: Icons.north_east_rounded, label: l.navSend),
-      (icon: Icons.south_west_rounded, label: l.navReceive),
+      (icon: Icons.send, label: l.navSend),
+      (icon: Icons.download_sharp, label: l.navReceive),
       (icon: Icons.history_rounded, label: l.navMyDrops),
     ];
     final pages = AnimatedTabStack(
       index: _index,
       children: [
-        SendPage(dropEnabled: _index == 0, ownBeaconId: () => receiver.beaconId),
+        SendPage(
+          dropEnabled: _index == 0,
+          ownBeaconId: () => receiver.beaconId,
+        ),
         ReceivePage(
           initialCode: widget.initialCode,
           receiver: receiver,
@@ -209,34 +217,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (wide) {
       return Scaffold(
+        backgroundColor: Colors.black,
         body: SafeArea(
           child: Row(
             children: [
-              NavigationRail(
-                selectedIndex: _index,
-                onDestinationSelected: _select,
-                labelType: NavigationRailLabelType.all,
-                minWidth: 88,
-                groupAlignment: -0.85,
-                leading: const Padding(
-                  padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
-                  child: PopIn(child: _BrandMark(compact: true)),
-                ),
-                trailing: const Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: Space.lg),
-                      child: _AccountMenu(),
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: NavigationRail(
+                  selectedIndex: _index,
+                  onDestinationSelected: _select,
+                  backgroundColor: Colors.black26,
+                  labelType: NavigationRailLabelType.all,
+                  minWidth: 65,
+                  groupAlignment: -0.85,
+                  leading: const Padding(
+                    padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
+                    child: PopIn(child: _BrandMark(compact: true)),
+                  ),
+                  trailing: const Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: Space.lg),
+                        child: _AccountMenu(),
+                      ),
                     ),
                   ),
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        label: Text(d.label),
+                      ),
+                  ],
                 ),
-                destinations: [
-                  for (final d in destinations)
-                    NavigationRailDestination(icon: Icon(d.icon), label: Text(d.label)),
-                ],
               ),
-              const VerticalDivider(width: 1),
+              // const VerticalDivider(width: 1),/
               Expanded(child: pages),
             ],
           ),
@@ -245,17 +261,27 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
+      backgroundColor: BurnerTheme.splashBackground,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
+        backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
         titleSpacing: Space.lg,
         title: const _BrandMark(),
-        actions: const [_AccountMenu(), SizedBox(width: Space.sm)],
+        actions: const [
+          _AccountMenu(),
+          SizedBox(width: Space.sm),
+        ],
       ),
-      body: SafeArea(top: false, child: pages),
+      body: SafeArea(
+        top: false,
+        child: Padding(padding: const EdgeInsets.only(top: 40), child: pages),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
         destinations: [
-          for (final d in destinations) NavigationDestination(icon: Icon(d.icon), label: d.label),
+          for (final d in destinations)
+            NavigationDestination(icon: Icon(d.icon), label: d.label),
         ],
       ),
     );
@@ -286,7 +312,10 @@ class _BrandMark extends StatelessWidget {
       children: [
         mark,
         const SizedBox(width: Space.md),
-        Text(context.l10n.appTitle, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          context.l10n.appTitle,
+          style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }
@@ -307,7 +336,8 @@ class _AccountMenu extends StatelessWidget {
       alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
         tooltip: l.account,
-        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
         icon: Container(
           width: 34,
           height: 34,
@@ -319,18 +349,30 @@ class _AccountMenu extends StatelessWidget {
           child: Text(
             email.isEmpty ? '?' : email[0].toUpperCase(),
             style: const TextStyle(
-                fontWeight: FontWeight.w700, color: Color(0xFF1C0F06), fontSize: 15),
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1C0F06),
+              fontSize: 13,
+            ),
           ),
         ),
       ),
       menuChildren: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.lg,
+            Space.sm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.signedInAs,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.textFaint)),
+              Text(
+                l.signedInAs,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+              ),
               Text(email, style: Theme.of(context).textTheme.bodyMedium),
             ],
           ),
@@ -341,7 +383,9 @@ class _AccountMenu extends StatelessWidget {
             leadingIcon: const Icon(Icons.translate_rounded),
             menuChildren: [
               MenuItemButton(
-                trailingIcon: locale.locale == null ? const Icon(Icons.check_rounded) : null,
+                trailingIcon: locale.locale == null
+                    ? const Icon(Icons.check_rounded)
+                    : null,
                 onPressed: () => locale.set(null),
                 child: Text(l.languageSystem),
               ),
