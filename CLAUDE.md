@@ -193,6 +193,7 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Device name ≤ 40 chars | `NearbyLimits.maxDeviceName` | `firestore.rules` |
 | Beacon id = 24 hex chars | `BeaconPayload.idBytes` | `firestore.rules` regex |
 | Handshake fields | `NearbyService.request` | `handshakes` create rule |
+| Ticket fields and sizes | `SupportService` / `TicketLimits` | `tickets` create rule |
 
 If you change the drop document shape, update `firestore.rules` too or
 creates will be denied.
@@ -212,6 +213,19 @@ transparent GTK window (RGBA visual when composited) and
 rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`).
 The title bar's close button goes through `windowManager.close()`, so the
 close-to-tray behaviour still applies.
+
+## Support tickets
+
+`lib/support/`: `SupportService` creates `tickets/{id}` (`uid`, `email`,
+`category` bug|question|billing|other, `subject` ≤ 120, `message` ≤ 4000,
+`platform`, `appVersion`, `status` open|answered|closed, `createdAt`) and lists
+the user's own; the rules allow create/read-own only, so the owner changes
+`status` in the console. There's no backend to send notifications, so
+`SupportContact` opens the user's email app (`mailto:`) and/or Telegram
+(`t.me/<user>?text=`) with the ticket written out, addressed to
+`PETECA_SUPPORT_EMAIL` / `PETECA_SUPPORT_TELEGRAM` from `config/plans.env.json`.
+Don't put a bot token or email API key in the app instead: it would be public.
+`HelpPage` holds the FAQ (l10n `faq*`) and the ticket form.
 
 ## Releases and updates
 

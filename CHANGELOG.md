@@ -6,6 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Help & support** (account menu): frequently asked questions, and **Open a
+  ticket** to report a problem. Tickets are saved in Firestore (`tickets`,
+  with account, platform and app version), and the app then offers to send
+  them to support by email and Telegram from the user's own apps. Set the
+  addresses in `config/plans.env.json` (`PETECA_SUPPORT_EMAIL`,
+  `PETECA_SUPPORT_TELEGRAM`). The user sees their tickets and their status.
+
 ## [1.6.0] - 2026-12-02
 
 ### Added
