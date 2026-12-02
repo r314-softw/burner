@@ -41,33 +41,20 @@ Shipped: Show-in-folder action + auto-open after Download all; Android saves
 into Download/Burner without a dialog. Nearby auto-download + auto-open comes
 with Group 4 (it needs the background receiver).
 
-## Group 4 — Background receive + notifications  (branch `feat/background-nearby`)
+## Group 4 + 5 — Background receive, notifications, friends  (DONE on `feat/background-nearby`)
 
-Biggest group. No push server, so the receiver must keep running.
-
-- [ ] **Android foreground service** that keeps the beacon published + BLE
-      advertising + handshake polling while the app is closed (Bluetooth on).
-      Persistent low-priority notification "Burner is visible". Runtime
-      permissions (POST_NOTIFICATIONS, BLUETOOTH_ADVERTISE/CONNECT, FOREGROUND
-      SERVICE type connectedDevice), start on boot optional.
-- [ ] **Incoming-request notification** (Android + Ubuntu): "X wants to send you
-      files" with Accept / Decline actions; tapping opens the app on the
-      Receive page and completes the drop. Ubuntu via `local_notifier` from the
-      tray process (already running when the window is closed).
-- [ ] **"Something was shared" notification** when a drop is delivered/ready.
-- [ ] Beacon id rotation (already in TODO.md §2) while visible.
-
-## Group 5 — Share with people who aren't on my account  (branch `feat/nearby-open-share`)
-
-- [ ] "Visible to everyone" mode: any signed-in Burner user nearby can send;
-      receiver sees the request notification (Group 4) and accepts with one tap.
-      Own-account devices keep auto-accept.
-- [ ] Rules review: handshake create already works cross-account (live beacon
-      owned by `toUid`); confirm no rule change needed, otherwise mirror in
-      `NearbyLimits`.
-- [ ] Decide (and document) whether friends need an account (yes, for now:
-      auth is required by the rules; sign-up stays behind
-      `BURNER_SIGNUP_ENABLED`, owner creates accounts or enables it).
+Shipped: see CHANGELOG. Build-verified (`flutter build apk --debug`,
+`flutter test`) but NOT run on hardware. Check on real devices:
+- Android 13/14: allow notifications, background the app / swipe it away,
+  send from another device: request notification appears, Accept works from the
+  notification, files land in Download/Burner and the notification offers
+  Show in folder.
+- Android 12+: the foreground service must start while the app is in front.
+- Ubuntu: close to tray, send a file, `notify-send` shows buttons (needs
+  libnotify 0.8+; older shows text only and the window path still works).
+Open follow-ups: boot start, manage trusted people (both in TODO.md). A friend
+without an account can't receive: auth is required by the rules, so create the
+account for them (or enable sign-up).
 
 ---
 

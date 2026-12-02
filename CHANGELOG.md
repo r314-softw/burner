@@ -24,6 +24,20 @@ and versions follow [Semantic Versioning](https://semver.org/).
   file manager (Files on Android, your default file manager on Ubuntu with the
   file selected). **Download all** opens the folder by itself when it's done.
 
+- **Always ready to receive:** Burner stays visible nearby on its own (the
+  beacon renews itself with a fresh random id every few minutes) and, on
+  Android, a foreground service ("Burner is visible nearby") keeps it
+  receiving with the app closed. On Ubuntu it keeps receiving from the top bar.
+- **Receive without a tap:** requests from your own devices are accepted
+  automatically, and so are people you chose **Always accept from…** for. A
+  delivered drop is downloaded and saved right away, and the folder opens.
+- **Notifications:** a request from someone else shows a notification with
+  Accept / Always accept / Decline, and received files show one with **Show in
+  folder** (Android, and Ubuntu through `notify-send`).
+- **Share with friends:** *Visible to people nearby* lets anyone with Burner
+  (their own account) find and send to you over Bluetooth; turn it off to be
+  seen only by your own devices.
+
 ### Changed
 - **Android downloads** are saved straight into `Download/Burner` with no
   "save as" dialog (Android 10+; older versions still ask).

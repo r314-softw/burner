@@ -17,8 +17,7 @@ nearby, Start with Ubuntu, Quit), close to tray, start hidden at login.
 Still to do:
 - **Send clipboard** and **Recent drops** menu items.
 - **Notifications:** a desktop notification when a drop is ready ("Code
-  ABC-234 copied"), when a download is saved, and for Nearby requests while
-  the window is hidden (`local_notifier`).
+  ABC-234 copied"). (Nearby requests and received files already notify.)
 - A setting to change the close behaviour after the first answer.
 
 ### 1b. File manager integration
@@ -52,12 +51,10 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
 - **Test on hardware** across Android 10, 12, 14+ and Ubuntu 22.04/24.04
   (BlueZ advertising needs `bluetoothd` 5.48+). Note which adapters can't
   advertise.
-- **Rotate the beacon ID** every couple of minutes while visible, so a device
-  can't be tracked by its ID for the full 10 minutes.
-- **Receive while in the background** (Android foreground service) so the
-  screen doesn't have to stay on Receive.
-- **Remember trusted devices:** auto-accept from your own other devices (same
-  account) after the first confirmation.
+- **Start receiving after a reboot** (Android): a boot receiver that restarts
+  the visible service. Needs the shared engine to be started headless.
+- **Manage trusted people:** a list in the account menu to remove someone you
+  chose "Always accept from…" for.
 - **Web:** own devices work everywhere and Chrome/Edge can pick nearby
   devices; revisit passive scanning if Web Bluetooth's `requestLEScan` ships
   without a flag. A browser can't be found by other people (it can't

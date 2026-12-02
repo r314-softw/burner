@@ -130,6 +130,17 @@ Android falls back to the SAF dialog. `revealSavedFile` opens the folder
 (D-Bus `FileManager1.ShowItems`, then `xdg-open`; Android `revealDownloads`).
 `showSaved` adds the **Show in folder** snackbar action.
 
+Background receiving: `NearbySettings` (prefs: stay visible, visible to
+everyone, trusted emails) feeds `NearbyReceiver`, which renews its beacon
+(`renewMargin`) when staying visible and auto-accepts own-account and trusted
+senders. `NearbyInbox` (lib/nearby) owns request/delivery handling: dialog when
+the app is in front, `AppNotifier` notification (Accept/Always/Decline) when it
+isn't, `IncomingTransfer` downloads and saves a delivery, `BackgroundHost` starts
+the Android foreground service. Android keeps one shared `FlutterEngine`
+(`EngineHolder.kt`) alive with `ReceiverService.kt`, so Dart keeps running with
+the activity gone; notifications live in `AppNotifications.kt`. Ubuntu stays
+alive in the tray and uses `notify-send` (`LinuxNotifier`).
+
 Receiving: `find` (GET) → `markReceived` (download +1, set `burned` and
 `burnedAt` when burn-after-read) → per-file download.
 
