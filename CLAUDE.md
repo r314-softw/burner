@@ -211,6 +211,19 @@ rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`
 The title bar's close button goes through `windowManager.close()`, so the
 close-to-tray behaviour still applies.
 
+## Releases and updates
+
+A release has `burner-<v>.apk`, `burner_<v>_amd64.deb`, `burner-setup-<v>.exe`
+and `SHA256SUMS.txt`. The apk and deb are built locally (`flutter build apk
+--release`, `flutter build linux --release` + `tool/build_deb.sh`); the Windows
+installer is built by `.github/workflows/windows-release.yml` when the tag is
+pushed (needs the `FIREBASE_ENV_JSON` secret). `lib/updates/` is the desktop
+self-updater: `UpdateChecker` reads `releases/latest` from GitHub, picks the
+asset by platform (`.deb` / `*setup*.exe`), `UpdateController` downloads it,
+verifies it against `SHA256SUMS.txt` and `UpdateInstaller` runs it (`pkexec
+apt-get install` on Ubuntu, the Inno Setup installer on Windows). Keep the asset
+names in `release_info.dart` in sync with the release.
+
 ## Translations
 
 All UI text goes through `context.l10n` (`AppLocalizations`, gen-l10n).

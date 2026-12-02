@@ -6,7 +6,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-01
+
 ### Added
+- **Automatic updates** (Ubuntu and Windows): Burner checks GitHub for a newer
+  release at start and every few hours, downloads it in the background, checks
+  its SHA-256 and shows **Update and restart**. Turn it off, or check now, from
+  the account menu. Ubuntu asks for your password once (`pkexec apt-get`).
+- **Windows installer** (`burner-setup-<version>.exe`), built by GitHub Actions
+  when a release tag is pushed.
 - **Maintenance switch:** set `maintenance: true` (and an optional `message`)
   on the `config/app` document in the Firebase console to pause Burner for
   everyone. The app shows a pause screen and the rules refuse new drops and
@@ -143,7 +151,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/r314-softw/burner/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/r314-softw/burner/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/r314-softw/burner/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/r314-softw/burner/compare/v1.0.0...v1.1.0
