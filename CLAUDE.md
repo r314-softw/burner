@@ -240,6 +240,13 @@ verifies it against `SHA256SUMS.txt` and `UpdateInstaller` runs it (`pkexec
 apt-get install` on Ubuntu, the Inno Setup installer on Windows). Keep the asset
 names in `release_info.dart` in sync with the release.
 
+The Android build is also published to ApkDrop (https://apk-drop-314.web.app)
+with `tool/publish_apkdrop.sh [--no-build] ["notes"]`, which runs the apkdrop
+CLI from `../apk-drop/cli` (override with `APKDROP_CLI`). It needs
+`APKDROP_TOKEN` or a stored `apkdrop login`; without one it only prints what to
+upload. Notes default to the version's CHANGELOG section. ApkDrop needs a new
+versionCode (the `+N` in `version:`) for every upload.
+
 ## Translations
 
 All UI text goes through `context.l10n` (`AppLocalizations`, gen-l10n).
