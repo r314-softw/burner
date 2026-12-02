@@ -1034,6 +1034,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkForUpdates => 'Check for updates';
 
   @override
+  String get plans => 'Plans';
+
+  @override
+  String pricePerMonth(String price) {
+    return '$price / month';
+  }
+
+  @override
+  String pricePerYear(String price) {
+    return '$price / year';
+  }
+
+  @override
+  String get paywallSoon => 'Payments are coming soon.';
+
+  @override
+  String get checkoutOpened =>
+      'Finish the payment in your browser. Your plan is activated once the payment is confirmed.';
+
+  @override
+  String get checkoutFailed => 'Could not open the payment page.';
+
+  @override
   String get windowMinimize => 'Minimize';
 
   @override

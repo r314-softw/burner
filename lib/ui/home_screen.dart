@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../config/features.dart';
 import '../desktop/desktop_integration.dart';
 import '../nearby/incoming_transfer.dart';
 import '../nearby/nearby_controllers.dart';
@@ -21,6 +22,7 @@ import 'nearby/visibility_card.dart';
 import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
+import 'paywall_sheet.dart';
 import 'splash_screen.dart';
 import 'update_banner.dart';
 import 'theme.dart';
@@ -468,6 +470,12 @@ class _AccountMenu extends StatelessWidget {
                 ),
             ],
             child: Text(l.language),
+          ),
+        if (Features.paywallEnabled)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.workspace_premium_rounded),
+            onPressed: () => showPaywall(context),
+            child: Text(l.plans),
           ),
         if (updates != null && updates.supported) ...[
           ListenableBuilder(

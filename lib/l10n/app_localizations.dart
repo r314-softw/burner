@@ -1714,6 +1714,42 @@ abstract class AppLocalizations {
   /// **'Check for updates'**
   String get checkForUpdates;
 
+  /// No description provided for @plans.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans'**
+  String get plans;
+
+  /// No description provided for @pricePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String pricePerMonth(String price);
+
+  /// No description provided for @pricePerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / year'**
+  String pricePerYear(String price);
+
+  /// No description provided for @paywallSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are coming soon.'**
+  String get paywallSoon;
+
+  /// No description provided for @checkoutOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the payment in your browser. Your plan is activated once the payment is confirmed.'**
+  String get checkoutOpened;
+
+  /// No description provided for @checkoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the payment page.'**
+  String get checkoutFailed;
+
   /// No description provided for @windowMinimize.
   ///
   /// In en, this message translates to:

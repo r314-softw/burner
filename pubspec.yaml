@@ -53,6 +53,7 @@ dependencies:
   window_manager: ^0.5.2
   intl: ^0.20.2
   package_info_plus: ^10.2.2
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

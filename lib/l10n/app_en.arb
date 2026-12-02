@@ -675,6 +675,26 @@
   "updateLater": "Later",
   "automaticUpdates": "Automatic updates",
   "checkForUpdates": "Check for updates",
+  "plans": "Plans",
+  "pricePerMonth": "{price} / month",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerYear": "{price} / year",
+  "@pricePerYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSoon": "Payments are coming soon.",
+  "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
+  "checkoutFailed": "Could not open the payment page.",
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",
