@@ -249,7 +249,12 @@ with `tool/publish_apkdrop.sh [--no-build] ["notes"]`, which runs the apkdrop
 CLI from `../apk-drop/cli` (override with `APKDROP_CLI`). It needs
 `APKDROP_TOKEN` or a stored `apkdrop login`; without one it only prints what to
 upload. Notes default to the version's CHANGELOG section. ApkDrop needs a new
-versionCode (the `+N` in `version:`) for every upload.
+versionCode (the `+N` in `version:`) for every upload. This machine has the
+token stored (`~/.config/apkdrop/credentials.json`). In CI the `apkdrop` job
+of `windows-release.yml` publishes the release apk, using the secrets
+`APKDROP_TOKEN` and `APKDROP_CLI_REPO_TOKEN` (read access to the private
+`r314-softw/apk-drop`, where the CLI lives); without the second it is skipped
+and `tool/release.sh` uploads locally instead.
 
 ## Translations
 

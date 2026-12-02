@@ -5,8 +5,8 @@
 #      (pushing the tag starts .github/workflows/windows-release.yml, which adds
 #      the Windows installer and refreshes the checksums)
 #   3. deploys the web app to Firebase Hosting
-#   4. publishes the apk to ApkDrop (tool/publish_apkdrop.sh; skipped with a
-#      note until an ApkDrop CLI token is set up)
+#   4. publishes the apk to ApkDrop: GitHub Actions does it when the repo has
+#      the APKDROP_CLI_REPO_TOKEN secret, otherwise tool/publish_apkdrop.sh here
 #
 # Before running: bump `version:` in pubspec.yaml, move CHANGELOG.md's
 # [Unreleased] notes under the new version, commit and push the branch.
@@ -64,7 +64,13 @@ fi
 
 if [[ $apkdrop == 1 ]]; then
   echo "==> ApkDrop"
-  tool/publish_apkdrop.sh --no-build || echo "ApkDrop upload failed; rerun tool/publish_apkdrop.sh --no-build"
+  if gh secret list -R "$repo" 2>/dev/null | grep -q '^APKDROP_CLI_REPO_TOKEN'; then
+    # The apkdrop job in windows-release.yml publishes it; uploading here too
+    # would be refused (ApkDrop wants a new versionCode per upload).
+    echo "Published by GitHub Actions (apkdrop job)."
+  else
+    tool/publish_apkdrop.sh --no-build || echo "ApkDrop upload failed; rerun tool/publish_apkdrop.sh --no-build"
+  fi
 fi
 
 echo "Done. The Windows installer is attached by GitHub Actions in a few minutes:"
