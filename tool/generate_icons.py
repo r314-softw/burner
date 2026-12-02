@@ -151,6 +151,12 @@ def main():
         save(notification_icon(font, round(24 * factor)),
              *res, f"drawable-{name}", "ic_stat_peteca.png")
 
+    # Windows: app/installer icon (multi-size .ico).
+    ico = rounded_icon(font, 256)
+    path = os.path.join(ROOT, "windows", "runner", "resources", "app_icon.ico")
+    ico.save(path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    print("wrote", os.path.relpath(path, ROOT))
+
     # Linux: window/desktop icon.
     save(rounded_icon(font, 512), "linux", "icons", "burner.png")
 

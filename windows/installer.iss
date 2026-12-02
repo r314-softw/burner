@@ -15,6 +15,7 @@ AppPublisher=Peteca
 DefaultDirName={autopf}\Peteca
 DefaultGroupName=Peteca
 UninstallDisplayIcon={app}\burner.exe
+SetupIconFile=runner\resources\app_icon.ico
 OutputDir=..\build\windows
 OutputBaseFilename=burner-setup-{#AppVersion}
 Compression=lzma2
