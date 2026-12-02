@@ -1,13 +1,13 @@
 # TODO
 
-Planned work for Burner, roughly in priority order. When an item ships, remove
+Planned work for Peteca, roughly in priority order. When an item ships, remove
 it from here and add it to [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## 1. Ubuntu: feel like a native desktop tool
 
-**Goal:** Burner lives in the top bar and the file manager like a built-in
+**Goal:** Peteca lives in the top bar and the file manager like a built-in
 utility, instead of a window you have to open first.
 
 ### 1a. Status bar (tray) icon
@@ -22,25 +22,25 @@ Still to do:
 
 ### 1b. File manager integration
 *Done in 1.2.0:* command-line files open on Send, and the desktop entry from
-`linux/install-desktop-entry.sh` registers Burner under **Open With…**.
+`linux/install-desktop-entry.sh` registers Peteca under **Open With…**.
 
 Still to do:
-- **Single instance:** if Burner is already running, `burner file.pdf` should
+- **Single instance:** if Peteca is already running, `burner file.pdf` should
   hand the files to the existing window instead of opening a second one. Make
   the `GtkApplication` in `linux/runner/my_application.cc` unique and handle
   `open`/`command-line`, then forward the paths to `ShareIntake` over a method
   channel (the same path the Android share uses).
-- **Right-click "Send with Burner":** install a Nautilus script
-  (`~/.local/share/nautilus/scripts/Send with Burner`) that runs
+- **Right-click "Send with Peteca":** install a Nautilus script
+  (`~/.local/share/nautilus/scripts/Send with Peteca`) that runs
   `burner <files>`, or a Nautilus Python extension for a top-level menu item.
 - **Packaging (later):** a `.deb`, Snap or Flatpak that installs the desktop
   entry, icon, MIME associations and Nautilus script, so the install script
   isn't needed.
 
 ### Done when
-- Burner starts in the tray, stays running after the window is closed, and
+- Peteca starts in the tray, stays running after the window is closed, and
   the tray menu works on Ubuntu 24.04 (X11 and Wayland).
-- Right-clicking a file in Nautilus → **Send with Burner** produces a drop in
+- Right-clicking a file in Nautilus → **Send with Peteca** produces a drop in
   the running instance, with no second window.
 
 ---
@@ -60,7 +60,7 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
   without a flag. A browser can't be found by other people (it can't
   advertise).
 - **BLE licence:** move from flutter_blue_plus to a BSD-licensed package
-  (e.g. `universal_ble`) if Burner goes commercial.
+  (e.g. `universal_ble`) if Peteca goes commercial.
 
 ---
 

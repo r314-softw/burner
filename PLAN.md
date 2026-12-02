@@ -1,6 +1,6 @@
 # PLAN
 
-Working plan for the next batch of Burner work. Written so any session (or
+Working plan for the next batch of Peteca work. Written so any session (or
 assistant) can resume: pick the first unchecked item, finish it, tick it, commit.
 When a group ships, move it to `CHANGELOG.md` and delete it from here.
 
@@ -38,7 +38,7 @@ maximize, resize from edges, corners clear, tray close still works.
 ## Group 3 — Open the folder after a download  (DONE on `feat/reveal-downloads`)
 
 Shipped: Show-in-folder action + auto-open after Download all; Android saves
-into Download/Burner without a dialog. Nearby auto-download + auto-open comes
+into Download/Peteca without a dialog. Nearby auto-download + auto-open comes
 with Group 4 (it needs the background receiver).
 
 ## Group 4 + 5 — Background receive, notifications, friends  (DONE on `feat/background-nearby`)
@@ -47,7 +47,7 @@ Shipped: see CHANGELOG. Build-verified (`flutter build apk --debug`,
 `flutter test`) but NOT run on hardware. Check on real devices:
 - Android 13/14: allow notifications, background the app / swipe it away,
   send from another device: request notification appears, Accept works from the
-  notification, files land in Download/Burner and the notification offers
+  notification, files land in Download/Peteca and the notification offers
   Show in folder.
 - Android 12+: the foreground service must start while the app is in front.
 - Ubuntu: close to tray, send a file, `notify-send` shows buttons (needs
@@ -64,6 +64,6 @@ account for them (or enable sign-up).
   console (or a local admin script) is the admin UI.
 - Tier window usage can't be enforced by rules; a determined user could bypass
   the client check. Fine for now (only the paid tier ever matters commercially;
-  revisit with a real backend if Burner is sold).
+  revisit with a real backend if Peteca is sold).
 - SSH key at `/home/r314/314/sensitive/314r_dev_sshk` is available for git
   remotes if ever needed; never read or commit it.

@@ -1,10 +1,16 @@
 # Changelog
 
-All notable changes to Burner are listed here.
+All notable changes to Peteca are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+### Changed
+- **Burner is now Peteca.** Every label, window title, notification, the
+  Android/web app name and the installers show the new name. Android saves
+  downloads into `Download/Peteca`. Package, binary and repository names stay
+  `burner`, so existing installs and auto-updates keep working.
 
 ## [1.4.1] - 2026-12-02
 
@@ -15,14 +21,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [1.4.0] - 2026-12-01
 
 ### Added
-- **Automatic updates** (Ubuntu and Windows): Burner checks GitHub for a newer
+- **Automatic updates** (Ubuntu and Windows): Peteca checks GitHub for a newer
   release at start and every few hours, downloads it in the background, checks
   its SHA-256 and shows **Update and restart**. Turn it off, or check now, from
   the account menu. Ubuntu asks for your password once (`pkexec apt-get`).
 - **Windows installer** (`burner-setup-<version>.exe`), built by GitHub Actions
   when a release tag is pushed.
 - **Maintenance switch:** set `maintenance: true` (and an optional `message`)
-  on the `config/app` document in the Firebase console to pause Burner for
+  on the `config/app` document in the Firebase console to pause Peteca for
   everyone. The app shows a pause screen and the rules refuse new drops and
   Nearby requests until you switch it off.
 - **Terms of use:** shown after sign-in until accepted. The accepted version
@@ -31,16 +37,16 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **User tiers:** `users/{uid}.tier` is `dev` (no limits), `clientFree`
   (default: 25 MB per file, 100 MB per day) or `clientPaid` (placeholder).
   Only the owner can set it, in the Firebase console.
-- **Paywall placeholder:** "Burner Pro is coming soon" when a free user hits a
+- **Paywall placeholder:** "Peteca Pro is coming soon" when a free user hits a
   limit, behind the `BURNER_PAYWALL_ENABLED` flag (off by default).
 
 - **Show in folder:** after a download, a **Show in folder** button opens the
   file manager (Files on Android, your default file manager on Ubuntu with the
   file selected). **Download all** opens the folder by itself when it's done.
 
-- **Always ready to receive:** Burner stays visible nearby on its own (the
+- **Always ready to receive:** Peteca stays visible nearby on its own (the
   beacon renews itself with a fresh random id every few minutes) and, on
-  Android, a foreground service ("Burner is visible nearby") keeps it
+  Android, a foreground service ("Peteca is visible nearby") keeps it
   receiving with the app closed. On Ubuntu it keeps receiving from the top bar.
 - **Receive without a tap:** requests from your own devices are accepted
   automatically, and so are people you chose **Always accept from…** for. A
@@ -48,14 +54,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Notifications:** a request from someone else shows a notification with
   Accept / Always accept / Decline, and received files show one with **Show in
   folder** (Android, and Ubuntu through `notify-send`).
-- **Share with friends:** *Visible to people nearby* lets anyone with Burner
+- **Share with friends:** *Visible to people nearby* lets anyone with Peteca
   (their own account) find and send to you over Bluetooth; turn it off to be
   seen only by your own devices.
 
 ### Changed
-- **Android downloads** are saved straight into `Download/Burner` with no
+- **Android downloads** are saved straight into `Download/Peteca` with no
   "save as" dialog (Android 10+; older versions still ask).
-- **Ubuntu window:** Burner draws its own title bar (drag, minimize,
+- **Ubuntu window:** Peteca draws its own title bar (drag, minimize,
   maximize, close) and has rounded corners instead of the native GNOME header
   bar. Needs a compositor (any normal Ubuntu session); without one the window
   stays square.
@@ -66,14 +72,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [1.3.0] - 2026-12-01
 
 ### Added
-- **Ubuntu top bar:** a Burner flame in the top bar with a menu (Open, Send
+- **Ubuntu top bar:** a Peteca flame in the top bar with a menu (Open, Send
   files…, Receive a code, Be visible nearby, Start with Ubuntu, Quit). Closing
-  the window keeps Burner running there (you're asked once). "Start with
+  the window keeps Peteca running there (you're asked once). "Start with
   Ubuntu" launches it hidden in the top bar at login.
 - **Nearby on the web:** your own signed-in devices find each other without
   Bluetooth on every platform, so a browser can send to your phone and
   receive from it. In Chrome and Edge, **Find with Bluetooth** opens the
-  browser's device list to reach other people's Burner devices nearby.
+  browser's device list to reach other people's Peteca devices nearby.
 - **Translations:** English, Español and Português, following the system
   language, with a picker on the sign-in screen and in the account menu.
 - **Motion:** sections rise and fade in one after another, tabs slide in from
@@ -94,12 +100,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [1.2.0] - 2026-12-01
 
 ### Added
-- **Share to Burner (Android):** Burner appears in the system share sheet for
+- **Share to Peteca (Android):** Peteca appears in the system share sheet for
   files, photos, text and links, one or many at a time. Shared content lands on
   the Send page, also when the app was closed or you still had to sign in.
-- **Open With Burner (Ubuntu):** files passed on the command line
+- **Open With Peteca (Ubuntu):** files passed on the command line
   (`burner a.pdf b.png`) or through **Open With** in the file manager are added
-  to Send. The desktop-entry installer registers Burner for that.
+  to Send. The desktop-entry installer registers Peteca for that.
 - **Nearby:** send to a device next to you without typing a code. The receiver
   taps **Be visible** (10 minutes) and broadcasts a short-lived random ID over
   Bluetooth LE. The sender scans, sees the device's name and verified account
@@ -124,7 +130,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [1.1.0] - 2026-11-19
 
 ### Added
-- **Public links:** share a drop with someone who doesn't use Burner. The
+- **Public links:** share a drop with someone who doesn't use Peteca. The
   link opens in any browser without signing in, works once, and burns when the
   receiver taps **Open**. Files stay downloadable for 15 minutes after that.
   Public links use a 24-character secret token instead of the short code.

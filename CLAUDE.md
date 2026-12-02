@@ -1,15 +1,15 @@
 # CLAUDE.md
 
-Context for AI assistants working on **Burner**.
+Context for AI assistants working on **Peteca**.
 
 ## What it is
 
-Burner is an AirDrop-style tool for Ubuntu, web and Android. A user drags files
+Peteca is an AirDrop-style tool for Ubuntu, web and Android. A user drags files
 (or pastes text) into the window, burner uploads them and returns a short code
 (`ABC-234`), a link and a QR code. Another device signed in to burner enters
 the code and downloads the contents. Drops expire (10 min to 7 days) and can be
 "burn after first open". Other ways in: public links (no sign-in), Android
-"Share → Burner", Ubuntu "Open With", and **Nearby** (Bluetooth LE discovery +
+"Share → Peteca", Ubuntu "Open With", and **Nearby** (Bluetooth LE discovery +
 a verified handshake, files still over the internet).
 
 ## Hard constraints
@@ -50,7 +50,7 @@ lib/
     file_saver*.dart           conditional import: io (Downloads dir / Android
                                save dialog) vs web (blob download)
     firebase_exception.dart    REST error parsing + user-facing messages
-    share_intake.dart          content shared INTO Burner: Android channel
+    share_intake.dart          content shared INTO Peteca: Android channel
                                `burner/share` (MainActivity.kt) + Linux args
   nearby/                      Bluetooth discovery + Firestore handshake
     beacon.dart                BLE manufacturer-data payload (12-byte id)
@@ -124,7 +124,7 @@ commit fails (ALREADY_EXISTS or PERMISSION_DENIED) and `create` retries with a
 new code. If the commit fails, uploaded files are deleted.
 
 Saving: `saveDownloadedFile` (conditional import) returns a `SavedFile`.
-Linux writes to Downloads; Android 10+ copies into `Download/Burner` through
+Linux writes to Downloads; Android 10+ copies into `Download/Peteca` through
 MediaStore (`burner/files` channel in `MainActivity.kt`, `AndroidFiles`), older
 Android falls back to the SAF dialog. `revealSavedFile` opens the folder
 (D-Bus `FileManager1.ShowItems`, then `xdg-open`; Android `revealDownloads`).
@@ -256,7 +256,7 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
 - `BURNER_SIGNUP_ENABLED` (default `false`): shows "Create an account".
   The sign-up code is kept; it's hidden until the owner enables it.
 
-- `BURNER_PAYWALL_ENABLED` (default `false`): shows the "Burner Pro is coming
+- `BURNER_PAYWALL_ENABLED` (default `false`): shows the "Peteca Pro is coming
   soon" placeholder when a free user hits a tier limit. No payment code yet.
 
 ## Changelog
@@ -288,7 +288,9 @@ is the template. Without it the app shows `SetupRequiredApp`.
 
 ## Branding
 
-- The app name shown to users is **Burner** (capital B). The package, binary
+- The app name shown to users is **Peteca** (it was Burner until 1.4.1;
+  in Portuguese it is feminine: "a Peteca"). Code identifiers (`BurnerTheme`,
+  `BurnerColors`, `BurnerApp`…), l10n keys and storage keys keep the old name. The package, binary
   and folder names stay `burner`.
 - The icon is the Material `local_fire_department` glyph with an ember
   gradient on `#201A17`. `tool/generate_icons.py` renders every platform's
