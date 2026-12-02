@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-02
+
 ### Added
 - **Requests arrive by push too (Android):** a Nearby send request now also
   comes as a push notification, next to Bluetooth and polling, so it reaches
@@ -247,7 +249,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/r314-softw/burner/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/r314-softw/burner/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/r314-softw/burner/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/r314-softw/burner/compare/v1.6.0...v1.7.0
