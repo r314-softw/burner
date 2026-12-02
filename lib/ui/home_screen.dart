@@ -2,10 +2,17 @@ import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../desktop/desktop_integration.dart';
-import '../nearby/handshake.dart';
+import '../nearby/incoming_transfer.dart';
 import '../nearby/nearby_controllers.dart';
+import '../nearby/nearby_inbox.dart';
+import '../nearby/nearby_settings.dart';
+import '../notifications/app_notifier.dart';
+import '../notifications/background_host.dart';
+import '../services/file_revealer.dart';
+import '../services/file_saver.dart';
 import '../services/share_intake.dart';
 import 'errors.dart';
 import 'history_page.dart';
@@ -41,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _index = widget.initialCode != null ? 1 : 0;
   bool _started = false;
   NearbyReceiver? _receiver;
+  NearbyInbox? _inbox;
   ShareIntake? _intake;
   DesktopIntegration? _desktop;
   final _subs = <StreamSubscription<Object>>[];
@@ -58,14 +66,28 @@ class _HomeScreenState extends State<HomeScreen> {
         radio: s.radio,
         service: s.nearby,
         identity: s.identity,
+        settings: s.nearbySettings,
         describe: (e) =>
             mounted ? describeError(e, context.l10n) : describeError(e),
       );
       _receiver = receiver;
-      _subs
-        ..add(receiver.newRequests.stream.listen(_onRequest))
-        ..add(receiver.deliveries.stream.listen(_onDelivered));
       receiver.addListener(_updateTray);
+      _inbox = NearbyInbox(
+        receiver: receiver,
+        settings: s.nearbySettings ?? NearbySettings(),
+        notifier: s.notifier ?? NoNotifier(),
+        background: s.background ?? NoBackgroundHost(),
+        drops: s.drops,
+        save: (name, bytes, mime) =>
+            saveDownloadedFile(name, bytes, mimeType: mime),
+        l10n: () => context.l10n,
+        inForeground: _inForeground,
+        showWindow: () async => _desktop?.showWindow(),
+        ask: (h) async => mounted ? showIncomingRequest(context, h) : null,
+        onReceived: _onReceived,
+      )..start();
+      // Plug and play: be ready to receive without opening Receive first.
+      if (s.nearbySettings?.stayVisible ?? false) receiver.start();
 
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
@@ -102,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
       sub.cancel();
     }
     _receiver?.removeListener(_updateTray);
+    _inbox?.dispose();
     _receiver?.dispose();
     _intake?.removeListener(_onShared);
     _openCode.dispose();
@@ -166,22 +189,52 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _onRequest(Handshake h) async {
-    await _desktop?.showWindow();
-    if (!mounted) return;
-    final accept = await showIncomingRequest(context, h);
-    if (!mounted || accept == null) return;
-    if (accept) {
-      await _receiver!.accept(h);
-      _select(1);
-    } else {
-      await _receiver!.decline(h);
-    }
-  }
+  /// The app is open in front of the user (not minimized, hidden or closed).
+  bool _inForeground() =>
+      mounted &&
+      (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
+          AppLifecycleState.resumed;
 
-  void _onDelivered(String code) {
+  /// A nearby transfer arrived and was saved: show where, and open the folder.
+  Future<void> _onReceived(ReceivedTransfer transfer) async {
+    if (!mounted) return;
     _select(1);
-    _openCode.value = code;
+    final l = context.l10n;
+    final folder = transfer.revealable;
+    if (transfer.files.isNotEmpty) {
+      showMessage(
+        context,
+        '${l.notifReceivedTitle(transfer.from)} · ${l.notifReceivedFiles(transfer.files.length)}',
+        actionLabel: folder == null ? null : l.showInFolder,
+        onAction: folder == null ? null : () => revealSavedFile(folder),
+      );
+      if (folder != null) revealSavedFile(folder);
+    }
+    if (transfer.failed > 0) {
+      showMessage(context, l.notifReceivedFailed(transfer.failed), error: true);
+    }
+    if (transfer.hasText) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.textFrom(transfer.from)),
+          content: SingleChildScrollView(child: SelectableText(transfer.text)),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: transfer.text));
+                if (context.mounted) showMessage(context, l.textCopied);
+              },
+              child: Text(l.copy),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.done),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   void _select(int index) {

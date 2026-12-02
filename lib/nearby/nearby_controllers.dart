@@ -8,6 +8,7 @@ import 'device_identity.dart';
 import 'handshake.dart';
 import 'nearby_radio.dart';
 import 'nearby_service.dart';
+import 'nearby_settings.dart';
 
 /// Turns any error (or [NearbyNotice]) into a short sentence for the UI.
 typedef ErrorDescriber = String Function(Object error);
@@ -29,6 +30,14 @@ enum NearbyNoticeKind { senderCancelled, noAnswer }
 
 enum VisibilityState { off, starting, visible, unavailable }
 
+/// A transfer the sender handed over: the drop to open and who sent it.
+class Delivery {
+  const Delivery({required this.code, required this.handshake});
+
+  final String code;
+  final Handshake handshake;
+}
+
 /// Makes this device discoverable and handles incoming send requests.
 ///
 /// While visible: advertises a random beacon id over Bluetooth, keeps
@@ -42,7 +51,10 @@ class NearbyReceiver extends ChangeNotifier {
     required this._service,
     required this._identity,
     required this._describe,
+    this.settings,
     this.pollEvery = const Duration(seconds: 2),
+    this.renewMargin = const Duration(minutes: 1),
+    this.oldBeaconGrace = const Duration(seconds: 20),
   });
 
   final NearbyRadio _radio;
@@ -51,6 +63,16 @@ class NearbyReceiver extends ChangeNotifier {
   final ErrorDescriber _describe;
   final Duration pollEvery;
 
+  /// Preferences: stay visible, broadcast to everyone, trusted people. Null
+  /// keeps the old behaviour (visible for 10 minutes, asks every time).
+  final NearbySettings? settings;
+
+  /// How long before the beacon expires it is renewed (when staying visible).
+  final Duration renewMargin;
+
+  /// How long a replaced beacon stays registered so in-flight requests work.
+  final Duration oldBeaconGrace;
+
   VisibilityState _state = VisibilityState.off;
   RadioStatus? _radioStatus;
   String? _error;
@@ -58,12 +80,13 @@ class NearbyReceiver extends ChangeNotifier {
   DateTime? _visibleUntil;
   Timer? _poll;
   Timer? _autoOff;
+  final _oldBeacons = <String, Timer>{};
   final _requests = <Handshake>[];
   final _seen = <String>{};
   Handshake? _accepted;
 
-  /// Fires once per delivered transfer with the drop code to open.
-  final deliveries = StreamController<String>.broadcast();
+  /// Fires once per delivered transfer with the drop to open and its sender.
+  final deliveries = StreamController<Delivery>.broadcast();
 
   /// Fires once per new incoming request, for a prompt.
   final newRequests = StreamController<Handshake>.broadcast();
@@ -106,7 +129,7 @@ class NearbyReceiver extends ChangeNotifier {
       );
       _beaconId = id;
       _accountOnly = true;
-      if (status == RadioStatus.ready) {
+      if (status == RadioStatus.ready && (settings?.everyone ?? true)) {
         try {
           await _radio.startAdvertising(id);
           _accountOnly = false;
@@ -122,8 +145,60 @@ class NearbyReceiver extends ChangeNotifier {
       return;
     }
     _poll = Timer.periodic(pollEvery, (_) => _tick());
-    _autoOff = Timer(_visibleUntil!.difference(DateTime.now()), stop);
+    _scheduleExpiry();
     _set(VisibilityState.visible);
+  }
+
+  /// Stays visible forever (renewing the beacon) or turns off when it expires.
+  void _scheduleExpiry() {
+    _autoOff?.cancel();
+    final left = _visibleUntil!.difference(DateTime.now());
+    if (settings?.stayVisible ?? false) {
+      final wait = left - renewMargin;
+      _autoOff = Timer(wait.isNegative ? Duration.zero : wait, _renew);
+    } else {
+      _autoOff = Timer(left, stop);
+    }
+  }
+
+  /// Swaps the beacon for a fresh random id before the old one expires, so
+  /// the device stays visible without being trackable by one id for long.
+  Future<void> _renew() async {
+    if (_state != VisibilityState.visible) return;
+    if (_accepted != null) {
+      // Mid-transfer: renew once it's done.
+      _autoOff = Timer(const Duration(seconds: 20), _renew);
+      return;
+    }
+    final old = _beaconId;
+    final id = BeaconPayload.newId();
+    try {
+      _visibleUntil = await _service.publishBeacon(
+        beaconId: id,
+        deviceName: _identity.name,
+        platform: _identity.platform,
+      );
+      _beaconId = id;
+      if (!_accountOnly) {
+        await _radio.stopAdvertising();
+        await _radio.startAdvertising(id);
+      }
+      if (old != null) {
+        _oldBeacons[old] = Timer(oldBeaconGrace, () => _retire(old));
+      }
+      _scheduleExpiry();
+      notifyListeners();
+    } catch (_) {
+      // Offline or the radio hiccuped: try again shortly, before it expires.
+      _autoOff = Timer(const Duration(seconds: 30), _renew);
+    }
+  }
+
+  Future<void> _retire(String beaconId) async {
+    _oldBeacons.remove(beaconId)?.cancel();
+    try {
+      await _service.withdrawBeacon(beaconId);
+    } catch (_) {}
   }
 
   Future<void> stop() async {
@@ -133,12 +208,23 @@ class NearbyReceiver extends ChangeNotifier {
     _set(VisibilityState.off);
   }
 
+  /// Applies changed [settings] (e.g. broadcast to everyone) right away.
+  Future<void> restart() async {
+    if (_state != VisibilityState.visible) return;
+    await stop();
+    await start();
+  }
+
   /// Turns Bluetooth on (Android) and restarts visibility with broadcasting.
   Future<void> turnOnBluetooth() async {
     await _radio.turnOn();
     if (_state == VisibilityState.visible) await stop();
     await start();
   }
+
+  bool _isTrusted(Handshake h) =>
+      h.fromUid == _service.currentUid ||
+      (settings?.isTrusted(h.fromEmail) ?? false);
 
   Future<void> accept(Handshake h) async {
     try {
@@ -173,20 +259,26 @@ class NearbyReceiver extends ChangeNotifier {
           notifyListeners();
         } else if (h.status == HandshakeStatus.delivered && h.dropCode.isNotEmpty) {
           _accepted = null;
-          deliveries.add(h.dropCode);
+          deliveries.add(Delivery(code: h.dropCode, handshake: h));
           notifyListeners();
         }
         return;
       }
-      final pending = (await _service.incoming(id))
+      final pending = (await _service.incomingFor({id, ..._oldBeacons.keys}))
           .where((h) => h.status == HandshakeStatus.pending)
           .toList();
+      for (final h in pending) {
+        if (!_seen.add(h.id)) continue;
+        if (_isTrusted(h)) {
+          // Your own devices and people you trusted: no question asked.
+          await accept(h);
+          return;
+        }
+        newRequests.add(h);
+      }
       _requests
         ..clear()
-        ..addAll(pending);
-      for (final h in pending) {
-        if (_seen.add(h.id)) newRequests.add(h);
-      }
+        ..addAll(pending.where((h) => h.id != _accepted?.id));
       notifyListeners();
     } catch (_) {
       // Transient network error: try again on the next tick.
@@ -199,12 +291,17 @@ class NearbyReceiver extends ChangeNotifier {
     _poll = null;
     _autoOff = null;
     final id = _beaconId;
+    final old = _oldBeacons.keys.toList();
+    for (final timer in _oldBeacons.values) {
+      timer.cancel();
+    }
+    _oldBeacons.clear();
     _beaconId = null;
     _visibleUntil = null;
     await _radio.stopAdvertising();
-    if (id != null) {
+    for (final beacon in [?id, ...old]) {
       try {
-        await _service.withdrawBeacon(id);
+        await _service.withdrawBeacon(beacon);
       } catch (_) {}
     }
   }

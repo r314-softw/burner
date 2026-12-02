@@ -1564,6 +1564,84 @@ abstract class AppLocalizations {
   /// **'Show in folder'**
   String get showInFolder;
 
+  /// No description provided for @stayVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay visible'**
+  String get stayVisible;
+
+  /// No description provided for @stayVisibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep receiving even when Burner is closed.'**
+  String get stayVisibleHint;
+
+  /// No description provided for @visibleToEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to people nearby'**
+  String get visibleToEveryone;
+
+  /// No description provided for @visibleToEveryoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with Burner nearby can send to you. Off: only your own devices.'**
+  String get visibleToEveryoneHint;
+
+  /// No description provided for @acceptAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always accept from {name}'**
+  String acceptAlways(String name);
+
+  /// No description provided for @notifReceivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {name}'**
+  String notifReceivedTitle(String name);
+
+  /// No description provided for @notifReceivedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file saved} other{{count} files saved}}'**
+  String notifReceivedFiles(int count);
+
+  /// No description provided for @notifReceivedText.
+  ///
+  /// In en, this message translates to:
+  /// **'A text note'**
+  String get notifReceivedText;
+
+  /// No description provided for @notifReceivedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file could not be saved} other{{count} files could not be saved}}'**
+  String notifReceivedFailed(int count);
+
+  /// No description provided for @notifTapToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to review'**
+  String get notifTapToReview;
+
+  /// No description provided for @backgroundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Burner is visible nearby'**
+  String get backgroundTitle;
+
+  /// No description provided for @backgroundBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to receive as {name}'**
+  String backgroundBody(String name);
+
+  /// No description provided for @textFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Text from {name}'**
+  String textFrom(String name);
+
   /// No description provided for @windowMinimize.
   ///
   /// In en, this message translates to:

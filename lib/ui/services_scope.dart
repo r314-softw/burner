@@ -9,6 +9,9 @@ import '../services/app_config_service.dart';
 import '../services/auth_service.dart';
 import '../nearby/device_identity.dart';
 import '../nearby/nearby_radio.dart';
+import '../nearby/nearby_settings.dart';
+import '../notifications/app_notifier.dart';
+import '../notifications/background_host.dart';
 import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
@@ -29,6 +32,9 @@ class ServicesScope extends InheritedWidget {
     this.desktopIntegration,
     this.account,
     this.appConfig,
+    this.nearbySettings,
+    this.notifier,
+    this.background,
     required super.child,
   });
 
@@ -49,6 +55,15 @@ class ServicesScope extends InheritedWidget {
 
   /// Maintenance switch; null disables it (tests).
   final AppConfigService? appConfig;
+
+  /// Stay visible / who can find me / trusted people; defaults when null.
+  final NearbySettings? nearbySettings;
+
+  /// Notifications outside the window; none when null (tests).
+  final AppNotifier? notifier;
+
+  /// Keeps the app alive in the background (Android service).
+  final BackgroundHost? background;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -114,5 +129,8 @@ class ServicesScope extends InheritedWidget {
       localeController != oldWidget.localeController ||
       desktopIntegration != oldWidget.desktopIntegration ||
       account != oldWidget.account ||
+      nearbySettings != oldWidget.nearbySettings ||
+      notifier != oldWidget.notifier ||
+      background != oldWidget.background ||
       appConfig != oldWidget.appConfig;
 }

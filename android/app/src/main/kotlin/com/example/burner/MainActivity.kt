@@ -3,7 +3,9 @@ package com.example.burner
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -34,12 +36,23 @@ class MainActivity : FlutterActivity() {
     private var pendingReady = false
     private var waiting: MethodChannel.Result? = null
 
+    // One engine for the process, so Dart keeps running with the screen closed
+    // (see EngineHolder and ReceiverService).
+    override fun provideFlutterEngine(context: Context): FlutterEngine = EngineHolder.get(context)
+
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        super.configureFlutterEngine(flutterEngine)
+        if (!EngineHolder.pluginsRegistered) {
+            EngineHolder.pluginsRegistered = true
+            super.configureFlutterEngine(flutterEngine)
+        }
+        EngineHolder.notifications?.activity = this
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
             setMethodCallHandler { call, result ->
                 when (call.method) {
                     "takeInitialShare" -> {
+                        EngineHolder.initialShareTaken = true
                         if (pendingReady) {
                             result.success(pending)
                             pending = null
@@ -61,6 +74,11 @@ class MainActivity : FlutterActivity() {
             }
         clearOldShares()
         readShare(intent) { payload ->
+            if (EngineHolder.initialShareTaken) {
+                // Dart is already running (kept alive): deliver it as a new share.
+                if (payload != null) channel?.invokeMethod("onShare", payload)
+                return@readShare
+            }
             pending = payload
             pendingReady = true
             waiting?.let {
@@ -71,15 +89,29 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        EngineHolder.notifications?.activity = this
+        // A notification tap that (re)opened the app.
+        EngineHolder.notifications?.dispatchFrom(intent)
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, grants)
+        EngineHolder.notifications?.onPermissionResult(code, grants.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        EngineHolder.notifications?.dispatchFrom(intent)
         readShare(intent) { payload ->
             if (payload != null) channel?.invokeMethod("onShare", payload)
         }
     }
 
     override fun onDestroy() {
+        if (EngineHolder.notifications?.activity === this) EngineHolder.notifications?.activity = null
         io.shutdown()
         super.onDestroy()
     }

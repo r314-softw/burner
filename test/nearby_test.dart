@@ -143,7 +143,7 @@ void main() {
       final requests = <Handshake>[];
       final delivered = <String>[];
       r.newRequests.stream.listen(requests.add);
-      r.deliveries.stream.listen(delivered.add);
+      r.deliveries.stream.listen((d) => delivered.add(d.code));
       await r.start();
 
       final s = sender();
@@ -249,7 +249,7 @@ void main() {
       final requests = <Handshake>[];
       final delivered = <String>[];
       r.newRequests.stream.listen(requests.add);
-      r.deliveries.stream.listen(delivered.add);
+      r.deliveries.stream.listen((d) => delivered.add(d.code));
       await r.start();
       expect(r.state, VisibilityState.visible);
       expect(r.accountOnly, isTrue);
@@ -273,9 +273,8 @@ void main() {
       expect(d.proximity, Proximity.yourDevice);
 
       final sending = s.sendTo(d, const DropRequest(text: 'to my browser'));
-      await until(() => requests.isNotEmpty);
-      await r.accept(requests.single);
-      await sending;
+      await sending; // your own devices accept without asking
+      expect(requests, isEmpty);
       expect(s.stage, SendStage.delivered);
       await until(() => delivered.isNotEmpty);
       r.dispose();

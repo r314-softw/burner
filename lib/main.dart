@@ -5,6 +5,9 @@ import 'config/firebase_config.dart';
 import 'desktop/desktop_integration.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
+import 'nearby/nearby_settings.dart';
+import 'notifications/app_notifier.dart';
+import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
 import 'services/account_service.dart';
 import 'services/app_config_service.dart';
@@ -42,6 +45,8 @@ Future<void> main(List<String> args) async {
     firestore: FirestoreClient(config, auth.idToken),
   );
   final identity = DeviceIdentity()..load();
+  final nearbySettings = NearbySettings();
+  await nearbySettings.load();
   // Android share sheet + Linux "burner file.pdf" / Open With.
   final shareIntake = ShareIntake()..start(args: args);
 
@@ -62,6 +67,9 @@ Future<void> main(List<String> args) async {
       publicToken: publicToken,
       account: account,
       appConfig: AppConfigService(FirestoreClient.anonymous(config)),
+      nearbySettings: nearbySettings,
+      notifier: createNotifier(),
+      background: createBackgroundHost(),
       shareIntake: shareIntake,
       nearby: nearby,
       radio: createNearbyRadio(),

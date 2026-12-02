@@ -577,6 +577,61 @@
   "trayStartAtLogin": "Start with Ubuntu",
   "trayQuit": "Quit Burner",
   "showInFolder": "Show in folder",
+  "stayVisible": "Stay visible",
+  "stayVisibleHint": "Keep receiving even when Burner is closed.",
+  "visibleToEveryone": "Visible to people nearby",
+  "visibleToEveryoneHint": "Anyone with Burner nearby can send to you. Off: only your own devices.",
+  "acceptAlways": "Always accept from {name}",
+  "@acceptAlways": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReceivedTitle": "Received from {name}",
+  "@notifReceivedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReceivedFiles": "{count, plural, =1{1 file saved} other{{count} files saved}}",
+  "@notifReceivedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifReceivedText": "A text note",
+  "notifReceivedFailed": "{count, plural, =1{1 file could not be saved} other{{count} files could not be saved}}",
+  "@notifReceivedFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifTapToReview": "Tap to review",
+  "backgroundTitle": "Burner is visible nearby",
+  "backgroundBody": "Ready to receive as {name}",
+  "@backgroundBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textFrom": "Text from {name}",
+  "@textFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",

@@ -66,11 +66,15 @@ class NearbyService {
   Future<void> withdrawBeacon(String beaconId) => _firestore.delete('nearby/$beaconId');
 
   /// Pending requests addressed to this account for [beaconId].
-  Future<List<Handshake>> incoming(String beaconId) async {
+  Future<List<Handshake>> incoming(String beaconId) => incomingFor({beaconId});
+
+  /// Pending requests addressed to this account for any of [beaconIds] (the
+  /// current beacon and the one it just replaced).
+  Future<List<Handshake>> incomingFor(Set<String> beaconIds) async {
     final docs = await _firestore.whereEqual('handshakes', 'toUid', _user.uid, limit: 50);
     return [
       for (final d in docs)
-        if (d.data['beaconId'] == beaconId) Handshake.fromMap(d.id, d.data),
+        if (beaconIds.contains(d.data['beaconId'])) Handshake.fromMap(d.id, d.data),
     ]
         .where((h) => !h.isExpired && h.status != HandshakeStatus.cancelled)
         .toList()

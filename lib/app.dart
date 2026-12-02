@@ -6,6 +6,9 @@ import 'desktop/desktop_integration.dart';
 import 'l10n/app_localizations.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
+import 'nearby/nearby_settings.dart';
+import 'notifications/app_notifier.dart';
+import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
 import 'services/account_service.dart';
 import 'services/app_config_service.dart';
@@ -38,6 +41,9 @@ class BurnerApp extends StatefulWidget {
     this.localeController,
     this.account,
     this.appConfig,
+    this.nearbySettings,
+    this.notifier,
+    this.background,
   });
 
   final ShareIntake shareIntake;
@@ -56,6 +62,12 @@ class BurnerApp extends StatefulWidget {
 
   /// Maintenance switch; null skips it (tests).
   final AppConfigService? appConfig;
+
+  /// Nearby preferences, notifications and the Android background service;
+  /// all optional so tests can leave them out.
+  final NearbySettings? nearbySettings;
+  final AppNotifier? notifier;
+  final BackgroundHost? background;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -89,6 +101,9 @@ class _BurnerAppState extends State<BurnerApp> {
       desktopIntegration: widget.desktop,
       account: widget.account,
       appConfig: widget.appConfig,
+      nearbySettings: widget.nearbySettings,
+      notifier: widget.notifier,
+      background: widget.background,
       child: ListenableBuilder(
         listenable: _locale,
         builder: (context, _) => MaterialApp(

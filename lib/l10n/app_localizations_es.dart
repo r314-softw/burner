@@ -930,6 +930,70 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showInFolder => 'Mostrar en la carpeta';
 
   @override
+  String get stayVisible => 'Seguir visible';
+
+  @override
+  String get stayVisibleHint => 'Sigue recibiendo aunque Burner esté cerrado.';
+
+  @override
+  String get visibleToEveryone => 'Visible para quien esté cerca';
+
+  @override
+  String get visibleToEveryoneHint =>
+      'Cualquiera con Burner cerca puede enviarte. Desactivado: solo tus dispositivos.';
+
+  @override
+  String acceptAlways(String name) {
+    return 'Aceptar siempre de $name';
+  }
+
+  @override
+  String notifReceivedTitle(String name) {
+    return 'Recibido de $name';
+  }
+
+  @override
+  String notifReceivedFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos guardados',
+      one: '1 archivo guardado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifReceivedText => 'Una nota de texto';
+
+  @override
+  String notifReceivedFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pudieron guardar $count archivos',
+      one: 'No se pudo guardar 1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifTapToReview => 'Toca para revisar';
+
+  @override
+  String get backgroundTitle => 'Burner está visible cerca';
+
+  @override
+  String backgroundBody(String name) {
+    return 'Listo para recibir como $name';
+  }
+
+  @override
+  String textFrom(String name) {
+    return 'Texto de $name';
+  }
+
+  @override
   String get windowMinimize => 'Minimizar';
 
   @override

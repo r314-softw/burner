@@ -3,8 +3,9 @@ import 'package:flutter/material.dart';
 
 import '../../nearby/handshake.dart';
 import '../../nearby/nearby_controllers.dart';
+import '../../nearby/nearby_inbox.dart';
 import '../../nearby/nearby_radio.dart';
-import '../../util/format.dart';
+import '../../nearby/nearby_settings.dart';
 import '../locale_controller.dart';
 import '../theme.dart';
 import '../widgets/ui_kit.dart';
@@ -157,9 +158,13 @@ class _Visible extends StatelessWidget {
               label: Text(l.turnOnBluetooth),
             ),
           ],
-          if (until != null) ...[
+          if (until != null && !(receiver.settings?.stayVisible ?? false)) ...[
             const SizedBox(height: Space.sm),
             Countdown(until: until, style: t.bodySmall?.copyWith(color: c.textFaint)),
+          ],
+          if (receiver.settings != null) ...[
+            const SizedBox(height: Space.sm),
+            _VisibilityOptions(receiver: receiver, settings: receiver.settings!),
           ],
           const SizedBox(height: Space.md),
           OutlinedButton.icon(
@@ -174,6 +179,50 @@ class _Visible extends StatelessWidget {
       }
       return Row(children: [radar, const SizedBox(width: Space.xl), Expanded(child: info)]);
     });
+  }
+}
+
+/// "Stay visible" and "Visible to people nearby" switches.
+class _VisibilityOptions extends StatelessWidget {
+  const _VisibilityOptions({required this.receiver, required this.settings});
+
+  final NearbyReceiver receiver;
+  final NearbySettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => Column(
+        children: [
+          SwitchListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.stayVisible, style: t.titleSmall),
+            subtitle: Text(l.stayVisibleHint, style: t.bodySmall?.copyWith(color: c.textMuted)),
+            value: settings.stayVisible,
+            onChanged: (v) async {
+              await settings.setStayVisible(v);
+              await receiver.restart();
+            },
+          ),
+          SwitchListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            title: Text(l.visibleToEveryone, style: t.titleSmall),
+            subtitle: Text(l.visibleToEveryoneHint, style: t.bodySmall?.copyWith(color: c.textMuted)),
+            value: settings.everyone,
+            onChanged: (v) async {
+              await settings.setEveryone(v);
+              await receiver.restart();
+            },
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -244,9 +293,9 @@ class _DeviceNameButton extends StatelessWidget {
   }
 }
 
-/// Asks the user whether to accept [h]. Returns true to accept.
-Future<bool?> showIncomingRequest(BuildContext context, Handshake h) {
-  return showGeneralDialog<bool>(
+/// Asks the user whether to accept [h].
+Future<RequestAnswer?> showIncomingRequest(BuildContext context, Handshake h) {
+  return showGeneralDialog<RequestAnswer>(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.black54,
@@ -262,13 +311,9 @@ Future<bool?> showIncomingRequest(BuildContext context, Handshake h) {
       final t = Theme.of(context).textTheme;
       final c = BurnerColors.of(context);
       final l = context.l10n;
-      final what = [
-        if (h.fileCount > 0) l.filesWithSize(h.fileCount, formatBytes(h.totalBytes)),
-        if (h.hasText) l.aTextNote,
-      ];
       return AlertDialog(
         icon: const Center(child: IconBadge(Icons.move_to_inbox_rounded, size: 56)),
-        title: Text(l.wantsToSend(h.fromName, what.length == 2 ? l.joinAnd(what[0], what[1]) : what.join())),
+        title: Text(l.wantsToSend(h.fromName, requestSummary(l, h))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -280,10 +325,18 @@ Future<bool?> showIncomingRequest(BuildContext context, Handshake h) {
           ],
         ),
         actionsAlignment: MainAxisAlignment.spaceBetween,
+        actionsOverflowAlignment: OverflowBarAlignment.end,
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.decline)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, RequestAnswer.decline),
+            child: Text(l.decline),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, RequestAnswer.acceptAndTrust),
+            child: Text(l.acceptAlways(h.fromName)),
+          ),
           FilledButton.icon(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => Navigator.pop(context, RequestAnswer.accept),
             icon: const Icon(Icons.check_rounded),
             label: Text(l.accept),
           ),
