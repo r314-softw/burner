@@ -15,6 +15,7 @@ import '../notifications/background_host.dart';
 import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
+import '../updates/update_controller.dart';
 import 'locale_controller.dart';
 
 /// Makes the app services available to the widget tree.
@@ -35,6 +36,7 @@ class ServicesScope extends InheritedWidget {
     this.nearbySettings,
     this.notifier,
     this.background,
+    this.updates,
     required super.child,
   });
 
@@ -64,6 +66,9 @@ class ServicesScope extends InheritedWidget {
 
   /// Keeps the app alive in the background (Android service).
   final BackgroundHost? background;
+
+  /// Self-update (Ubuntu and Windows); null where unsupported (tests).
+  final UpdateController? updates;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -132,5 +137,6 @@ class ServicesScope extends InheritedWidget {
       nearbySettings != oldWidget.nearbySettings ||
       notifier != oldWidget.notifier ||
       background != oldWidget.background ||
+      updates != oldWidget.updates ||
       appConfig != oldWidget.appConfig;
 }

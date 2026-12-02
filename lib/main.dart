@@ -9,7 +9,12 @@ import 'nearby/nearby_settings.dart';
 import 'notifications/app_notifier.dart';
 import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+
 import 'services/account_service.dart';
+import 'updates/update_checker.dart';
+import 'updates/update_controller.dart';
+import 'updates/update_installer.dart';
 import 'services/app_config_service.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
@@ -58,6 +63,17 @@ Future<void> main(List<String> args) async {
     Uri.base.queryParameters['p'] ?? '',
   );
 
+  final installer = createUpdateInstaller();
+  final updates = installer.platform == null
+      ? null
+      : UpdateController(
+          checker: UpdateChecker(
+            currentVersion: (await PackageInfo.fromPlatform()).version,
+            platform: installer.platform!,
+          ),
+          installer: installer,
+        );
+
   runApp(
     BurnerApp(
       config: config,
@@ -70,6 +86,7 @@ Future<void> main(List<String> args) async {
       nearbySettings: nearbySettings,
       notifier: createNotifier(),
       background: createBackgroundHost(),
+      updates: updates,
       shareIntake: shareIntake,
       nearby: nearby,
       radio: createNearbyRadio(),

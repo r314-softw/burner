@@ -22,6 +22,7 @@ import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
 import 'splash_screen.dart';
+import 'update_banner.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
 
@@ -89,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // Plug and play: be ready to receive without opening Receive first.
       if (s.nearbySettings?.stayVisible ?? false) receiver.start();
 
+      s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
 
@@ -268,6 +270,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
 
+    final body = Column(
+      children: [
+        UpdateBanner(controller: ServicesScope.of(context).updates),
+        Expanded(child: pages),
+      ],
+    );
+
     if (wide) {
       return Scaffold(
         backgroundColor: Colors.black,
@@ -306,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               // const VerticalDivider(width: 1),/
-              Expanded(child: pages),
+              Expanded(child: body),
             ],
           ),
         ),
@@ -327,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: Padding(padding: const EdgeInsets.only(top: 40), child: pages),
+        child: Padding(padding: const EdgeInsets.only(top: 40), child: body),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -385,6 +394,7 @@ class _AccountMenu extends StatelessWidget {
     final c = BurnerColors.of(context);
     final l = context.l10n;
     final locale = s.localeController;
+    final updates = s.updates;
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
@@ -453,6 +463,23 @@ class _AccountMenu extends StatelessWidget {
             ],
             child: Text(l.language),
           ),
+        if (updates != null && updates.supported) ...[
+          ListenableBuilder(
+            listenable: updates,
+            builder: (context, _) => MenuItemButton(
+              leadingIcon: const Icon(Icons.system_update_alt_rounded),
+              trailingIcon: updates.automatic ? const Icon(Icons.check_rounded) : null,
+              closeOnActivate: false,
+              onPressed: () => updates.setAutomatic(!updates.automatic),
+              child: Text(l.automaticUpdates),
+            ),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.refresh_rounded),
+            onPressed: updates.checkNow,
+            child: Text(l.checkForUpdates),
+          ),
+        ],
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
           onPressed: auth.signOut,

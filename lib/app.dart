@@ -10,6 +10,7 @@ import 'nearby/nearby_settings.dart';
 import 'notifications/app_notifier.dart';
 import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
+import 'updates/update_controller.dart';
 import 'services/account_service.dart';
 import 'services/app_config_service.dart';
 import 'services/auth_service.dart';
@@ -44,6 +45,7 @@ class BurnerApp extends StatefulWidget {
     this.nearbySettings,
     this.notifier,
     this.background,
+    this.updates,
   });
 
   final ShareIntake shareIntake;
@@ -68,6 +70,9 @@ class BurnerApp extends StatefulWidget {
   final NearbySettings? nearbySettings;
   final AppNotifier? notifier;
   final BackgroundHost? background;
+
+  /// Checks GitHub for new releases on Ubuntu and Windows.
+  final UpdateController? updates;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -104,6 +109,7 @@ class _BurnerAppState extends State<BurnerApp> {
       nearbySettings: widget.nearbySettings,
       notifier: widget.notifier,
       background: widget.background,
+      updates: widget.updates,
       child: ListenableBuilder(
         listenable: _locale,
         builder: (context, _) => MaterialApp(

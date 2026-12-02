@@ -990,6 +990,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String updateAvailable(String version) {
+    return 'Burner $version is available';
+  }
+
+  @override
+  String updateReady(String version) {
+    return 'Burner $version is ready to install';
+  }
+
+  @override
+  String updateDownloading(String version, int percent) {
+    return 'Downloading Burner $version… $percent%';
+  }
+
+  @override
+  String get updateInstalling => 'Installing the update…';
+
+  @override
+  String updateFailed(String version) {
+    return 'Could not update to $version';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateRestart => 'Update and restart';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get automaticUpdates => 'Automatic updates';
+
+  @override
+  String get checkForUpdates => 'Check for updates';
+
+  @override
   String get windowMinimize => 'Minimize';
 
   @override
