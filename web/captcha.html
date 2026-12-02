@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Peteca</title>
+  <!--
+    Bot check for the Ubuntu/Windows app (BrowserCaptchaSolver): gets a
+    reCAPTCHA Enterprise token for Firebase Auth and hands it back to the app's
+    one-off loopback server. Firebase verifies the token, not this page.
+  -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #201A17; color: #F5EDE8; font: 16px system-ui, sans-serif; }
+    main { max-width: 26rem; padding: 2rem; text-align: center; }
+    .flame { font-size: 3rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="flame">🔥</div>
+    <p id="msg"></p>
+  </main>
+  <script>
+    (function () {
+      var texts = {
+        en: { check: 'Checking you are not a bot…', done: 'Done. You can close this tab and go back to Peteca.', fail: 'The check failed. Close this tab and try again in Peteca.' },
+        es: { check: 'Comprobando que no eres un bot…', done: 'Listo. Puedes cerrar esta pestaña y volver a Peteca.', fail: 'La comprobación falló. Cierra esta pestaña y vuelve a intentarlo en Peteca.' },
+        pt: { check: 'Verificando que você não é um robô…', done: 'Pronto. Pode fechar esta aba e voltar para a Peteca.', fail: 'A verificação falhou. Feche esta aba e tente de novo na Peteca.' }
+      };
+      var lang = (navigator.language || 'en').slice(0, 2);
+      var t = texts[lang] || texts.en;
+      var msg = document.getElementById('msg');
+      var q = new URLSearchParams(location.search);
+      if (q.get('done')) { msg.textContent = t.done; return; }
+
+      var key = q.get('k') || '', action = q.get('a') || '';
+      var port = q.get('p') || '', nonce = q.get('n') || '';
+      if (!/^[\w-]{10,100}$/.test(key) || !/^[A-Za-z_\/]{1,100}$/.test(action) ||
+          !/^\d{2,5}$/.test(port) || !/^[0-9a-f]{16}$/.test(nonce)) {
+        msg.textContent = t.fail; return;
+      }
+      msg.textContent = t.check;
+      var script = document.createElement('script');
+      script.src = 'https://www.google.com/recaptcha/enterprise.js?render=' + encodeURIComponent(key);
+      script.onerror = function () { msg.textContent = t.fail; };
+      script.onload = function () {
+        grecaptcha.enterprise.ready(function () {
+          grecaptcha.enterprise.execute(key, { action: action }).then(function (token) {
+            location.replace('http://127.0.0.1:' + port + '/done?n=' + nonce +
+              '&t=' + encodeURIComponent(token));
+          }, function () { msg.textContent = t.fail; });
+        });
+      };
+      document.head.appendChild(script);
+    })();
+  </script>
+</body>
+</html>
