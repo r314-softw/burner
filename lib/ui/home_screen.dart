@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -53,6 +54,10 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _started = false;
   NearbyReceiver? _receiver;
   NearbyInbox? _inbox;
+  AppLifecycleListener? _lifecycle;
+
+  /// Web: visibility paused while the tab is hidden, to resume when shown.
+  bool _pausedInBackground = false;
   ShareIntake? _intake;
   DesktopIntegration? _desktop;
   final _subs = <StreamSubscription<Object>>[];
@@ -76,6 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
       );
       _receiver = receiver;
       receiver.addListener(_updateTray);
+      _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+      final now = WidgetsBinding.instance.lifecycleState;
+      if (now != null)
+        receiver.setForeground(
+          now == AppLifecycleState.resumed || now == AppLifecycleState.inactive,
+        );
       _inbox = NearbyInbox(
         receiver: receiver,
         settings: s.nearbySettings ?? NearbySettings(),
@@ -132,6 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _inbox?.dispose();
     _receiver?.dispose();
     _intake?.removeListener(_onShared);
+    _lifecycle?.dispose();
     _openCode.dispose();
     super.dispose();
   }
@@ -191,6 +203,26 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_intake?.pending != null) {
       _select(0);
       _desktop?.showWindow();
+    }
+  }
+
+  /// Polls for Nearby requests quickly only while Peteca is on screen (cost:
+  /// every check is a billed read; see docs/COSTS.md). A browser tab can't
+  /// receive in the background at all, so it stops being visible while hidden.
+  void _onLifecycle(AppLifecycleState state) {
+    final receiver = _receiver;
+    if (receiver == null) return;
+    final onScreen =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    receiver.setForeground(onScreen);
+    if (!kIsWeb) return;
+    if (!onScreen && receiver.state == VisibilityState.visible) {
+      _pausedInBackground = true;
+      receiver.stop();
+    } else if (onScreen && _pausedInBackground) {
+      _pausedInBackground = false;
+      receiver.start();
     }
   }
 
@@ -488,7 +520,9 @@ class _AccountMenu extends StatelessWidget {
             listenable: updates,
             builder: (context, _) => MenuItemButton(
               leadingIcon: const Icon(Icons.system_update_alt_rounded),
-              trailingIcon: updates.automatic ? const Icon(Icons.check_rounded) : null,
+              trailingIcon: updates.automatic
+                  ? const Icon(Icons.check_rounded)
+                  : null,
               closeOnActivate: false,
               onPressed: () => updates.setAutomatic(!updates.automatic),
               child: Text(l.automaticUpdates),

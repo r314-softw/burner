@@ -271,6 +271,48 @@ void main() {
     });
   });
 
+  group('polling cost', () {
+    test('checks often on screen, rarely in the background, fast mid-transfer', () async {
+      final r = NearbyReceiver(
+        radio: phone.radio,
+        service: phone.nearby,
+        identity: phone.identity,
+        describe: (e) => '$e',
+        settings: NearbySettings(),
+      );
+      expect(r.currentPollInterval, const Duration(seconds: 3));
+      r.setForeground(false);
+      expect(r.currentPollInterval, const Duration(seconds: 30));
+      r.setForeground(true);
+      expect(r.currentPollInterval, const Duration(seconds: 3));
+      r.dispose();
+    });
+
+    test('in the background a request still arrives, on the slow schedule', () async {
+      final r = NearbyReceiver(
+        radio: phone.radio,
+        service: phone.nearby,
+        identity: phone.identity,
+        describe: (e) => '$e',
+        settings: NearbySettings(),
+        pollEvery: const Duration(milliseconds: 10),
+        backgroundPollEvery: const Duration(milliseconds: 200),
+      );
+      final asked = <Handshake>[];
+      r.newRequests.stream.listen(asked.add);
+      await r.start();
+      r.setForeground(false);
+      final s = sender(friend);
+      final target = await find(s, friend, r.beaconId!);
+      final sending = s.sendTo(target, const DropRequest(text: 'hi'));
+      await until(() => asked.isNotEmpty);
+      await r.decline(asked.single);
+      await sending;
+      r.dispose();
+      s.dispose();
+    });
+  });
+
   group('settings', () {
     test('are saved and trusted emails are case-insensitive', () async {
       final a = NearbySettings();

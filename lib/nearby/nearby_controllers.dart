@@ -52,7 +52,8 @@ class NearbyReceiver extends ChangeNotifier {
     required this._identity,
     required this._describe,
     this.settings,
-    this.pollEvery = const Duration(seconds: 2),
+    this.pollEvery = const Duration(seconds: 3),
+    this.backgroundPollEvery = const Duration(seconds: 30),
     this.renewMargin = const Duration(minutes: 1),
     this.oldBeaconGrace = const Duration(seconds: 20),
   });
@@ -61,7 +62,13 @@ class NearbyReceiver extends ChangeNotifier {
   final NearbyService _service;
   final DeviceIdentity _identity;
   final ErrorDescriber _describe;
+  /// How often to check for requests while the app is on screen.
   final Duration pollEvery;
+
+  /// How often to check while the app is in the background (tray, closed
+  /// Android app). Each check is a billed Firestore read even when nothing
+  /// arrived, so this sets most of the running cost; see docs/COSTS.md.
+  final Duration backgroundPollEvery;
 
   /// Preferences: stay visible, broadcast to everyone, trusted people. Null
   /// keeps the old behaviour (visible for 10 minutes, asks every time).
@@ -144,7 +151,7 @@ class NearbyReceiver extends ChangeNotifier {
       _set(VisibilityState.unavailable);
       return;
     }
-    _poll = Timer.periodic(pollEvery, (_) => _tick());
+    _schedulePoll();
     _scheduleExpiry();
     _set(VisibilityState.visible);
   }
@@ -244,6 +251,31 @@ class NearbyReceiver extends ChangeNotifier {
     try {
       await _service.respond(h, accept: false);
     } catch (_) {}
+  }
+
+  bool _foreground = true;
+
+  /// Whether the app is on screen; the receiver checks for requests every
+  /// [pollEvery] in front and every [backgroundPollEvery] behind.
+  bool get foreground => _foreground;
+
+  void setForeground(bool value) {
+    if (value == _foreground) return;
+    _foreground = value;
+    // Coming back to the front: check right away instead of waiting.
+    if (value && _poll != null) _schedulePoll(Duration.zero);
+  }
+
+  /// Fast while the app is in front or a transfer is on its way.
+  Duration get currentPollInterval =>
+      _foreground || _accepted != null ? pollEvery : backgroundPollEvery;
+
+  void _schedulePoll([Duration? delay]) {
+    _poll?.cancel();
+    _poll = Timer(delay ?? currentPollInterval, () async {
+      await _tick();
+      if (_poll != null && _beaconId != null) _schedulePoll();
+    });
   }
 
   Future<void> _tick() async {
