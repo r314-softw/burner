@@ -135,8 +135,11 @@ service cloud.firestore {
       allow create: if signedIn()
         && beaconId.matches('^[0-9a-f]{24}$')
         && request.resource.data.keys().hasOnly(
-             ['ownerUid', 'ownerEmail', 'deviceName', 'platform', 'createdAt', 'expiresAt'])
+             ['ownerUid', 'ownerEmail', 'deviceName', 'platform', 'createdAt', 'expiresAt',
+              'deviceId'])
         && request.resource.data.ownerUid == request.auth.uid
+        // Names this device's pushTokens doc, so a request can also be pushed.
+        && request.resource.data.get('deviceId', 'xxxxxxxxxxxxxxxxxxxx').matches('^[A-Za-z0-9]{20}$')
         // Shown to senders: must be the owner's real, token-verified email.
         && request.resource.data.ownerEmail == request.auth.token.email
         && request.resource.data.deviceName is string
@@ -182,8 +185,11 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(
              ['beaconId', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'nonce',
               'fileCount', 'totalBytes', 'hasText', 'status', 'dropCode',
-              'createdAt', 'expiresAt'])
+              'createdAt', 'expiresAt', 'files'])
         && request.resource.data.fromUid == request.auth.uid
+        // Name, type and size of each file, for the receiver's preview.
+        && request.resource.data.get('files', []) is list
+        && request.resource.data.get('files', []).size() <= 20
         && request.resource.data.fromEmail == request.auth.token.email
         && request.resource.data.fromName is string
         && request.resource.data.fromName.size() > 0
@@ -227,6 +233,28 @@ service cloud.firestore {
         );
 
       allow delete: if isSender() || isReceiver();
+    }
+
+    // pushTokens/{deviceId}: an Android device's FCM token, so the
+    // pushNearbyRequest function (functions/index.js) can push a Nearby
+    // request to it. Only the owner reads or writes it; the function reads it
+    // with admin rights. Keep in sync with PushService in lib/push.
+    match /pushTokens/{deviceId} {
+      function validToken() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ownerUid', 'token', 'platform', 'updatedAt'])
+          && d.ownerUid == request.auth.uid
+          && d.token is string
+          && d.token.size() > 0
+          && d.token.size() <= 4096
+          && d.platform == 'android'
+          && d.updatedAt == request.time;
+      }
+
+      allow get, delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
+      allow create: if signedIn() && deviceId.matches('^[A-Za-z0-9]{20}$') && validToken();
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid && validToken();
     }
 
     // users/{uid}: self-reported usage counters, the terms-of-use acceptance
