@@ -826,6 +826,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get errTooManyAttempts => 'Muitas tentativas. Tente mais tarde.';
 
   @override
+  String get errBotCheck =>
+      'Não conseguimos confirmar que você não é um robô. Tente de novo.';
+
+  @override
   String get errUserDisabled => 'Esta conta foi desativada.';
 
   @override

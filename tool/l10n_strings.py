@@ -528,6 +528,11 @@ STRINGS = {
         "O login com e-mail e senha está desativado no console do Firebase.",
     ),
     "errTooManyAttempts": ("Too many attempts. Try again later.", "Demasiados intentos. Inténtalo más tarde.", "Muitas tentativas. Tente mais tarde."),
+    "errBotCheck": (
+        "We couldn't confirm you're not a bot. Try again.",
+        "No pudimos confirmar que no eres un bot. Inténtalo de nuevo.",
+        "Não conseguimos confirmar que você não é um robô. Tente de novo.",
+    ),
     "errUserDisabled": ("This account has been disabled.", "Esta cuenta está desactivada.", "Esta conta foi desativada."),
     "errPermissionDenied": (
         "Permission denied. Check that the Firebase rules are deployed.",

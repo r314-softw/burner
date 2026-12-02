@@ -521,6 +521,7 @@
   "errInvalidEmail": "That email address is not valid.",
   "errSignInDisabled": "Email/password sign-in is disabled in the Firebase console.",
   "errTooManyAttempts": "Too many attempts. Try again later.",
+  "errBotCheck": "We couldn't confirm you're not a bot. Try again.",
   "errUserDisabled": "This account has been disabled.",
   "errPermissionDenied": "Permission denied. Check that the Firebase rules are deployed.",
   "errNotFound": "Not found. The code may be wrong, expired or already burned.",

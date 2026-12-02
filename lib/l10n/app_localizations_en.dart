@@ -824,6 +824,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errTooManyAttempts => 'Too many attempts. Try again later.';
 
   @override
+  String get errBotCheck =>
+      'We couldn\'t confirm you\'re not a bot. Try again.';
+
+  @override
   String get errUserDisabled => 'This account has been disabled.';
 
   @override

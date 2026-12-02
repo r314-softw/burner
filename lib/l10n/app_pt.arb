@@ -215,6 +215,7 @@
   "errInvalidEmail": "Esse e-mail não é válido.",
   "errSignInDisabled": "O login com e-mail e senha está desativado no console do Firebase.",
   "errTooManyAttempts": "Muitas tentativas. Tente mais tarde.",
+  "errBotCheck": "Não conseguimos confirmar que você não é um robô. Tente de novo.",
   "errUserDisabled": "Esta conta foi desativada.",
   "errPermissionDenied": "Permissão negada. Verifique se as regras do Firebase foram publicadas.",
   "errNotFound": "Não encontrado. O código pode estar errado, ter expirado ou já ter queimado.",

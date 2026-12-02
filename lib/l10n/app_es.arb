@@ -215,6 +215,7 @@
   "errInvalidEmail": "Ese correo no es válido.",
   "errSignInDisabled": "El inicio de sesión con correo y contraseña está desactivado en la consola de Firebase.",
   "errTooManyAttempts": "Demasiados intentos. Inténtalo más tarde.",
+  "errBotCheck": "No pudimos confirmar que no eres un bot. Inténtalo de nuevo.",
   "errUserDisabled": "Esta cuenta está desactivada.",
   "errPermissionDenied": "Permiso denegado. Comprueba que las reglas de Firebase estén desplegadas.",
   "errNotFound": "No encontrado. El código puede ser incorrecto, haber caducado o ya haberse quemado.",

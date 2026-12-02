@@ -1390,6 +1390,12 @@ abstract class AppLocalizations {
   /// **'Too many attempts. Try again later.'**
   String get errTooManyAttempts;
 
+  /// No description provided for @errBotCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm you\'re not a bot. Try again.'**
+  String get errBotCheck;
+
   /// No description provided for @errUserDisabled.
   ///
   /// In en, this message translates to:

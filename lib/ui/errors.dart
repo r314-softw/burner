@@ -66,6 +66,7 @@ String describeError(Object error, [AppLocalizations? l]) {
         return l.errNotSignedIn;
     }
     if (error.code.startsWith('WEAK_PASSWORD')) return l.errWeakPassword;
+    if (error.code.contains('RECAPTCHA')) return l.errBotCheck;
     return error.message;
   }
   if (_isNetwork(error)) return l.errNetwork;

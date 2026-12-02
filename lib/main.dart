@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'app.dart';
+import 'auth/bot_check.dart';
+import 'auth/captcha_solver.dart';
 import 'config/firebase_config.dart';
 import 'desktop/desktop_integration.dart';
 import 'desktop/window_frame.dart';
@@ -39,7 +41,10 @@ Future<void> main(List<String> args) async {
   // Ubuntu/Windows: one fixed window size.
   await DesktopWindow.lockSize();
 
-  final auth = AuthService(config);
+  final auth = AuthService(
+    config,
+    botCheck: BotCheck(config, solver: createCaptchaSolver(config)),
+  );
   final account = AccountService(
     auth: auth,
     firestore: FirestoreClient(config, auth.idToken),
