@@ -512,6 +512,11 @@ class _DropZone extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     final l = context.l10n;
+    // The user's own per-file limit (free 25 MB, paid/dev 100 MB); the hard
+    // limit until the profile has loaded.
+    final tier = ServicesScope.of(context).account?.cached?.tier;
+    final maxBytes = tier?.policy.maxFileBytes ?? DropLimits.maxFileBytes;
+    final maxMb = maxBytes ~/ (1024 * 1024);
     return DashedBorder(
       color: dragging ? c.accentStrong : c.accentStrong.withAlpha(135),
       strokeWidth: dragging ? 3 : 0.9,
@@ -568,7 +573,7 @@ class _DropZone extends StatelessWidget {
             if (!dragging) ...[
               const SizedBox(height: Space.xs),
               Text(
-                isMobile ? l.dropZoneHintMobile : l.dropZoneHintDesktop,
+                isMobile ? l.dropZoneHintMobile(maxMb) : l.dropZoneHintDesktop(maxMb),
                 style: t.bodySmall?.copyWith(color: c.textMuted),
                 textAlign: TextAlign.center,
               ),

@@ -499,14 +499,14 @@ abstract class AppLocalizations {
   /// No description provided for @dropZoneHintMobile.
   ///
   /// In en, this message translates to:
-  /// **'Up to 100 MB each · or Share → Peteca from any app'**
-  String get dropZoneHintMobile;
+  /// **'Up to {mb} MB each · or Share → Peteca from any app'**
+  String dropZoneHintMobile(int mb);
 
   /// No description provided for @dropZoneHintDesktop.
   ///
   /// In en, this message translates to:
-  /// **'or browse · up to 100 MB each'**
-  String get dropZoneHintDesktop;
+  /// **'or browse · up to {mb} MB each'**
+  String dropZoneHintDesktop(int mb);
 
   /// No description provided for @browseFiles.
   ///
@@ -1965,6 +1965,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That\'s too long. Keep it under {max} characters.'**
   String errTicketTooLong(int max);
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes your account, your drops and their files, and your support tickets. It can\'t be undone. Enter your password to confirm.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
 
   /// No description provided for @windowMinimize.
   ///

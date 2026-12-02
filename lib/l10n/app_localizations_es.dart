@@ -256,11 +256,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dropZoneDesktop => 'Arrastra archivos aquí';
 
   @override
-  String get dropZoneHintMobile =>
-      'Hasta 100 MB cada uno · o Compartir → Peteca desde cualquier app';
+  String dropZoneHintMobile(int mb) {
+    return 'Hasta $mb MB cada uno · o Compartir → Peteca desde cualquier app';
+  }
 
   @override
-  String get dropZoneHintDesktop => 'o busca · hasta 100 MB cada uno';
+  String dropZoneHintDesktop(int mb) {
+    return 'o busca · hasta $mb MB cada uno';
+  }
 
   @override
   String get browseFiles => 'Buscar archivos';
@@ -1181,6 +1184,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String errTicketTooLong(int max) {
     return 'Es demasiado largo. Usa menos de $max caracteres.';
   }
+
+  @override
+  String get deleteAccount => 'Eliminar cuenta';
+
+  @override
+  String get deleteAccountTitle => '¿Eliminar tu cuenta?';
+
+  @override
+  String get deleteAccountBody =>
+      'Esto elimina para siempre tu cuenta, tus envíos y sus archivos, y tus tickets de soporte. No se puede deshacer. Escribe tu contraseña para confirmar.';
+
+  @override
+  String get accountDeleted => 'Tu cuenta fue eliminada.';
 
   @override
   String get windowMinimize => 'Minimizar';

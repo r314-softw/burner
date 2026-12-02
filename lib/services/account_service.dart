@@ -141,6 +141,10 @@ class AccountService {
 
   String get _uid => _auth.user!.uid;
 
+  /// The profile last loaded for the signed-in user, if any (no network).
+  AccountProfile? get cached =>
+      _cachedUid == _auth.user?.uid ? _cached : null;
+
   /// The profile, cached per user. Pass [refresh] to read it again.
   Future<AccountProfile> load({bool refresh = false}) async {
     final uid = _uid;

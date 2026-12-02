@@ -255,11 +255,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dropZoneDesktop => 'Drag files here';
 
   @override
-  String get dropZoneHintMobile =>
-      'Up to 100 MB each · or Share → Peteca from any app';
+  String dropZoneHintMobile(int mb) {
+    return 'Up to $mb MB each · or Share → Peteca from any app';
+  }
 
   @override
-  String get dropZoneHintDesktop => 'or browse · up to 100 MB each';
+  String dropZoneHintDesktop(int mb) {
+    return 'or browse · up to $mb MB each';
+  }
 
   @override
   String get browseFiles => 'Browse files';
@@ -1177,6 +1180,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String errTicketTooLong(int max) {
     return 'That\'s too long. Keep it under $max characters.';
   }
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'This permanently deletes your account, your drops and their files, and your support tickets. It can\'t be undone. Enter your password to confirm.';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
 
   @override
   String get windowMinimize => 'Minimize';

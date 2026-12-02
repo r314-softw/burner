@@ -125,8 +125,22 @@
   "dropZoneRelease": "Release to add",
   "dropZoneMobile": "Choose files to send",
   "dropZoneDesktop": "Drag files here",
-  "dropZoneHintMobile": "Up to 100 MB each · or Share → Peteca from any app",
-  "dropZoneHintDesktop": "or browse · up to 100 MB each",
+  "dropZoneHintMobile": "Up to {mb} MB each · or Share → Peteca from any app",
+  "@dropZoneHintMobile": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "dropZoneHintDesktop": "or browse · up to {mb} MB each",
+  "@dropZoneHintDesktop": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
   "browseFiles": "Browse files",
   "filesSummary": "{count, plural, =1{1 file} other{{count} files}} · {size}",
   "@filesSummary": {
@@ -755,6 +769,10 @@
       }
     }
   },
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This permanently deletes your account, your drops and their files, and your support tickets. It can't be undone. Enter your password to confirm.",
+  "accountDeleted": "Your account was deleted.",
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",
