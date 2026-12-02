@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../util/file_kind.dart';
 import '../theme.dart';
 
 /// Surface card with the design-system border and radius.
@@ -936,20 +937,14 @@ class _DashPainter extends CustomPainter {
 }
 
 /// Icon for a file, picked from its MIME type / extension.
-IconData fileIcon(String name, String contentType) {
-  if (contentType.startsWith('image/')) return Icons.image_outlined;
-  if (contentType.startsWith('video/')) return Icons.movie_outlined;
-  if (contentType.startsWith('audio/')) return Icons.audiotrack_outlined;
-  if (contentType == 'application/pdf') return Icons.picture_as_pdf_outlined;
-  if (contentType.contains('zip') ||
-      contentType.contains('tar') ||
-      contentType.contains('gzip')) {
-    return Icons.folder_zip_outlined;
-  }
-  if (contentType.startsWith('text/') || contentType.contains('json')) {
-    return Icons.description_outlined;
-  }
-  if (name.endsWith('.apk') || name.endsWith('.deb'))
-    return Icons.install_desktop_outlined;
-  return Icons.insert_drive_file_outlined;
-}
+IconData fileIcon(String name, String contentType) =>
+    switch (FileKind.of(name, contentType)) {
+      FileKind.image => Icons.image_outlined,
+      FileKind.video => Icons.movie_outlined,
+      FileKind.audio => Icons.audiotrack_outlined,
+      FileKind.pdf => Icons.picture_as_pdf_outlined,
+      FileKind.archive => Icons.folder_zip_outlined,
+      FileKind.text => Icons.description_outlined,
+      FileKind.installer => Icons.install_desktop_outlined,
+      FileKind.other => Icons.insert_drive_file_outlined,
+    };

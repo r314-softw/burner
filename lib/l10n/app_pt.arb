@@ -256,6 +256,8 @@
   "notifReceivedText": "Uma nota de texto",
   "notifReceivedFailed": "{count, plural, =1{Não foi possível salvar 1 arquivo} other{Não foi possível salvar {count} arquivos}}",
   "notifTapToReview": "Toque para revisar",
+  "notifCheckCode": "Código {code} · toque para revisar",
+  "andMoreFiles": "{count, plural, =1{e mais 1 arquivo} other{e mais {count} arquivos}}",
   "backgroundTitle": "A Peteca está visível por perto",
   "backgroundBody": "Pronto para receber como {name}",
   "textFrom": "Texto de {name}",

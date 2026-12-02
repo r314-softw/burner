@@ -631,6 +631,22 @@
     }
   },
   "notifTapToReview": "Tap to review",
+  "notifCheckCode": "Code {code} · tap to review",
+  "@notifCheckCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "andMoreFiles": "{count, plural, =1{and 1 more file} other{and {count} more files}}",
+  "@andMoreFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "backgroundTitle": "Peteca is visible nearby",
   "backgroundBody": "Ready to receive as {name}",
   "@backgroundBody": {

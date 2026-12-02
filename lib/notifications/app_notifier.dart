@@ -20,6 +20,9 @@ class AppNotification {
     this.buttons = const [],
     this.payload = '',
     this.ongoing = false,
+    this.lines = const [],
+    this.urgent = false,
+    this.timeout,
   });
 
   /// Showing a notification with the same id replaces it.
@@ -33,6 +36,16 @@ class AppNotification {
 
   /// Stays until dismissed by the app (not used for transfers).
   final bool ongoing;
+
+  /// Extra lines under the body, e.g. one per file of a request.
+  final List<String> lines;
+
+  /// Needs an answer now: pops up over other apps (Android full-screen /
+  /// heads-up, Ubuntu critical urgency that stays until answered).
+  final bool urgent;
+
+  /// Removed after this long (a request expires).
+  final Duration? timeout;
 }
 
 /// The user tapped a notification ([buttonId] empty) or one of its buttons.

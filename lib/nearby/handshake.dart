@@ -72,6 +72,32 @@ class NearbyDevice {
 
 enum Proximity { veryClose, close, inRange, yourDevice }
 
+/// One file of a send request, shown to the receiver before accepting.
+class RequestFile {
+  const RequestFile({required this.name, required this.type, required this.size});
+
+  /// Longest name kept in the request (the drop keeps the full one).
+  static const maxName = 80;
+
+  final String name;
+
+  /// MIME type, e.g. `image/jpeg`.
+  final String type;
+  final int size;
+
+  Map<String, Object?> toMap() => {
+        'name': name.length > maxName ? name.substring(0, maxName) : name,
+        'type': type.length > 60 ? type.substring(0, 60) : type,
+        'size': size,
+      };
+
+  factory RequestFile.fromMap(Map<String, dynamic> map) => RequestFile(
+        name: map['name'] as String? ?? '',
+        type: map['type'] as String? ?? '',
+        size: (map['size'] as num?)?.toInt() ?? 0,
+      );
+}
+
 enum HandshakeStatus { pending, accepted, declined, delivered, cancelled }
 
 /// A send request from one device to a visible one: `handshakes/{id}`.
@@ -95,6 +121,7 @@ class Handshake {
     required this.status,
     required this.dropCode,
     required this.expiresAt,
+    this.files = const [],
   });
 
   final String id;
@@ -112,6 +139,9 @@ class Handshake {
   /// The drop code, set when [status] is [HandshakeStatus.delivered].
   final String dropCode;
   final DateTime expiresAt;
+
+  /// Name, type and size of each file (older senders leave it empty).
+  final List<RequestFile> files;
 
   bool get isExpired => !DateTime.now().isBefore(expiresAt);
 
@@ -155,6 +185,10 @@ class Handshake {
       status: HandshakeStatus.values.asNameMap()[map['status']] ?? HandshakeStatus.cancelled,
       dropCode: map['dropCode'] as String? ?? '',
       expiresAt: map['expiresAt'] as DateTime? ?? DateTime.now(),
+      files: [
+        for (final f in map['files'] as List? ?? const [])
+          if (f is Map) RequestFile.fromMap(Map<String, dynamic>.from(f)),
+      ],
     );
   }
 }

@@ -986,6 +986,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifTapToReview => 'Tap to review';
 
   @override
+  String notifCheckCode(String code) {
+    return 'Code $code · tap to review';
+  }
+
+  @override
+  String andMoreFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'and $count more files',
+      one: 'and 1 more file',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get backgroundTitle => 'Peteca is visible nearby';
 
   @override

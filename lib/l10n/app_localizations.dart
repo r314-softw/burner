@@ -1636,6 +1636,18 @@ abstract class AppLocalizations {
   /// **'Tap to review'**
   String get notifTapToReview;
 
+  /// No description provided for @notifCheckCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code {code} · tap to review'**
+  String notifCheckCode(String code);
+
+  /// No description provided for @andMoreFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more file} other{and {count} more files}}'**
+  String andMoreFiles(int count);
+
   /// No description provided for @backgroundTitle.
   ///
   /// In en, this message translates to:

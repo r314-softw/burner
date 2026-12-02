@@ -7,6 +7,7 @@ import '../../nearby/nearby_inbox.dart';
 import '../../nearby/nearby_radio.dart';
 import '../../nearby/nearby_settings.dart';
 import '../locale_controller.dart';
+import '../../util/format.dart';
 import '../theme.dart';
 import '../widgets/ui_kit.dart';
 import 'nearby_widgets.dart';
@@ -318,6 +319,10 @@ Future<RequestAnswer?> showIncomingRequest(BuildContext context, Handshake h) {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(h.fromEmail, style: t.bodyMedium?.copyWith(color: c.textMuted), textAlign: TextAlign.center),
+            if (h.files.isNotEmpty || h.hasText) ...[
+              const SizedBox(height: Space.lg),
+              RequestPreview(handshake: h),
+            ],
             const SizedBox(height: Space.xl),
             VerificationCode(code: h.verificationCode),
             const SizedBox(height: Space.lg),
@@ -344,4 +349,59 @@ Future<RequestAnswer?> showIncomingRequest(BuildContext context, Handshake h) {
       );
     },
   );
+}
+
+/// What a request carries, before accepting: one row per file with its type
+/// icon, name and size (the first few), and the text note.
+class RequestPreview extends StatelessWidget {
+  const RequestPreview({super.key, required this.handshake, this.max = 4});
+
+  final Handshake handshake;
+  final int max;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    final l = context.l10n;
+    final files = handshake.files;
+    Widget row(IconData icon, String name, String? size) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.xs),
+          child: Row(
+            children: [
+              IconBadge(icon, size: 28, tone: PillTone.neutral),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Text(name, style: t.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+              if (size != null) ...[
+                const SizedBox(width: Space.sm),
+                Text(size, style: t.bodySmall?.copyWith(color: c.textMuted)),
+              ],
+            ],
+          ),
+        );
+    return Container(
+      constraints: const BoxConstraints(maxWidth: 360),
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+      decoration: BoxDecoration(
+        color: c.surfaceSunken,
+        borderRadius: BorderRadius.circular(Radii.md),
+        border: Border.all(color: c.border),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final f in files.take(max)) row(fileIcon(f.name, f.type), f.name, formatBytes(f.size)),
+          if (files.length > max)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.xs),
+              child: Text(l.andMoreFiles(files.length - max), style: t.bodySmall?.copyWith(color: c.textMuted)),
+            ),
+          if (handshake.hasText) row(Icons.notes_rounded, l.aTextNote, null),
+        ],
+      ),
+    );
+  }
 }

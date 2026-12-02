@@ -256,6 +256,8 @@
   "notifReceivedText": "Una nota de texto",
   "notifReceivedFailed": "{count, plural, =1{No se pudo guardar 1 archivo} other{No se pudieron guardar {count} archivos}}",
   "notifTapToReview": "Toca para revisar",
+  "notifCheckCode": "Código {code} · toca para revisar",
+  "andMoreFiles": "{count, plural, =1{y 1 archivo más} other{y {count} archivos más}}",
   "backgroundTitle": "Peteca está visible cerca",
   "backgroundBody": "Listo para recibir como {name}",
   "textFrom": "Texto de {name}",

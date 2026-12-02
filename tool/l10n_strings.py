@@ -661,6 +661,18 @@ STRINGS = {
         {"count": I},
     ),
     "notifTapToReview": ("Tap to review", "Toca para revisar", "Toque para revisar"),
+    "notifCheckCode": (
+        "Code {code} · tap to review",
+        "Código {code} · toca para revisar",
+        "Código {code} · toque para revisar",
+        {"code": S},
+    ),
+    "andMoreFiles": (
+        "{count, plural, =1{and 1 more file} other{and {count} more files}}",
+        "{count, plural, =1{y 1 archivo más} other{y {count} archivos más}}",
+        "{count, plural, =1{e mais 1 arquivo} other{e mais {count} arquivos}}",
+        {"count": I},
+    ),
     "backgroundTitle": ("Peteca is visible nearby", "Peteca está visible cerca", "A Peteca está visível por perto"),
     "backgroundBody": (
         "Ready to receive as {name}",

@@ -35,19 +35,28 @@ class LinuxNotifier implements AppNotifier {
     final args = [
       '--app-name=Peteca',
       '--icon=burner',
-      '--urgency=normal',
+      // Critical stays on screen until answered (GNOME), like a dialog.
+      '--urgency=${n.urgent ? 'critical' : 'normal'}',
+      if (n.timeout != null && !n.urgent) '--expire-time=${n.timeout!.inMilliseconds}',
       if (withActions) ...[
         '--wait',
         '--action=default=Open',
         for (final b in n.buttons) '--action=${b.id}=${b.label}',
       ],
       n.title,
-      n.body,
+      [n.body, ...n.lines].join('\n'),
     ];
     await _stop(n.id);
+
     try {
       final process = await Process.start('notify-send', args);
       _running[n.id] = process;
+      final timeout = n.timeout;
+      if (timeout != null) {
+        Timer(timeout, () {
+          if (_running[n.id] == process) _stop(n.id);
+        });
+      }
       if (!withActions) return;
       final out = await process.stdout.transform(utf8.decoder).join();
       if (_running[n.id] != process) return; // replaced or cancelled

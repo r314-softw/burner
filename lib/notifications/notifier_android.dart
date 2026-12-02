@@ -39,6 +39,9 @@ class AndroidNotifier implements AppNotifier {
         'title': n.title,
         'body': n.body,
         'payload': n.payload,
+        'lines': n.lines,
+        'urgent': n.urgent,
+        'timeoutMs': n.timeout?.inMilliseconds ?? 0,
         'buttons': [
           for (final b in n.buttons) {'id': b.id, 'label': b.label},
         ],
