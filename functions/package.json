@@ -1,0 +1,13 @@
+{
+  "name": "peteca-functions",
+  "private": true,
+  "description": "The one server-side piece of Peteca: an FCM push for Nearby requests.",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}

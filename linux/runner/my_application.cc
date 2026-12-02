@@ -1,9 +1,6 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
-#ifdef GDK_WINDOWING_X11
-#include <gdk/gdkx.h>
-#endif
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -15,7 +12,19 @@ struct _MyApplication {
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Called when first Flutter frame received.
+// True when launched with --hidden (the "start with Ubuntu" autostart entry):
+// Peteca starts in the top bar and the window stays hidden until opened from
+// the tray menu (lib/desktop/desktop_integration_linux.dart).
+static gboolean start_hidden(MyApplication* self) {
+  if (self->dart_entrypoint_arguments == nullptr) return FALSE;
+  for (char** arg = self->dart_entrypoint_arguments; *arg != nullptr; arg++) {
+    if (g_strcmp0(*arg, "--hidden") == 0) return TRUE;
+  }
+  return FALSE;
+}
+
 static void first_frame_cb(MyApplication* self, FlView* view) {
+  if (start_hidden(self)) return;
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 
@@ -36,34 +45,24 @@ static void my_application_activate(GApplication* application) {
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // If running on Wayland assume the header bar will work (may need changing
-  // if future cases occur).
-  gboolean use_header_bar = TRUE;
-#ifdef GDK_WINDOWING_X11
+  // No native title bar: Flutter draws its own (lib/desktop/window_frame_linux.dart)
+  // with rounded corners, so the window needs an alpha channel. Without a
+  // compositor the window stays opaque and square.
+  gtk_window_set_title(window, "Peteca");
+  gtk_window_set_decorated(window, FALSE);
   GdkScreen* screen = gtk_window_get_screen(window);
-  if (GDK_IS_X11_SCREEN(screen)) {
-    const gchar* wm_name = gdk_x11_screen_get_window_manager_name(screen);
-    if (g_strcmp0(wm_name, "GNOME Shell") != 0) {
-      use_header_bar = FALSE;
-    }
-  }
-#endif
-  if (use_header_bar) {
-    GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-    gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "Burner");
-    gtk_header_bar_set_show_close_button(header_bar, TRUE);
-    gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
-  } else {
-    gtk_window_set_title(window, "Burner");
+  GdkVisual* visual = gdk_screen_get_rgba_visual(screen);
+  const gboolean transparent =
+      visual != nullptr && gdk_screen_is_composited(screen);
+  if (transparent) {
+    gtk_widget_set_visual(GTK_WIDGET(window), visual);
+    gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
   }
 
-  gtk_window_set_default_size(window, 1280, 720);
+  // Fixed-size window; keep in sync with DesktopWindow.size in
+  // lib/desktop/window_frame.dart.
+  gtk_window_set_default_size(window, 960, 680);
+  gtk_window_set_resizable(window, FALSE);
   set_window_icon(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
@@ -72,9 +71,9 @@ static void my_application_activate(GApplication* application) {
 
   FlView* view = fl_view_new(project);
   GdkRGBA background_color;
-  // Background defaults to black, override it here if necessary, e.g. #00000000
-  // for transparent.
-  gdk_rgba_parse(&background_color, "#201A17");  // brand splash colour
+  // Transparent so the rounded corners show the desktop behind the window;
+  // otherwise the brand splash colour.
+  gdk_rgba_parse(&background_color, transparent ? "#00000000" : "#201A17");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));

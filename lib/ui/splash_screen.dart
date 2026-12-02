@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
@@ -21,10 +23,10 @@ class SplashScreen extends StatelessWidget {
             BurnerFlame(size: 96),
             SizedBox(height: 16),
             Text(
-              'Burner',
+              'Peteca',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 28,
+                fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),
@@ -54,10 +56,20 @@ class BurnerFlame extends StatelessWidget {
   Widget build(BuildContext context) {
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [BurnerTheme.seed, BurnerTheme.flameBottom],
+      shaderCallback: (bounds) => LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.yellowAccent,
+          BurnerTheme.flameBottom,
+          BurnerTheme.seed,
+          // BurnerTheme.flamePallet4,
+          BurnerTheme.flamePallet4.withAlpha(150),
+          // BurnerTheme.seed,
+          // Colors.purple,
+          // Colors.red,
+          // BurnerTheme.flamePallet4,
+        ],
       ).createShader(bounds),
       child: Icon(Icons.local_fire_department, size: size),
     );

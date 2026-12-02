@@ -44,7 +44,10 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Burner: real Firebase config (use config/firebase.env.example.json as template)
+# Peteca: real Firebase config (use config/firebase.env.example.json as template)
 config/firebase.env.json
 .firebase/
 firebase-debug.log
+
+# Cloud Functions dependencies
+functions/node_modules/

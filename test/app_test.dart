@@ -15,6 +15,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'support/fakes.dart';
+
 const config = FirebaseConfig(apiKey: 'k', projectId: 'p', storageBucket: 'b');
 
 final client = MockClient((request) async {
@@ -52,9 +54,23 @@ Future<AuthService> pumpApp(WidgetTester tester, Size size, {bool signIn = true}
     await auth.restore();
     if (signIn) await auth.signIn('me@example.com', 'secret1');
   });
-  await tester.pumpWidget(BurnerApp(config: config, auth: auth, drops: drops));
+  await tester.pumpWidget(_app(auth, drops));
   await tester.pump();
   return auth;
+}
+
+BurnerApp _app(AuthService auth, DropService drops, {String? publicToken}) {
+  final x = appExtras(config, auth, client);
+  return BurnerApp(
+    config: config,
+    auth: auth,
+    drops: drops,
+    publicToken: publicToken,
+    shareIntake: x.shareIntake,
+    nearby: x.nearby,
+    radio: x.radio,
+    identity: x.identity,
+  );
 }
 
 void main() {
@@ -76,12 +92,7 @@ void main() {
       publicFirestore: FirestoreClient.anonymous(config, client: client),
       publicStorage: StorageClient.anonymous(config, client: client),
     );
-    await tester.pumpWidget(BurnerApp(
-      config: config,
-      auth: auth,
-      drops: drops,
-      publicToken: 'a' * 24,
-    ));
+    await tester.pumpWidget(_app(auth, drops, publicToken: 'a' * 24));
     expect(find.byType(PublicReceiveScreen), findsOneWidget);
     expect(find.byType(AuthScreen), findsNothing);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -94,7 +105,7 @@ void main() {
     await pumpApp(tester, const Size(400, 800));
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
-    expect(find.text('Pick files to send').evaluate().isNotEmpty ||
+    expect(find.text('Choose files to send').evaluate().isNotEmpty ||
         find.text('Drag files here').evaluate().isNotEmpty, isTrue);
   });
 
@@ -114,9 +125,9 @@ void main() {
       publicFirestore: FirestoreClient.anonymous(config, client: client),
       publicStorage: StorageClient.anonymous(config, client: client),
     );
-    await tester.pumpWidget(BurnerApp(config: config, auth: auth, drops: drops));
+    await tester.pumpWidget(_app(auth, drops));
     expect(find.byType(SplashScreen), findsOneWidget);
-    expect(find.text('Burner'), findsOneWidget);
+    expect(find.text('Peteca'), findsOneWidget);
     await tester.runAsync(auth.restore);
     await tester.pump();
     expect(find.byType(AuthScreen), findsOneWidget);
@@ -126,4 +137,14 @@ void main() {
     await tester.pumpWidget(const SetupRequiredApp());
     expect(find.text('Firebase is not configured'), findsOneWidget);
   });
+
+  for (final (code, signIn) in [('es', 'Iniciar sesión'), ('pt', 'Entrar')]) {
+    testWidgets('sign-in screen is translated ($code)', (tester) async {
+      tester.platformDispatcher.localesTestValue = [Locale(code)];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      await pumpApp(tester, const Size(400, 800), signIn: false);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(signIn), findsWidgets);
+    });
+  }
 }

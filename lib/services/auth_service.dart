@@ -85,6 +85,26 @@ class AuthService extends ChangeNotifier {
     );
   }
 
+  /// Signs in again with [password]: Firebase only deletes an account after a
+  /// recent sign-in.
+  Future<void> reauthenticate(String password) {
+    final email = _user?.email;
+    if (email == null) {
+      throw const FirebaseRestException('NOT_SIGNED_IN', 'You are not signed in.');
+    }
+    return signIn(email, password);
+  }
+
+  /// Deletes the Firebase account itself, then signs out. Delete the user's
+  /// data first (see AccountDeletion): afterwards the rules no longer let them.
+  Future<void> deleteAccount() async {
+    await _postJson(
+      Uri.parse('$_identityBase/accounts:delete?key=${_config.apiKey}'),
+      {'idToken': await idToken()},
+    );
+    await signOut();
+  }
+
   Future<void> signOut() async {
     _user = null;
     _idToken = null;

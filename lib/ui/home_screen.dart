@@ -1,16 +1,42 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../config/features.dart';
+import '../desktop/desktop_integration.dart';
+import '../nearby/incoming_transfer.dart';
+import '../nearby/nearby_controllers.dart';
+import '../nearby/nearby_inbox.dart';
+import '../nearby/nearby_settings.dart';
+import '../notifications/app_notifier.dart';
+import '../notifications/background_host.dart';
+import '../services/file_revealer.dart';
+import '../services/file_saver.dart';
+import '../services/share_intake.dart';
+import 'errors.dart';
 import 'history_page.dart';
+import 'locale_controller.dart';
+import 'nearby/visibility_card.dart';
 import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
+import 'delete_account_dialog.dart';
+import 'help_page.dart';
+import 'paywall_sheet.dart';
 import 'splash_screen.dart';
+import 'update_banner.dart';
 import 'theme.dart';
+import 'widgets/ui_kit.dart';
 
 /// Main shell: Send / Receive / My drops.
 ///
-/// Wide windows (desktop, tablets, large browsers) get a navigation rail;
-/// narrow ones (phones, small windows) get a bottom navigation bar.
+/// Wide windows get a navigation rail with the brand on top; narrow ones get
+/// an app bar and a bottom navigation bar. Tabs slide in from the side they
+/// were picked on. The shell also owns the Nearby receiver (incoming requests
+/// show up whichever tab is open) and, on Ubuntu, the top-bar icon.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.initialCode});
 
@@ -21,23 +47,237 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _destinations = [
-    (icon: Icons.upload_outlined, selected: Icons.upload, label: 'Send'),
-    (icon: Icons.download_outlined, selected: Icons.download, label: 'Receive'),
-    (icon: Icons.history_outlined, selected: Icons.history, label: 'My drops'),
-  ];
-
   final _historyKey = GlobalKey<HistoryPageState>();
+
+  /// Drop code for the Receive page to open (Nearby delivery).
+  final _openCode = ValueNotifier<String?>(null);
   late int _index = widget.initialCode != null ? 1 : 0;
-  bool _cleanedUp = false;
+  bool _started = false;
+  NearbyReceiver? _receiver;
+  NearbyInbox? _inbox;
+  AppLifecycleListener? _lifecycle;
+
+  /// Web: visibility paused while the tab is hidden, to resume when shown.
+  bool _pausedInBackground = false;
+  ShareIntake? _intake;
+  DesktopIntegration? _desktop;
+  final _subs = <StreamSubscription<Object>>[];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_cleanedUp) {
-      _cleanedUp = true;
+    if (!_started) {
+      _started = true;
+      final s = ServicesScope.of(context);
       // Best-effort: remove this user's expired/burned drops and their files.
-      ServicesScope.of(context).drops.cleanup().catchError((_) => 0);
+      s.drops.cleanup().catchError((_) => 0);
+
+      final receiver = NearbyReceiver(
+        radio: s.radio,
+        service: s.nearby,
+        identity: s.identity,
+        settings: s.nearbySettings,
+        pushDeviceId: () => s.push?.deviceId,
+        describe: (e) =>
+            mounted ? describeError(e, context.l10n) : describeError(e),
+      );
+      _receiver = receiver;
+      receiver.addListener(_updateTray);
+      _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
+      final now = WidgetsBinding.instance.lifecycleState;
+      if (now != null)
+        receiver.setForeground(
+          now == AppLifecycleState.resumed || now == AppLifecycleState.inactive,
+        );
+      _inbox = NearbyInbox(
+        receiver: receiver,
+        settings: s.nearbySettings ?? NearbySettings(),
+        notifier: s.notifier ?? NoNotifier(),
+        background: s.background ?? NoBackgroundHost(),
+        drops: s.drops,
+        save: (name, bytes, mime) =>
+            saveDownloadedFile(name, bytes, mimeType: mime),
+        l10n: () => context.l10n,
+        inForeground: _inForeground,
+        showWindow: () async => _desktop?.showWindow(),
+        ask: (h) async => mounted ? showIncomingRequest(context, h) : null,
+        onReceived: _onReceived,
+        pushes: s.push?.requests ?? const Stream.empty(),
+        initialPush: s.push?.takeInitial,
+      )..start();
+      // Plug and play: be ready to receive without opening Receive first.
+      // Register for pushed requests first so the beacon names this device.
+      final push = s.push;
+      final ready = push == null ? Future<void>.value() : push.register().catchError((_) {});
+      if (s.nearbySettings?.stayVisible ?? false) ready.whenComplete(receiver.start);
+
+      s.updates?.start();
+      _intake = s.shareIntake..addListener(_onShared);
+      if (s.shareIntake.pending != null) _index = 0;
+
+      _desktop = s.desktop;
+      s.desktop
+          .start(
+            actions: TrayActions(
+              openTab: (tab) => mounted ? _select(tab) : null,
+              sendFiles: _pickFilesFromTray,
+              toggleVisible: () => receiver.state == VisibilityState.visible
+                  ? receiver.stop()
+                  : receiver.start(),
+            ),
+            onCloseRequested: _askCloseBehavior,
+          )
+          .then((_) => _updateTray());
+    }
+    // Locale may have changed: relabel the top-bar menu and default name.
+    final l = context.l10n;
+    final identity = ServicesScope.of(context).identity;
+    identity.localizedDefault = switch (identity.platform) {
+      'android' => l.deviceDefaultPhone,
+      'linux' => l.deviceDefaultComputer,
+      'web' => l.deviceDefaultBrowser,
+      _ => null,
+    };
+    _updateTray();
+  }
+
+  @override
+  void dispose() {
+    for (final sub in _subs) {
+      sub.cancel();
+    }
+    _receiver?.removeListener(_updateTray);
+    _inbox?.dispose();
+    _receiver?.dispose();
+    _intake?.removeListener(_onShared);
+    _lifecycle?.dispose();
+    _openCode.dispose();
+    super.dispose();
+  }
+
+  void _updateTray() {
+    final desktop = _desktop;
+    if (desktop == null || !desktop.trayAvailable || !mounted) return;
+    final l = context.l10n;
+    desktop.updateMenu(
+      TrayLabels(
+        tooltip: l.appTitle,
+        open: l.trayOpen,
+        sendFiles: l.traySendFiles,
+        receive: l.trayReceive,
+        beVisible: l.trayBeVisible,
+        startAtLogin: l.trayStartAtLogin,
+        quit: l.trayQuit,
+      ),
+      visibleNearby: _receiver?.state == VisibilityState.visible,
+    );
+  }
+
+  Future<void> _pickFilesFromTray() async {
+    _select(0);
+    try {
+      final picked = await FilePicker.pickFiles();
+      _intake?.offer(SharedPayload(files: [for (final p in picked) p.xFile]));
+    } catch (_) {}
+  }
+
+  Future<CloseBehavior?> _askCloseBehavior() {
+    final l = context.l10n;
+    return showDialog<CloseBehavior>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Center(
+          child: IconBadge(Icons.space_dashboard_outlined, size: 56),
+        ),
+        title: Text(l.closeTitle),
+        content: Text(l.closeBody),
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, CloseBehavior.quit),
+            child: Text(l.closeQuit),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, CloseBehavior.hideToTray),
+            child: Text(l.closeKeep),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _onShared() {
+    if (_intake?.pending != null) {
+      _select(0);
+      _desktop?.showWindow();
+    }
+  }
+
+  /// Polls for Nearby requests quickly only while Peteca is on screen (cost:
+  /// every check is a billed read; see docs/COSTS.md). A browser tab can't
+  /// receive in the background at all, so it stops being visible while hidden.
+  void _onLifecycle(AppLifecycleState state) {
+    final receiver = _receiver;
+    if (receiver == null) return;
+    final onScreen =
+        state == AppLifecycleState.resumed ||
+        state == AppLifecycleState.inactive;
+    receiver.setForeground(onScreen);
+    if (!kIsWeb) return;
+    if (!onScreen && receiver.state == VisibilityState.visible) {
+      _pausedInBackground = true;
+      receiver.stop();
+    } else if (onScreen && _pausedInBackground) {
+      _pausedInBackground = false;
+      receiver.start();
+    }
+  }
+
+  /// The app is open in front of the user (not minimized, hidden or closed).
+  bool _inForeground() =>
+      mounted &&
+      (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
+          AppLifecycleState.resumed;
+
+  /// A nearby transfer arrived and was saved: show where, and open the folder.
+  Future<void> _onReceived(ReceivedTransfer transfer) async {
+    if (!mounted) return;
+    _select(1);
+    final l = context.l10n;
+    final folder = transfer.revealable;
+    if (transfer.files.isNotEmpty) {
+      showMessage(
+        context,
+        '${l.notifReceivedTitle(transfer.from)} · ${l.notifReceivedFiles(transfer.files.length)}',
+        actionLabel: folder == null ? null : l.showInFolder,
+        onAction: folder == null ? null : () => revealSavedFile(folder),
+      );
+      if (folder != null) revealSavedFile(folder);
+    }
+    if (transfer.failed > 0) {
+      showMessage(context, l.notifReceivedFailed(transfer.failed), error: true);
+    }
+    if (transfer.hasText) {
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(l.textFrom(transfer.from)),
+          content: SingleChildScrollView(child: SelectableText(transfer.text)),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: transfer.text));
+                if (context.mounted) showMessage(context, l.textCopied);
+              },
+              child: Text(l.copy),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(l.done),
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -48,66 +288,145 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-    final pages = IndexedStack(
+    final receiver = _receiver!;
+    final destinations = [
+      (icon: Icons.send, label: l.navSend),
+      (icon: Icons.download_sharp, label: l.navReceive),
+      (icon: Icons.history_rounded, label: l.navMyDrops),
+    ];
+    final pages = AnimatedTabStack(
       index: _index,
       children: [
-        SendPage(dropEnabled: _index == 0),
-        ReceivePage(initialCode: widget.initialCode),
+        SendPage(
+          dropEnabled: _index == 0,
+          ownBeaconId: () => receiver.beaconId,
+        ),
+        ReceivePage(
+          initialCode: widget.initialCode,
+          receiver: receiver,
+          openCode: _openCode,
+        ),
         HistoryPage(key: _historyKey),
       ],
     );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            BurnerFlame(size: 26),
-            SizedBox(width: 8),
-            Text('Burner', style: TextStyle(fontWeight: FontWeight.w700)),
-          ],
+    final body = Column(
+      children: [
+        UpdateBanner(controller: ServicesScope.of(context).updates),
+        Expanded(child: pages),
+      ],
+    );
+
+    if (wide) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: NavigationRail(
+                  selectedIndex: _index,
+                  onDestinationSelected: _select,
+                  backgroundColor: Colors.black26,
+                  labelType: NavigationRailLabelType.all,
+                  minWidth: 65,
+                  groupAlignment: -0.85,
+                  leading: const Padding(
+                    padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
+                    child: PopIn(child: _BrandMark(compact: true)),
+                  ),
+                  trailing: const Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: Space.lg),
+                        child: _AccountMenu(),
+                      ),
+                    ),
+                  ),
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        label: Text(d.label),
+                      ),
+                  ],
+                ),
+              ),
+              // const VerticalDivider(width: 1),/
+              Expanded(child: body),
+            ],
+          ),
         ),
-        actions: const [_AccountMenu(), SizedBox(width: 8)],
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: BurnerTheme.splashBackground,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
+        titleSpacing: Space.lg,
+        title: const _BrandMark(),
+        actions: const [
+          _AccountMenu(),
+          SizedBox(width: Space.sm),
+        ],
       ),
       body: SafeArea(
         top: false,
-        child: wide
-            ? Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _index,
-                    onDestinationSelected: _select,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: [
-                      for (final d in _destinations)
-                        NavigationRailDestination(
-                          icon: Icon(d.icon),
-                          selectedIcon: Icon(d.selected),
-                          label: Text(d.label),
-                        ),
-                    ],
-                  ),
-                  const VerticalDivider(width: 1),
-                  Expanded(child: pages),
-                ],
-              )
-            : pages,
+        // The app bar floats over the pages: start them below it.
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight + Space.sm,
+          ),
+          child: body,
+        ),
       ),
-      bottomNavigationBar: wide
-          ? null
-          : NavigationBar(
-              selectedIndex: _index,
-              onDestinationSelected: _select,
-              destinations: [
-                for (final d in _destinations)
-                  NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selected),
-                    label: d.label,
-                  ),
-              ],
-            ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _select,
+        destinations: [
+          for (final d in destinations)
+            NavigationDestination(icon: Icon(d.icon), label: d.label),
+        ],
+      ),
+    );
+  }
+}
+
+/// Flame + wordmark.
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({this.compact = false});
+
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final mark = Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: BurnerTheme.splashBackground,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Center(child: BurnerFlame(size: 26)),
+    );
+    if (compact) return Semantics(label: context.l10n.appTitle, child: mark);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        mark,
+        const SizedBox(width: Space.md),
+        Text(
+          context.l10n.appTitle,
+          style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }
@@ -117,27 +436,123 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth = ServicesScope.of(context).auth;
+    final s = ServicesScope.of(context);
+    final auth = s.auth;
     final email = auth.user?.email ?? '';
+    final c = BurnerColors.of(context);
+    final l = context.l10n;
+    final locale = s.localeController;
+    final updates = s.updates;
     return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
-        tooltip: email,
-        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-        icon: CircleAvatar(
-          radius: 16,
-          child: Text(email.isEmpty ? '?' : email[0].toUpperCase()),
+        tooltip: l.account,
+        onPressed: () =>
+            controller.isOpen ? controller.close() : controller.open(),
+        icon: Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: BurnerColors.emberGradient,
+          ),
+          child: Text(
+            email.isEmpty ? '?' : email[0].toUpperCase(),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1C0F06),
+              fontSize: 13,
+            ),
+          ),
         ),
       ),
       menuChildren: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.md,
+            Space.lg,
+            Space.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l.signedInAs,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+              ),
+              Text(email, style: Theme.of(context).textTheme.bodyMedium),
+            ],
+          ),
+        ),
+        const Divider(),
+        if (locale != null)
+          SubmenuButton(
+            leadingIcon: const Icon(Icons.translate_rounded),
+            menuChildren: [
+              MenuItemButton(
+                trailingIcon: locale.locale == null
+                    ? const Icon(Icons.check_rounded)
+                    : null,
+                onPressed: () => locale.set(null),
+                child: Text(l.languageSystem),
+              ),
+              for (final e in LocaleController.choices.entries)
+                MenuItemButton(
+                  trailingIcon: locale.locale?.languageCode == e.key
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onPressed: () => locale.set(Locale(e.key)),
+                  child: Text(e.value),
+                ),
+            ],
+            child: Text(l.language),
+          ),
         MenuItemButton(
-          leadingIcon: const Icon(Icons.person_outline),
-          onPressed: null,
-          child: Text(email),
+          leadingIcon: const Icon(Icons.help_outline_rounded),
+          onPressed: () => HelpPage.open(context),
+          child: Text(l.help),
+        ),
+        if (Features.paywallEnabled)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.workspace_premium_rounded),
+            onPressed: () => showPaywall(context),
+            child: Text(l.plans),
+          ),
+        if (updates != null && updates.supported) ...[
+          ListenableBuilder(
+            listenable: updates,
+            builder: (context, _) => MenuItemButton(
+              leadingIcon: const Icon(Icons.system_update_alt_rounded),
+              trailingIcon: updates.automatic
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              closeOnActivate: false,
+              onPressed: () => updates.setAutomatic(!updates.automatic),
+              child: Text(l.automaticUpdates),
+            ),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.refresh_rounded),
+            onPressed: updates.checkNow,
+            child: Text(l.checkForUpdates),
+          ),
+        ],
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.person_remove_outlined),
+          onPressed: () => showDeleteAccountDialog(context),
+          child: Text(l.deleteAccount),
         ),
         MenuItemButton(
-          leadingIcon: const Icon(Icons.logout),
-          onPressed: auth.signOut,
-          child: const Text('Sign out'),
+          leadingIcon: const Icon(Icons.logout_rounded),
+          onPressed: () async {
+            await ServicesScope.of(context).push?.unregister();
+            await auth.signOut();
+          },
+          child: Text(l.signOut),
         ),
       ],
     );

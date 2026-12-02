@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the Burner release build for the current user so it shows up in
+# Installs the Peteca release build for the current user so it shows up in
 # the Ubuntu app grid / dock with its icon.
 #
 #   flutter build linux --release --dart-define-from-file=config/firebase.env.json
@@ -19,7 +19,7 @@ ICON_FILE="$DATA/icons/hicolor/512x512/apps/$APP_ID.png"
 if [[ "${1:-}" == "--uninstall" ]]; then
   rm -rf "$INSTALL_DIR" "$DESKTOP_FILE" "$ICON_FILE"
   update-desktop-database "$DATA/applications" 2>/dev/null || true
-  echo "Burner removed."
+  echo "Peteca removed."
   exit 0
 fi
 
@@ -37,16 +37,18 @@ cp "$ROOT/linux/icons/burner.png" "$ICON_FILE"
 cat > "$DESKTOP_FILE" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Burner
+Name=Peteca
 Comment=Send files and text between your devices
-Exec=$INSTALL_DIR/burner
+Exec=$INSTALL_DIR/burner %F
 Icon=$APP_ID
 Terminal=false
 Categories=Network;FileTransfer;Utility;
+# Lets the file manager offer "Open With → Peteca"; files are added to Send.
+MimeType=application/octet-stream;application/pdf;application/zip;image/png;image/jpeg;image/gif;image/webp;video/mp4;audio/mpeg;text/plain;
 StartupNotify=true
 StartupWMClass=burner
 DESKTOP
 
 update-desktop-database "$DATA/applications" 2>/dev/null || true
 gtk-update-icon-cache -q "$DATA/icons/hicolor" 2>/dev/null || true
-echo "Burner installed to $INSTALL_DIR. Find it in your app grid."
+echo "Peteca installed to $INSTALL_DIR. Find it in your app grid."
