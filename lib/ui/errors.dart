@@ -25,6 +25,10 @@ String describeError(Object error, [AppLocalizations? l]) {
       DropProblem.ttlTooLong => l.errTtlTooLong,
       DropProblem.fileTooLarge =>
         l.errFileTooLarge(error.fileName ?? '', DropLimits.maxFileBytes ~/ (1024 * 1024)),
+      DropProblem.tierFileTooLarge => l.errTierFileTooLarge(
+          error.fileName ?? '', (error.limitBytes ?? 0) ~/ (1024 * 1024)),
+      DropProblem.tierQuotaExceeded =>
+        l.errTierQuota((error.limitBytes ?? 0) ~/ (1024 * 1024)),
     };
   }
   if (error is FirebaseRestException) {

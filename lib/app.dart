@@ -6,15 +6,19 @@ import 'l10n/app_localizations.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
 import 'nearby/nearby_service.dart';
+import 'services/account_service.dart';
+import 'services/app_config_service.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/locale_controller.dart';
+import 'ui/maintenance_gate.dart';
 import 'ui/public_receive_screen.dart';
 import 'ui/services_scope.dart';
 import 'ui/splash_screen.dart';
+import 'ui/terms_gate.dart';
 import 'ui/theme.dart';
 
 class BurnerApp extends StatefulWidget {
@@ -31,6 +35,8 @@ class BurnerApp extends StatefulWidget {
     required this.identity,
     this.desktop,
     this.localeController,
+    this.account,
+    this.appConfig,
   });
 
   final ShareIntake shareIntake;
@@ -43,6 +49,12 @@ class BurnerApp extends StatefulWidget {
 
   /// App language; a fresh one (system default) when null.
   final LocaleController? localeController;
+
+  /// Tier limits and terms of use; null skips both (tests).
+  final AccountService? account;
+
+  /// Maintenance switch; null skips it (tests).
+  final AppConfigService? appConfig;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -74,6 +86,8 @@ class _BurnerAppState extends State<BurnerApp> {
       identity: widget.identity,
       localeController: _locale,
       desktopIntegration: widget.desktop,
+      account: widget.account,
+      appConfig: widget.appConfig,
       child: ListenableBuilder(
         listenable: _locale,
         builder: (context, _) => MaterialApp(
@@ -86,7 +100,9 @@ class _BurnerAppState extends State<BurnerApp> {
           supportedLocales: AppLocalizations.supportedLocales,
           localeListResolutionCallback: (device, supported) =>
               LocaleController.resolve(device, supported),
-          home: _publicToken != null
+          home: MaintenanceGate(
+            service: widget.appConfig,
+            child: _publicToken != null
               ? PublicReceiveScreen(
                   token: _publicToken!,
                   onLeave: () => setState(() => _publicToken = null),
@@ -101,9 +117,13 @@ class _BurnerAppState extends State<BurnerApp> {
                       page = const AuthScreen();
                     } else {
                       // Keyed by uid so switching accounts resets all page state.
-                      page = HomeScreen(
+                      page = TermsGate(
                         key: ValueKey(auth.user!.uid),
-                        initialCode: widget.initialCode,
+                        account: widget.account,
+                        child: HomeScreen(
+                          key: ValueKey(auth.user!.uid),
+                          initialCode: widget.initialCode,
+                        ),
                       );
                     }
                     // Splash → sign-in → home cross-fade instead of cutting.
@@ -114,6 +134,7 @@ class _BurnerAppState extends State<BurnerApp> {
                     );
                   },
                 ),
+          ),
         ),
       ),
     );

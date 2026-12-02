@@ -6,6 +6,8 @@ import 'desktop/desktop_integration.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
 import 'nearby/nearby_service.dart';
+import 'services/account_service.dart';
+import 'services/app_config_service.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/firestore_client.dart';
@@ -23,8 +25,13 @@ Future<void> main(List<String> args) async {
   }
 
   final auth = AuthService(config);
+  final account = AccountService(
+    auth: auth,
+    firestore: FirestoreClient(config, auth.idToken),
+  );
   final drops = DropService(
     auth: auth,
+    account: account,
     firestore: FirestoreClient(config, auth.idToken),
     storage: StorageClient(config, auth.idToken),
     publicFirestore: FirestoreClient.anonymous(config),
@@ -53,6 +60,8 @@ Future<void> main(List<String> args) async {
       drops: drops,
       initialCode: initialCode,
       publicToken: publicToken,
+      account: account,
+      appConfig: AppConfigService(FirestoreClient.anonymous(config)),
       shareIntake: shareIntake,
       nearby: nearby,
       radio: createNearbyRadio(),

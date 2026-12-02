@@ -4,6 +4,8 @@ import '../config/firebase_config.dart';
 import '../desktop/desktop_integration.dart';
 import '../desktop/desktop_integration_stub.dart';
 import '../models/drop.dart';
+import '../services/account_service.dart';
+import '../services/app_config_service.dart';
 import '../services/auth_service.dart';
 import '../nearby/device_identity.dart';
 import '../nearby/nearby_radio.dart';
@@ -25,6 +27,8 @@ class ServicesScope extends InheritedWidget {
     required this.identity,
     this.localeController,
     this.desktopIntegration,
+    this.account,
+    this.appConfig,
     required super.child,
   });
 
@@ -39,6 +43,12 @@ class ServicesScope extends InheritedWidget {
   final NearbyService nearby;
   final NearbyRadio radio;
   final DeviceIdentity identity;
+
+  /// Tier limits and terms acceptance; null disables both (tests).
+  final AccountService? account;
+
+  /// Maintenance switch; null disables it (tests).
+  final AppConfigService? appConfig;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -102,5 +112,7 @@ class ServicesScope extends InheritedWidget {
       radio != oldWidget.radio ||
       identity != oldWidget.identity ||
       localeController != oldWidget.localeController ||
-      desktopIntegration != oldWidget.desktopIntegration;
+      desktopIntegration != oldWidget.desktopIntegration ||
+      account != oldWidget.account ||
+      appConfig != oldWidget.appConfig;
 }

@@ -9,6 +9,27 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // config/app: the owner's maintenance switch, edited in the console.
+    // Anyone can read it (the pause screen shows before sign-in); nobody can
+    // write it from a client.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // True while config/app has maintenance = true: no new drops or requests.
+    function inMaintenance() {
+      return exists(/databases/$(database)/documents/config/app)
+        && get(/databases/$(database)/documents/config/app).data.get('maintenance', false) == true;
+    }
+
+    // The signed-in user accepted the terms of use. Keep the version in sync
+    // with TermsLimits.current in lib/services/account_service.dart.
+    function acceptedTerms() {
+      let profile = /databases/$(database)/documents/users/$(request.auth.uid);
+      return exists(profile) && get(profile).data.get('termsVersion', 0) >= 1;
+    }
+
     // drops/{id}: one document per drop.
     //  - private drops: id is the 6-char code; signed-in users only.
     //  - public drops: id is a 24-char secret token from the share link;
@@ -67,6 +88,8 @@ service cloud.firestore {
       allow list: if signedIn() && resource.data.ownerUid == request.auth.uid;
 
       allow create: if signedIn()
+        && !inMaintenance()
+        && acceptedTerms()
         && request.resource.data.keys().hasOnly(dropFields())
         && request.resource.data.keys().hasAll(dropFields())
         && request.resource.data.public is bool
@@ -154,6 +177,7 @@ service cloud.firestore {
       allow list: if signedIn() && resource.data.toUid == request.auth.uid;
 
       allow create: if signedIn()
+        && !inMaintenance()
         && id.matches('^[A-Za-z0-9]{20}$')
         && request.resource.data.keys().hasOnly(
              ['beaconId', 'fromUid', 'fromEmail', 'fromName', 'toUid', 'nonce',
@@ -205,20 +229,32 @@ service cloud.firestore {
       allow delete: if isSender() || isReceiver();
     }
 
-    // users/{uid}: self-reported usage counters. Counters can only grow.
+    // users/{uid}: self-reported usage counters, the terms-of-use acceptance
+    // and the sending window. Counters can only grow. `tier` (dev |
+    // clientFree | clientPaid) is set by the owner in the console and can
+    // never be changed by the user; a missing tier means clientFree.
+    // Keep in sync with AccountService in lib/services/account_service.dart.
     match /users/{uid} {
       function counters() {
         return ['dropsCreated', 'bytesUploaded', 'dropsReceived', 'bytesDownloaded'];
       }
 
-      function validCounters() {
+      function profileKeys() {
+        return counters().concat(['lastActiveAt', 'tier', 'termsVersion',
+                                  'termsAcceptedAt', 'windowStartedAt', 'windowBytes']);
+      }
+
+      function validProfile() {
         let d = request.resource.data;
-        return d.keys().hasOnly(counters().concat(['lastActiveAt']))
+        return d.keys().hasOnly(profileKeys())
           && d.get('dropsCreated', 0) is int
           && d.get('bytesUploaded', 0) is int
           && d.get('dropsReceived', 0) is int
           && d.get('bytesDownloaded', 0) is int
-          && d.get('lastActiveAt', request.time) is timestamp;
+          && d.get('lastActiveAt', request.time) is timestamp
+          && d.get('windowStartedAt', request.time) is timestamp
+          && d.get('windowBytes', 0) is int
+          && d.get('windowBytes', 0) >= 0;
       }
 
       function nonDecreasing() {
@@ -230,10 +266,24 @@ service cloud.firestore {
           && d.get('bytesDownloaded', 0) >= old.get('bytesDownloaded', 0);
       }
 
+      // Accepting the terms records version 1 and the server time.
+      function acceptsTerms() {
+        let d = request.resource.data;
+        return d.get('termsVersion', 0) == 1 && d.get('termsAcceptedAt', null) == request.time;
+      }
+
       allow get: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && validCounters();
+      allow create: if signedIn() && request.auth.uid == uid && validProfile()
+        && !request.resource.data.keys().hasAny(['tier'])
+        && (!request.resource.data.keys().hasAny(['termsVersion', 'termsAcceptedAt'])
+            || acceptsTerms());
       allow update: if signedIn() && request.auth.uid == uid
-        && validCounters() && nonDecreasing();
+        && validProfile() && nonDecreasing()
+        && request.resource.data.get('tier', '') == resource.data.get('tier', '')
+        && ((request.resource.data.get('termsVersion', 0) == resource.data.get('termsVersion', 0)
+             && request.resource.data.get('termsAcceptedAt', null)
+                  == resource.data.get('termsAcceptedAt', null))
+            || acceptsTerms());
     }
 
     // Everything else is closed.

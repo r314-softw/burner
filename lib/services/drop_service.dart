@@ -4,6 +4,7 @@ import 'package:cross_file/cross_file.dart';
 
 import '../models/drop.dart';
 import '../util/codes.dart';
+import 'account_service.dart';
 import 'auth_service.dart';
 import 'firebase_exception.dart';
 import 'firestore_client.dart';
@@ -49,17 +50,40 @@ class DropRequest {
 }
 
 /// Thrown for input that the rules would reject anyway.
-enum DropProblem { empty, textTooLong, tooManyFiles, ttlTooLong, fileTooLarge }
+enum DropProblem {
+  empty,
+  textTooLong,
+  tooManyFiles,
+  ttlTooLong,
+  fileTooLarge,
+
+  /// A file is over the size allowed for the user's [Tier].
+  tierFileTooLarge,
+
+  /// The user's [Tier] has no room left in its sending window.
+  tierQuotaExceeded;
+
+  /// Limits that a paid plan would lift (so the UI can offer the paywall).
+  bool get isTierLimit => this == tierFileTooLarge || this == tierQuotaExceeded;
+}
 
 /// Thrown for input that the rules would reject anyway. The UI turns
 /// [problem] into a localized sentence; [message] is an English fallback.
 class DropValidationException implements Exception {
-  const DropValidationException(this.problem, this.message, {this.fileName});
+  const DropValidationException(
+    this.problem,
+    this.message, {
+    this.fileName,
+    this.limitBytes,
+  });
   final DropProblem problem;
   final String message;
 
-  /// The offending file for [DropProblem.fileTooLarge].
+  /// The offending file for the file-size problems.
   final String? fileName;
+
+  /// The size limit (bytes) that was exceeded, for tier problems.
+  final int? limitBytes;
 
   @override
   String toString() => message;
@@ -77,6 +101,7 @@ class DropService {
     required this._storage,
     required this._publicFirestore,
     required this._publicStorage,
+    this._account,
   });
 
   final AuthService _auth;
@@ -86,6 +111,9 @@ class DropService {
   /// Token-less clients for public links (receiver not signed in).
   final FirestoreClient _publicFirestore;
   final StorageClient _publicStorage;
+
+  /// Tier limits and the sending window; null disables tier checks.
+  final AccountService? _account;
 
   /// How long files of a burned public drop stay downloadable, so the
   /// receiver can finish downloading after opening. Mirrors storage.rules.
@@ -139,6 +167,7 @@ class DropService {
       sizes.add(size);
     }
     final total = sizes.fold(0, (a, b) => a + b);
+    final window = await _checkTier(request.files, sizes, total);
 
     // Public drops use their token as both document id and Storage folder,
     // so storage.rules can look the drop up for token-less downloads.
@@ -188,10 +217,15 @@ class DropService {
             ),
             FirestoreWrite.merge(
               _userDoc(uid),
+              data: {
+                if (window != null) 'windowStartedAt': window.start,
+                if (window != null) 'windowBytes': window.bytes,
+              },
               increments: {'dropsCreated': 1, 'bytesUploaded': total},
               serverTimestamps: const ['lastActiveAt'],
             ),
           ]);
+          if (window != null) _account?.noteSent(window.start, window.bytes);
           return drop;
         } on FirebaseRestException catch (e) {
           // A code collision surfaces as ALREADY_EXISTS, or as
@@ -209,6 +243,39 @@ class DropService {
       }
       rethrow;
     }
+  }
+
+  /// Applies the user's tier limits. Returns the sending window to store
+  /// after this send, or null when tiers are not in use.
+  Future<({DateTime start, int bytes})?> _checkTier(
+    List<XFile> files,
+    List<int> sizes,
+    int total,
+  ) async {
+    final account = _account;
+    if (account == null) return null;
+    final profile = await account.load();
+    final policy = profile.tier.policy;
+    for (var i = 0; i < files.length; i++) {
+      if (sizes[i] > policy.maxFileBytes) {
+        throw DropValidationException(
+          DropProblem.tierFileTooLarge,
+          '"${files[i].name}" is over your plan\'s file size limit.',
+          fileName: files[i].name,
+          limitBytes: policy.maxFileBytes,
+        );
+      }
+    }
+    final now = account.now;
+    final cap = policy.windowBytes;
+    if (cap != null && profile.usedInWindow(now) + total > cap) {
+      throw DropValidationException(
+        DropProblem.tierQuotaExceeded,
+        'You have reached your plan\'s sending limit for now.',
+        limitBytes: cap,
+      );
+    }
+    return profile.afterSending(total, now);
   }
 
   /// Looks a drop up by code. Returns null when it does not exist, has

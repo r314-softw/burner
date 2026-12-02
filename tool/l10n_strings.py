@@ -563,6 +563,64 @@ STRINGS = {
         {"name": S, "mb": I},
     ),
 
+    "errTierFileTooLarge": (
+        "\"{name}\" is over your plan's limit of {mb} MB per file.",
+        "«{name}» supera el límite de tu plan de {mb} MB por archivo.",
+        "\"{name}\" passa do limite do seu plano de {mb} MB por arquivo.",
+        {"name": S, "mb": I},
+    ),
+    "errTierQuota": (
+        "You have reached your sending limit ({mb} MB per day). Try again later.",
+        "Has alcanzado tu límite de envío ({mb} MB al día). Inténtalo más tarde.",
+        "Você atingiu seu limite de envio ({mb} MB por dia). Tente mais tarde.",
+        {"mb": I},
+    ),
+
+    # ---- Maintenance, terms, plans ------------------------------------------
+    "maintenanceTitle": ("Burner is taking a break", "Burner está en pausa", "O Burner está em pausa"),
+    "maintenanceBody": (
+        "We are doing some maintenance. Please try again in a little while.",
+        "Estamos haciendo mantenimiento. Inténtalo de nuevo en un rato.",
+        "Estamos fazendo manutenção. Tente novamente daqui a pouco.",
+    ),
+    "maintenanceCheckAgain": ("Check again", "Comprobar de nuevo", "Verificar de novo"),
+    "termsTitle": ("Terms of use", "Términos de uso", "Termos de uso"),
+    "termsIntro": (
+        "Before you start, please read and accept these terms.",
+        "Antes de empezar, lee y acepta estos términos.",
+        "Antes de começar, leia e aceite estes termos.",
+    ),
+    "termsContent": (
+        "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n"
+        "2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n"
+        "3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n"
+        "4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n"
+        "5. We record that you accepted these terms (version and date).",
+        "1. Comparte solo lo que tengas derecho a compartir. Nada ilegal, abusivo o dañino, ni malware.\n\n"
+        "2. Los envíos son temporales. Caducan o se queman al abrirse, y Burner no garantiza la entrega ni guarda copias.\n\n"
+        "3. Cualquiera que tenga el código o el enlace puede abrir un envío. Burner no cifra los archivos de extremo a extremo, así que no compartas secretos que no estés dispuesto a exponer.\n\n"
+        "4. Burner se ofrece tal cual, sin garantía. El uso puede limitarse, pausarse o suspenderse, por ejemplo por abuso o mantenimiento.\n\n"
+        "5. Registramos que aceptaste estos términos (versión y fecha).",
+        "1. Compartilhe apenas o que você tem direito de compartilhar. Nada ilegal, abusivo ou nocivo, nem malware.\n\n"
+        "2. Os envios são temporários. Expiram ou queimam ao serem abertos, e o Burner não garante a entrega nem guarda cópias.\n\n"
+        "3. Qualquer pessoa com o código ou o link pode abrir um envio. O Burner não criptografa os arquivos de ponta a ponta, então não compartilhe segredos que você não aceita expor.\n\n"
+        "4. O Burner é oferecido como está, sem garantia. O uso pode ser limitado, pausado ou suspenso, por exemplo por abuso ou manutenção.\n\n"
+        "5. Registramos que você aceitou estes termos (versão e data).",
+    ),
+    "termsAccept": ("I accept", "Acepto", "Eu aceito"),
+    "termsDecline": ("Decline and sign out", "Rechazar y cerrar sesión", "Recusar e sair"),
+    "termsLoadError": (
+        "Could not load your account. Check your connection.",
+        "No se pudo cargar tu cuenta. Comprueba tu conexión.",
+        "Não foi possível carregar sua conta. Verifique sua conexão.",
+    ),
+    "paywallTitle": ("Burner Pro is coming soon", "Burner Pro llegará pronto", "O Burner Pro chega em breve"),
+    "paywallBody": (
+        "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
+        "Los archivos más grandes y límites de envío más altos estarán disponibles con un plan de pago. Todavía no hay nada que comprar.",
+        "Arquivos maiores e limites de envio mais altos estarão disponíveis em um plano pago. Ainda não há nada para comprar.",
+    ),
+
     # ---- Ubuntu top bar ---------------------------------------------------
     "trayOpen": ("Open Burner", "Abrir Burner", "Abrir o Burner"),
     "traySendFiles": ("Send files…", "Enviar archivos…", "Enviar arquivos…"),

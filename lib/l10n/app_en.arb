@@ -540,6 +540,36 @@
       }
     }
   },
+  "errTierFileTooLarge": "\"{name}\" is over your plan's limit of {mb} MB per file.",
+  "@errTierFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "errTierQuota": "You have reached your sending limit ({mb} MB per day). Try again later.",
+  "@errTierQuota": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceTitle": "Burner is taking a break",
+  "maintenanceBody": "We are doing some maintenance. Please try again in a little while.",
+  "maintenanceCheckAgain": "Check again",
+  "termsTitle": "Terms of use",
+  "termsIntro": "Before you start, please read and accept these terms.",
+  "termsContent": "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).",
+  "termsAccept": "I accept",
+  "termsDecline": "Decline and sign out",
+  "termsLoadError": "Could not load your account. Check your connection.",
+  "paywallTitle": "Burner Pro is coming soon",
+  "paywallBody": "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
   "trayOpen": "Open Burner",
   "traySendFiles": "Send files…",
   "trayReceive": "Receive a code",

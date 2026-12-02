@@ -1444,6 +1444,84 @@ abstract class AppLocalizations {
   /// **'\"{name}\" is larger than {mb} MB.'**
   String errFileTooLarge(String name, int mb);
 
+  /// No description provided for @errTierFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is over your plan\'s limit of {mb} MB per file.'**
+  String errTierFileTooLarge(String name, int mb);
+
+  /// No description provided for @errTierQuota.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached your sending limit ({mb} MB per day). Try again later.'**
+  String errTierQuota(int mb);
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Burner is taking a break'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are doing some maintenance. Please try again in a little while.'**
+  String get maintenanceBody;
+
+  /// No description provided for @maintenanceCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get maintenanceCheckAgain;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsTitle;
+
+  /// No description provided for @termsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you start, please read and accept these terms.'**
+  String get termsIntro;
+
+  /// No description provided for @termsContent.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).'**
+  String get termsContent;
+
+  /// No description provided for @termsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I accept'**
+  String get termsAccept;
+
+  /// No description provided for @termsDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline and sign out'**
+  String get termsDecline;
+
+  /// No description provided for @termsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your account. Check your connection.'**
+  String get termsLoadError;
+
+  /// No description provided for @paywallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Burner Pro is coming soon'**
+  String get paywallTitle;
+
+  /// No description provided for @paywallBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.'**
+  String get paywallBody;
+
   /// No description provided for @trayOpen.
   ///
   /// In en, this message translates to:

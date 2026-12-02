@@ -862,6 +862,53 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String errTierFileTooLarge(String name, int mb) {
+    return '«$name» supera el límite de tu plan de $mb MB por archivo.';
+  }
+
+  @override
+  String errTierQuota(int mb) {
+    return 'Has alcanzado tu límite de envío ($mb MB al día). Inténtalo más tarde.';
+  }
+
+  @override
+  String get maintenanceTitle => 'Burner está en pausa';
+
+  @override
+  String get maintenanceBody =>
+      'Estamos haciendo mantenimiento. Inténtalo de nuevo en un rato.';
+
+  @override
+  String get maintenanceCheckAgain => 'Comprobar de nuevo';
+
+  @override
+  String get termsTitle => 'Términos de uso';
+
+  @override
+  String get termsIntro => 'Antes de empezar, lee y acepta estos términos.';
+
+  @override
+  String get termsContent =>
+      '1. Comparte solo lo que tengas derecho a compartir. Nada ilegal, abusivo o dañino, ni malware.\n\n2. Los envíos son temporales. Caducan o se queman al abrirse, y Burner no garantiza la entrega ni guarda copias.\n\n3. Cualquiera que tenga el código o el enlace puede abrir un envío. Burner no cifra los archivos de extremo a extremo, así que no compartas secretos que no estés dispuesto a exponer.\n\n4. Burner se ofrece tal cual, sin garantía. El uso puede limitarse, pausarse o suspenderse, por ejemplo por abuso o mantenimiento.\n\n5. Registramos que aceptaste estos términos (versión y fecha).';
+
+  @override
+  String get termsAccept => 'Acepto';
+
+  @override
+  String get termsDecline => 'Rechazar y cerrar sesión';
+
+  @override
+  String get termsLoadError =>
+      'No se pudo cargar tu cuenta. Comprueba tu conexión.';
+
+  @override
+  String get paywallTitle => 'Burner Pro llegará pronto';
+
+  @override
+  String get paywallBody =>
+      'Los archivos más grandes y límites de envío más altos estarán disponibles con un plan de pago. Todavía no hay nada que comprar.';
+
+  @override
   String get trayOpen => 'Abrir Burner';
 
   @override

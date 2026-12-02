@@ -30,10 +30,21 @@ service firebase.storage {
         || (folder.matches('^[A-Za-z0-9]{24}$') && publicDropOpen());
 
       // Only the owner uploads into their own folder; no overwrites.
+      // Per-file size depends on the user's tier (users/{uid}.tier, set by the
+      // owner in the console): dev and clientPaid up to 100 MB, everyone else
+      // 25 MB. Mirrors TierPolicy in lib/services/account_service.dart.
+      function maxFileBytes() {
+        let profile = /databases/(default)/documents/users/$(uid);
+        return (firestore.exists(profile)
+                && firestore.get(profile).data.get('tier', 'clientFree') in ['dev', 'clientPaid'])
+          ? 100 * 1024 * 1024
+          : 25 * 1024 * 1024;
+      }
+
       allow create: if request.auth != null
         && request.auth.uid == uid
         && folder.matches('^[A-Za-z0-9]{20}$|^[A-Za-z0-9]{24}$')
-        && request.resource.size <= 100 * 1024 * 1024;
+        && request.resource.size <= maxFileBytes();
 
       allow delete: if request.auth != null && request.auth.uid == uid;
 

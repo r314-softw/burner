@@ -857,6 +857,54 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String errTierFileTooLarge(String name, int mb) {
+    return '\"$name\" is over your plan\'s limit of $mb MB per file.';
+  }
+
+  @override
+  String errTierQuota(int mb) {
+    return 'You have reached your sending limit ($mb MB per day). Try again later.';
+  }
+
+  @override
+  String get maintenanceTitle => 'Burner is taking a break';
+
+  @override
+  String get maintenanceBody =>
+      'We are doing some maintenance. Please try again in a little while.';
+
+  @override
+  String get maintenanceCheckAgain => 'Check again';
+
+  @override
+  String get termsTitle => 'Terms of use';
+
+  @override
+  String get termsIntro =>
+      'Before you start, please read and accept these terms.';
+
+  @override
+  String get termsContent =>
+      '1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Burner does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Burner does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Burner is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).';
+
+  @override
+  String get termsAccept => 'I accept';
+
+  @override
+  String get termsDecline => 'Decline and sign out';
+
+  @override
+  String get termsLoadError =>
+      'Could not load your account. Check your connection.';
+
+  @override
+  String get paywallTitle => 'Burner Pro is coming soon';
+
+  @override
+  String get paywallBody =>
+      'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.';
+
+  @override
   String get trayOpen => 'Open Burner';
 
   @override

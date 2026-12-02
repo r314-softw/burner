@@ -8,7 +8,9 @@ import '../models/drop.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
 import '../util/format.dart';
+import '../config/features.dart';
 import 'errors.dart';
+import 'paywall_sheet.dart';
 import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
 import 'locale_controller.dart';
@@ -174,8 +176,14 @@ class _SendPageState extends State<SendPage> {
         _text.clear();
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         showMessage(context, describeError(e, context.l10n), error: true);
+        if (Features.paywallEnabled &&
+            e is DropValidationException &&
+            e.problem.isTierLimit) {
+          showPaywall(context);
+        }
+      }
     } finally {
       if (mounted) {
         setState(() {
