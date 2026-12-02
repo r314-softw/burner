@@ -126,7 +126,9 @@ new code. If the commit fails, uploaded files are deleted.
 Saving: `saveDownloadedFile` (conditional import) returns a `SavedFile`.
 Linux writes to Downloads; Android 10+ copies into `Download/Peteca` through
 MediaStore (`burner/files` channel in `MainActivity.kt`, `AndroidFiles`), older
-Android falls back to the SAF dialog. `revealSavedFile` opens the folder
+Android falls back to the SAF dialog. Don't call path_provider on Android: its
+JNI lookup throws `ClassNotFoundException: android/content/Context` on the shared
+engine; `AndroidFiles.cacheDir()` (`FilesChannel.kt`) gives a scratch folder. `revealSavedFile` opens the folder
 (D-Bus `FileManager1.ShowItems`, then `xdg-open`; Android `revealDownloads`).
 `showSaved` adds the **Show in folder** snackbar action.
 

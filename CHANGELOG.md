@@ -6,6 +6,22 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Download your own drop** from My drops: the drop's card has a
+  **Download** button (and **Copy text** for text), so you don't have to copy
+  your own code into another device.
+
+### Changed
+- The desktop window (Ubuntu and Windows) has one fixed size, 960 × 680; it
+  can't be resized or maximized.
+
+### Fixed
+- Saving a download on Android failed with `ClassNotFoundException`
+  (`android/content/Context`). Android no longer uses path_provider for the
+  temporary copy, and saving works while the app is in the background too.
+- On phones the Send and Receive titles were hidden behind the top bar.
+- The drop card in My drops was taller than its content.
+
 ## [1.5.0] - 2026-12-02
 
 ### Changed
