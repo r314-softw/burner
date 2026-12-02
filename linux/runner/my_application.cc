@@ -59,7 +59,10 @@ static void my_application_activate(GApplication* application) {
     gtk_widget_set_app_paintable(GTK_WIDGET(window), TRUE);
   }
 
-  gtk_window_set_default_size(window, 1280, 720);
+  // Fixed-size window; keep in sync with DesktopWindow.size in
+  // lib/desktop/window_frame.dart.
+  gtk_window_set_default_size(window, 960, 680);
+  gtk_window_set_resizable(window, FALSE);
   set_window_icon(window);
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'config/firebase_config.dart';
 import 'desktop/desktop_integration.dart';
+import 'desktop/window_frame.dart';
 import 'nearby/device_identity.dart';
 import 'nearby/nearby_radio.dart';
 import 'nearby/nearby_settings.dart';
@@ -31,6 +32,9 @@ Future<void> main(List<String> args) async {
     runApp(const SetupRequiredApp());
     return;
   }
+
+  // Ubuntu/Windows: one fixed window size.
+  await DesktopWindow.lockSize();
 
   final auth = AuthService(config);
   final account = AccountService(

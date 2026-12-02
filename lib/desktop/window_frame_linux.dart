@@ -6,6 +6,21 @@ import 'package:window_manager/window_manager.dart';
 import '../ui/locale_controller.dart';
 import '../ui/theme.dart';
 
+Future<void> lockWindowSize(double width, double height) async {
+  if (!Platform.isLinux && !Platform.isWindows) return;
+  try {
+    await windowManager.ensureInitialized();
+    final size = Size(width, height);
+    await windowManager.setSize(size);
+    await windowManager.setMinimumSize(size);
+    await windowManager.setMaximumSize(size);
+    await windowManager.setResizable(false);
+    await windowManager.setMaximizable(false);
+  } catch (_) {
+    // No window manager channel (tests): nothing to lock.
+  }
+}
+
 Widget buildWindowFrame(Widget child) =>
     Platform.isLinux ? _WindowFrame(child: child) : child;
 
@@ -76,10 +91,7 @@ class _WindowFrameState extends State<_WindowFrame> with WindowListener {
       children: [
         if (!_fullScreen)
           _TitleBar(
-            maximized: _maximized,
             onMinimize: windowManager.minimize,
-            onToggleMaximize: () =>
-                _maximized ? windowManager.unmaximize() : windowManager.maximize(),
             onClose: windowManager.close,
           ),
         Expanded(child: widget.child),
@@ -96,23 +108,14 @@ class _WindowFrameState extends State<_WindowFrame> with WindowListener {
         child: ColoredBox(color: c.background, child: content),
       ),
     );
-    return square
-        ? framed
-        : DragToResizeArea(resizeEdgeSize: 6, child: framed);
+    return framed;
   }
 }
 
 class _TitleBar extends StatelessWidget {
-  const _TitleBar({
-    required this.maximized,
-    required this.onMinimize,
-    required this.onToggleMaximize,
-    required this.onClose,
-  });
+  const _TitleBar({required this.onMinimize, required this.onClose});
 
-  final bool maximized;
   final VoidCallback onMinimize;
-  final VoidCallback onToggleMaximize;
   final VoidCallback onClose;
 
   @override
@@ -127,7 +130,10 @@ class _TitleBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: DragToMoveArea(
+              // Fixed-size window: drag to move, no double-click maximize.
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onPanStart: (_) => windowManager.startDragging(),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.md),
                   child: Row(
@@ -148,14 +154,6 @@ class _TitleBar extends StatelessWidget {
               onPressed: onMinimize,
             ),
             _WindowButton(
-              icon: maximized
-                  ? Icons.filter_none_rounded
-                  : Icons.crop_square_rounded,
-              iconSize: maximized ? 13 : 15,
-              label: maximized ? l.windowRestore : l.windowMaximize,
-              onPressed: onToggleMaximize,
-            ),
-            _WindowButton(
               icon: Icons.close_rounded,
               label: l.close,
               onPressed: onClose,
@@ -174,14 +172,12 @@ class _WindowButton extends StatefulWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    this.iconSize = 16,
     this.danger = false,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
-  final double iconSize;
   final bool danger;
 
   @override
@@ -216,7 +212,7 @@ class _WindowButtonState extends State<_WindowButton> {
             ),
             child: Icon(
               widget.icon,
-              size: widget.iconSize,
+              size: 16,
               color: _hover && widget.danger ? Colors.white : c.textMuted,
             ),
           ),
