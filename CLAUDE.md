@@ -359,6 +359,9 @@ is the template. Without it the app shows `SetupRequiredApp`.
 - Brand colours are duplicated in `BurnerTheme`, `generate_icons.py`,
   `android/.../values/colors.xml`, `web/index.html` and
   `linux/runner/my_application.cc`. Change them together.
+- Android notification icon: `drawable-*/ic_stat_peteca.png`, a white flame on
+  transparent (Android only uses its alpha), also from `generate_icons.py`.
+  Never pass the launcher mipmap to `setSmallIcon`.
 - Linux window icon: `linux/icons/burner.png` is installed to `data/` by
   CMake and loaded in `my_application.cc`. GNOME/Wayland takes the dock icon
   from the desktop entry that `linux/install-desktop-entry.sh` writes.

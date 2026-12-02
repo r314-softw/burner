@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Android notifications showed a blank square instead of the app icon. They
+  now use a white flame silhouette (tinted with the brand color where Android
+  shows color).
+
 ## [1.7.0] - 2026-12-02
 
 ### Added
