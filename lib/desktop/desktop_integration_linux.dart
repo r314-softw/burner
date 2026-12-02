@@ -28,6 +28,9 @@ class LinuxDesktopIntegration extends DesktopIntegration with TrayListener, Wind
   Future<CloseBehavior?> Function()? _ask;
 
   @override
+  bool get customFrame => true;
+
+  @override
   bool get trayAvailable => _tray;
 
   @override

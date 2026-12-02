@@ -628,6 +628,9 @@ STRINGS = {
     "trayBeVisible": ("Be visible nearby", "Visible para cercanos", "Visível para quem está perto"),
     "trayStartAtLogin": ("Start with Ubuntu", "Iniciar con Ubuntu", "Iniciar com o Ubuntu"),
     "trayQuit": ("Quit Burner", "Salir de Burner", "Sair do Burner"),
+    "windowMinimize": ("Minimize", "Minimizar", "Minimizar"),
+    "windowMaximize": ("Maximize", "Maximizar", "Maximizar"),
+    "windowRestore": ("Restore", "Restaurar", "Restaurar"),
     "closeTitle": ("Keep Burner in the top bar?", "¿Mantener Burner en la barra superior?", "Manter o Burner na barra superior?"),
     "closeBody": (
         "Burner can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",

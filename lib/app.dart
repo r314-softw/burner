@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'config/firebase_config.dart';
+import 'desktop/window_frame.dart';
 import 'desktop/desktop_integration.dart';
 import 'l10n/app_localizations.dart';
 import 'nearby/device_identity.dart';
@@ -96,6 +97,10 @@ class _BurnerAppState extends State<BurnerApp> {
           theme: BurnerTheme.light(),
           darkTheme: BurnerTheme.dark(),
           locale: _locale.locale,
+          builder: (context, child) => buildWindowFrame(
+            child!,
+            enabled: widget.desktop?.customFrame ?? false,
+          ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           localeListResolutionCallback: (device, supported) =>

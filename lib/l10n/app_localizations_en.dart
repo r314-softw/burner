@@ -923,6 +923,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trayQuit => 'Quit Burner';
 
   @override
+  String get windowMinimize => 'Minimize';
+
+  @override
+  String get windowMaximize => 'Maximize';
+
+  @override
+  String get windowRestore => 'Restore';
+
+  @override
   String get closeTitle => 'Keep Burner in the top bar?';
 
   @override

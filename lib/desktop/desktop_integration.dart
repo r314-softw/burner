@@ -49,6 +49,9 @@ enum CloseBehavior { ask, hideToTray, quit }
 /// with a menu, closing the window to the tray, and "start with Ubuntu".
 /// A no-op on web and Android.
 abstract class DesktopIntegration extends ChangeNotifier {
+  /// Burner draws its own title bar and rounded corners (Ubuntu desktop).
+  bool get customFrame => false;
+
   /// True once the top-bar icon is showing.
   bool get trayAvailable;
 

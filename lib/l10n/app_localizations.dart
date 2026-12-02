@@ -1558,6 +1558,24 @@ abstract class AppLocalizations {
   /// **'Quit Burner'**
   String get trayQuit;
 
+  /// No description provided for @windowMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get windowMinimize;
+
+  /// No description provided for @windowMaximize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get windowMaximize;
+
+  /// No description provided for @windowRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get windowRestore;
+
   /// No description provided for @closeTitle.
   ///
   /// In en, this message translates to:

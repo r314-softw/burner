@@ -924,6 +924,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trayQuit => 'Sair do Burner';
 
   @override
+  String get windowMinimize => 'Minimizar';
+
+  @override
+  String get windowMaximize => 'Maximizar';
+
+  @override
+  String get windowRestore => 'Restaurar';
+
+  @override
   String get closeTitle => 'Manter o Burner na barra superior?';
 
   @override
