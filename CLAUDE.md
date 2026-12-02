@@ -240,6 +240,10 @@ verifies it against `SHA256SUMS.txt` and `UpdateInstaller` runs it (`pkexec
 apt-get install` on Ubuntu, the Inno Setup installer on Windows). Keep the asset
 names in `release_info.dart` in sync with the release.
 
+`tool/release.sh` does a whole release in one go (builds, GitHub release,
+Hosting, ApkDrop) once the version is bumped, CHANGELOG updated and the branch
+pushed.
+
 The Android build is also published to ApkDrop (https://apk-drop-314.web.app)
 with `tool/publish_apkdrop.sh [--no-build] ["notes"]`, which runs the apkdrop
 CLI from `../apk-drop/cli` (override with `APKDROP_CLI`). It needs
