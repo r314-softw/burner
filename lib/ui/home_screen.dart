@@ -336,7 +336,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         top: false,
-        child: Padding(padding: const EdgeInsets.only(top: 40), child: body),
+        // The app bar floats over the pages: start them below it.
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight + Space.sm,
+          ),
+          child: body,
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
