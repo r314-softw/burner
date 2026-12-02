@@ -214,6 +214,14 @@ rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`
 The title bar's close button goes through `windowManager.close()`, so the
 close-to-tray behaviour still applies.
 
+## Account deletion
+
+`AccountDeletion` (lib/services) re-authenticates with the password, then
+deletes the user's drops + files, `nearby` beacons, `tickets`, the
+`users/{uid}` profile and finally the Auth account (`accounts:delete`). The
+rules allow deleting your own profile and tickets for this. Keep it in sync
+when a new per-user collection is added.
+
 ## Support tickets
 
 `lib/support/`: `SupportService` creates `tickets/{id}` (`uid`, `email`,

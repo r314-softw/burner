@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-02
+
+### Added
+- **Delete account** (account menu): after you confirm with your password,
+  it deletes your drops and their files, your Nearby devices, your support
+  tickets, your profile and the account itself. Required by Google Play.
+
 ### Changed
 - **Lower running cost and battery use:** a visible device checks for Nearby
   requests every 3 seconds only while Peteca is on screen, and every 30
@@ -13,6 +20,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
   transfer that was accepted still arrives right away. A hidden browser tab
   stops being visible and comes back when you return to it. See
   `docs/COSTS.md`.
+- The Windows app and installer have the Peteca flame icon.
+
+### Fixed
+- The drop zone said "up to 100 MB each" to everyone; it now shows your own
+  plan's limit (25 MB on the free plan).
+- Changing a Nearby setting while a file was arriving could cancel the
+  transfer.
 
 ## [1.7.1] - 2026-12-02
 
@@ -221,7 +235,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/r314-softw/burner/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/r314-softw/burner/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/r314-softw/burner/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/r314-softw/burner/compare/v1.5.1...v1.6.0
