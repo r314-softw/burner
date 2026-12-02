@@ -123,6 +123,13 @@ Flow: upload files → one Firestore `commit` creates the drop
 commit fails (ALREADY_EXISTS or PERMISSION_DENIED) and `create` retries with a
 new code. If the commit fails, uploaded files are deleted.
 
+Saving: `saveDownloadedFile` (conditional import) returns a `SavedFile`.
+Linux writes to Downloads; Android 10+ copies into `Download/Burner` through
+MediaStore (`burner/files` channel in `MainActivity.kt`, `AndroidFiles`), older
+Android falls back to the SAF dialog. `revealSavedFile` opens the folder
+(D-Bus `FileManager1.ShowItems`, then `xdg-open`; Android `revealDownloads`).
+`showSaved` adds the **Show in folder** snackbar action.
+
 Receiving: `find` (GET) → `markReceived` (download +1, set `burned` and
 `burnedAt` when burn-after-read) → per-file download.
 

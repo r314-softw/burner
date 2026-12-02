@@ -35,13 +35,11 @@ corners + edge resize. Built OK; not visually verified here (no display
 capture). Check on a real session (X11 and Wayland): drag, double-click to
 maximize, resize from edges, corners clear, tray close still works.
 
-## Group 3 — Open the folder after a download  (branch `feat/reveal-downloads`)
+## Group 3 — Open the folder after a download  (DONE on `feat/reveal-downloads`)
 
-- [ ] `FileSaver` returns the saved path (`SavedFile` already exists); add a
-      "Show in folder" action after a download on Linux (`xdg-open` on the
-      parent dir / `dbus FileManager1.ShowItems`) and Android (open Downloads /
-      the saved file via a channel in `MainActivity.kt`).
-- [ ] Auto-reveal option for Nearby receives (setting, default on).
+Shipped: Show-in-folder action + auto-open after Download all; Android saves
+into Download/Burner without a dialog. Nearby auto-download + auto-open comes
+with Group 4 (it needs the background receiver).
 
 ## Group 4 — Background receive + notifications  (branch `feat/background-nearby`)
 

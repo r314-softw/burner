@@ -20,7 +20,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - **Paywall placeholder:** "Burner Pro is coming soon" when a free user hits a
   limit, behind the `BURNER_PAYWALL_ENABLED` flag (off by default).
 
+- **Show in folder:** after a download, a **Show in folder** button opens the
+  file manager (Files on Android, your default file manager on Ubuntu with the
+  file selected). **Download all** opens the folder by itself when it's done.
+
 ### Changed
+- **Android downloads** are saved straight into `Download/Burner` with no
+  "save as" dialog (Android 10+; older versions still ask).
 - **Ubuntu window:** Burner draws its own title bar (drag, minimize,
   maximize, close) and has rounded corners instead of the native GNOME header
   bar. Needs a compositor (any normal Ubuntu session); without one the window
