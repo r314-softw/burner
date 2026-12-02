@@ -6,6 +6,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-02
+
+### Fixed
+- The Windows installer now builds in the release workflow, so 1.4.1 is the
+  first release with a `burner-setup-<version>.exe`.
+
 ## [1.4.0] - 2026-12-01
 
 ### Added
@@ -151,7 +157,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Pure-Dart Firebase REST clients, so one code path covers Linux, web and
   Android.
 
-[Unreleased]: https://github.com/r314-softw/burner/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/r314-softw/burner/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/r314-softw/burner/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/r314-softw/burner/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/r314-softw/burner/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/r314-softw/burner/compare/v1.1.0...v1.2.0
