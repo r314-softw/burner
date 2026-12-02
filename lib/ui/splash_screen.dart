@@ -26,7 +26,7 @@ class SplashScreen extends StatelessWidget {
               'Burner',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 28,
+                fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
               ),

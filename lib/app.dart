@@ -148,7 +148,7 @@ class SetupRequiredApp extends StatelessWidget {
                     const Icon(Icons.settings_suggest_outlined, size: 48),
                     const SizedBox(height: 16),
                     Text(context.l10n.setupTitle,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 12),
                     Text(
                       '${context.l10n.setupBody}\n\n'

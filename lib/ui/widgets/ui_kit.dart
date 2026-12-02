@@ -111,7 +111,7 @@ class GradientButton extends StatelessWidget {
                                   style: Theme.of(context).textTheme.labelLarge
                                       ?.copyWith(
                                         color: onGradient,
-                                        fontSize: 16,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                       ),
                                 ),

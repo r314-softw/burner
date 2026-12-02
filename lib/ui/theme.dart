@@ -13,7 +13,7 @@ class BurnerTheme {
   /// Splash/icon colours. Keep in sync with tool/generate_icons.py,
   /// android/app/src/main/res/values/colors.xml, web/index.html and
   /// linux/runner/my_application.cc.
-  static const splashBackground = Color.fromARGB(255, 3, 3, 3);
+  static const splashBackground = Color.fromARGB(255, 5, 5, 5);
   static const flameBottom = Color(0xFFFFB04D);
 
   static const flamePallet0 = Color.fromARGB(255, 37, 68, 141);
@@ -73,42 +73,54 @@ class BurnerTheme {
       visualDensity: VisualDensity.standard,
       extensions: [tokens],
     );
+    // Compact type scale: deliberately the smallest that stays legible.
     final text = base.textTheme.copyWith(
       displaySmall: base.textTheme.displaySmall?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 28,
-        letterSpacing: -2,
+        fontSize: 24,
+        letterSpacing: -1.2,
       ),
       headlineMedium: base.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 24,
-        letterSpacing: -0.6,
+        fontSize: 20,
+        letterSpacing: -0.4,
       ),
       headlineSmall: base.textTheme.headlineSmall?.copyWith(
         fontWeight: FontWeight.w600,
-        letterSpacing: -0.4,
+        fontSize: 16,
+        letterSpacing: -0.3,
       ),
       titleLarge: base.textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 30,
+        fontSize: 17,
         letterSpacing: -0.2,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 14,
+        fontSize: 13,
       ),
       titleSmall: base.textTheme.titleSmall?.copyWith(
         fontWeight: FontWeight.w500,
-        fontSize: 14,
-      ),
-      bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.5),
-      bodyMedium: base.textTheme.bodyMedium?.copyWith(
-        height: 1.45,
         fontSize: 12,
+      ),
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(
+        height: 1.45,
+        fontSize: 13,
+      ),
+      bodyMedium: base.textTheme.bodyMedium?.copyWith(
+        height: 1.4,
+        fontSize: 12,
+      ),
+      bodySmall: base.textTheme.bodySmall?.copyWith(
+        height: 1.35,
+        fontSize: 11,
       ),
       labelLarge: base.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w600,
+        fontSize: 12,
       ),
+      labelMedium: base.textTheme.labelMedium?.copyWith(fontSize: 10.5),
+      labelSmall: base.textTheme.labelSmall?.copyWith(fontSize: 10),
     );
 
     final radius = BorderRadius.circular(Radii.md);
@@ -174,7 +186,7 @@ class BurnerTheme {
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: radius),
-          textStyle: text.labelLarge?.copyWith(fontSize: 15),
+          textStyle: text.labelLarge,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -425,7 +437,13 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
   static const emberGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [BurnerTheme.seed, BurnerTheme.flameBottom],
+    colors: [
+      Colors.yellowAccent,
+      BurnerTheme.flameBottom,
+      BurnerTheme.seed,
+      // BurnerTheme.flamePallet4,
+      // BurnerTheme.flamePallet4.withAlpha(150),
+    ],
   );
 
   static const dark = BurnerColors(
