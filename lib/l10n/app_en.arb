@@ -695,6 +695,66 @@
   "paywallSoon": "Payments are coming soon.",
   "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
   "checkoutFailed": "Could not open the payment page.",
+  "help": "Help & support",
+  "faqTitle": "Frequently asked questions",
+  "faqSendQ": "How do I send files?",
+  "faqSendA": "On Send, drag files in (or pick them) and create the drop. Share the code, the link or the QR code; the other device opens it on Receive. Nearby sends straight to a device close to you.",
+  "faqExpiryQ": "How long do drops last?",
+  "faqExpiryA": "You choose: 10 minutes to 7 days. Burn-after-read drops disappear after the first open, and public links always burn once opened.",
+  "faqNearbyQ": "Why can't I see my other device nearby?",
+  "faqNearbyA": "Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.",
+  "faqLimitsQ": "What are the limits?",
+  "faqLimitsA": "On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.",
+  "@faqLimitsA": {
+    "placeholders": {
+      "fileMb": {
+        "type": "int"
+      },
+      "dayMb": {
+        "type": "int"
+      }
+    }
+  },
+  "faqDownloadsQ": "Where do downloads go?",
+  "faqDownloadsA": "Ubuntu: your Downloads folder. Android: Download/Peteca. Web: your browser's downloads. Tap Show in folder after a download to open it.",
+  "faqPrivacyQ": "Is it private?",
+  "faqPrivacyA": "Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don't send secrets you aren't ready to expose.",
+  "supportStillNeed": "Still need help?",
+  "supportStillNeedBody": "Open a ticket and tell us what happened. We'll answer by email.",
+  "ticketOpen": "Open a ticket",
+  "ticketCategory": "Topic",
+  "ticketCategoryBug": "Something is broken",
+  "ticketCategoryQuestion": "Question",
+  "ticketCategoryBilling": "Plans and payments",
+  "ticketCategoryOther": "Other",
+  "ticketSubject": "Subject",
+  "ticketMessage": "What happened?",
+  "ticketSend": "Send ticket",
+  "ticketCreated": "Ticket #{ref} created",
+  "@ticketCreated": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCreatedBody": "We got it. To make sure we see it right away, send it to us too:",
+  "ticketCreatedNoContact": "We got it and will get back to you by email.",
+  "ticketByEmail": "Send by email",
+  "ticketByTelegram": "Send on Telegram",
+  "ticketsMine": "Your tickets",
+  "ticketStatusOpen": "Open",
+  "ticketStatusAnswered": "Answered",
+  "ticketStatusClosed": "Closed",
+  "errTicketEmpty": "Add a subject and a message.",
+  "errTicketTooLong": "That's too long. Keep it under {max} characters.",
+  "@errTicketTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "windowMinimize": "Minimize",
   "windowMaximize": "Maximize",
   "windowRestore": "Restore",

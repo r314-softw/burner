@@ -1061,6 +1061,128 @@ class AppLocalizationsEs extends AppLocalizations {
   String get checkoutFailed => 'No se pudo abrir la página de pago.';
 
   @override
+  String get help => 'Ayuda y soporte';
+
+  @override
+  String get faqTitle => 'Preguntas frecuentes';
+
+  @override
+  String get faqSendQ => '¿Cómo envío archivos?';
+
+  @override
+  String get faqSendA =>
+      'En Enviar, arrastra los archivos (o elígelos) y crea el envío. Comparte el código, el enlace o el QR; el otro dispositivo lo abre en Recibir. Cercanos envía directo a un dispositivo a tu lado.';
+
+  @override
+  String get faqExpiryQ => '¿Cuánto duran los envíos?';
+
+  @override
+  String get faqExpiryA =>
+      'Tú eliges: de 10 minutos a 7 días. Los envíos que se queman al abrir desaparecen tras la primera apertura, y los enlaces públicos siempre se queman al abrirse.';
+
+  @override
+  String get faqNearbyQ => '¿Por qué no veo mi otro dispositivo cerca?';
+
+  @override
+  String get faqNearbyA =>
+      'Ambos dispositivos deben tener la sesión iniciada y el que recibe debe estar visible (Recibir → Ser visible). Tus dispositivos siempre se encuentran; las personas cercanas necesitan el Bluetooth activado. Un navegador solo ve tus propios dispositivos.';
+
+  @override
+  String get faqLimitsQ => '¿Cuáles son los límites?';
+
+  @override
+  String faqLimitsA(int fileMb, int dayMb) {
+    return 'En el plan gratuito: hasta $fileMb MB por archivo y $dayMb MB al día, 20 archivos por envío.';
+  }
+
+  @override
+  String get faqDownloadsQ => '¿Dónde quedan las descargas?';
+
+  @override
+  String get faqDownloadsA =>
+      'Ubuntu: tu carpeta Descargas. Android: Download/Peteca. Web: las descargas del navegador. Toca Mostrar en la carpeta después de descargar para abrirla.';
+
+  @override
+  String get faqPrivacyQ => '¿Es privado?';
+
+  @override
+  String get faqPrivacyA =>
+      'Solo los usuarios con sesión iniciada pueden abrir envíos, y solo con el código o el enlace. Los archivos no tienen cifrado de extremo a extremo, así que no envíes secretos que no estés dispuesto a exponer.';
+
+  @override
+  String get supportStillNeed => '¿Aún necesitas ayuda?';
+
+  @override
+  String get supportStillNeedBody =>
+      'Abre un ticket y cuéntanos qué pasó. Te responderemos por correo.';
+
+  @override
+  String get ticketOpen => 'Abrir un ticket';
+
+  @override
+  String get ticketCategory => 'Tema';
+
+  @override
+  String get ticketCategoryBug => 'Algo no funciona';
+
+  @override
+  String get ticketCategoryQuestion => 'Pregunta';
+
+  @override
+  String get ticketCategoryBilling => 'Planes y pagos';
+
+  @override
+  String get ticketCategoryOther => 'Otro';
+
+  @override
+  String get ticketSubject => 'Asunto';
+
+  @override
+  String get ticketMessage => '¿Qué pasó?';
+
+  @override
+  String get ticketSend => 'Enviar ticket';
+
+  @override
+  String ticketCreated(String ref) {
+    return 'Ticket #$ref creado';
+  }
+
+  @override
+  String get ticketCreatedBody =>
+      'Lo recibimos. Para que lo veamos enseguida, envíanoslo también:';
+
+  @override
+  String get ticketCreatedNoContact =>
+      'Lo recibimos y te responderemos por correo.';
+
+  @override
+  String get ticketByEmail => 'Enviar por correo';
+
+  @override
+  String get ticketByTelegram => 'Enviar por Telegram';
+
+  @override
+  String get ticketsMine => 'Tus tickets';
+
+  @override
+  String get ticketStatusOpen => 'Abierto';
+
+  @override
+  String get ticketStatusAnswered => 'Respondido';
+
+  @override
+  String get ticketStatusClosed => 'Cerrado';
+
+  @override
+  String get errTicketEmpty => 'Añade un asunto y un mensaje.';
+
+  @override
+  String errTicketTooLong(int max) {
+    return 'Es demasiado largo. Usa menos de $max caracteres.';
+  }
+
+  @override
   String get windowMinimize => 'Minimizar';
 
   @override

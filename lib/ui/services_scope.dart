@@ -15,6 +15,7 @@ import '../notifications/background_host.dart';
 import '../nearby/nearby_service.dart';
 import '../services/drop_service.dart';
 import '../services/share_intake.dart';
+import '../support/support_service.dart';
 import '../updates/update_controller.dart';
 import 'locale_controller.dart';
 
@@ -37,6 +38,7 @@ class ServicesScope extends InheritedWidget {
     this.notifier,
     this.background,
     this.updates,
+    this.support,
     required super.child,
   });
 
@@ -69,6 +71,9 @@ class ServicesScope extends InheritedWidget {
 
   /// Self-update (Ubuntu and Windows); null where unsupported (tests).
   final UpdateController? updates;
+
+  /// Support tickets; null hides them (tests).
+  final SupportService? support;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -138,5 +143,6 @@ class ServicesScope extends InheritedWidget {
       notifier != oldWidget.notifier ||
       background != oldWidget.background ||
       updates != oldWidget.updates ||
+      support != oldWidget.support ||
       appConfig != oldWidget.appConfig;
 }

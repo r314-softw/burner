@@ -1750,6 +1750,222 @@ abstract class AppLocalizations {
   /// **'Could not open the payment page.'**
   String get checkoutFailed;
 
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get help;
+
+  /// No description provided for @faqTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get faqTitle;
+
+  /// No description provided for @faqSendQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I send files?'**
+  String get faqSendQ;
+
+  /// No description provided for @faqSendA.
+  ///
+  /// In en, this message translates to:
+  /// **'On Send, drag files in (or pick them) and create the drop. Share the code, the link or the QR code; the other device opens it on Receive. Nearby sends straight to a device close to you.'**
+  String get faqSendA;
+
+  /// No description provided for @faqExpiryQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How long do drops last?'**
+  String get faqExpiryQ;
+
+  /// No description provided for @faqExpiryA.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose: 10 minutes to 7 days. Burn-after-read drops disappear after the first open, and public links always burn once opened.'**
+  String get faqExpiryA;
+
+  /// No description provided for @faqNearbyQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t I see my other device nearby?'**
+  String get faqNearbyQ;
+
+  /// No description provided for @faqNearbyA.
+  ///
+  /// In en, this message translates to:
+  /// **'Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.'**
+  String get faqNearbyA;
+
+  /// No description provided for @faqLimitsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What are the limits?'**
+  String get faqLimitsQ;
+
+  /// No description provided for @faqLimitsA.
+  ///
+  /// In en, this message translates to:
+  /// **'On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.'**
+  String faqLimitsA(int fileMb, int dayMb);
+
+  /// No description provided for @faqDownloadsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Where do downloads go?'**
+  String get faqDownloadsQ;
+
+  /// No description provided for @faqDownloadsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Ubuntu: your Downloads folder. Android: Download/Peteca. Web: your browser\'s downloads. Tap Show in folder after a download to open it.'**
+  String get faqDownloadsA;
+
+  /// No description provided for @faqPrivacyQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Is it private?'**
+  String get faqPrivacyQ;
+
+  /// No description provided for @faqPrivacyA.
+  ///
+  /// In en, this message translates to:
+  /// **'Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don\'t send secrets you aren\'t ready to expose.'**
+  String get faqPrivacyA;
+
+  /// No description provided for @supportStillNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Still need help?'**
+  String get supportStillNeed;
+
+  /// No description provided for @supportStillNeedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket and tell us what happened. We\'ll answer by email.'**
+  String get supportStillNeedBody;
+
+  /// No description provided for @ticketOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a ticket'**
+  String get ticketOpen;
+
+  /// No description provided for @ticketCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Topic'**
+  String get ticketCategory;
+
+  /// No description provided for @ticketCategoryBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is broken'**
+  String get ticketCategoryBug;
+
+  /// No description provided for @ticketCategoryQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get ticketCategoryQuestion;
+
+  /// No description provided for @ticketCategoryBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans and payments'**
+  String get ticketCategoryBilling;
+
+  /// No description provided for @ticketCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get ticketCategoryOther;
+
+  /// No description provided for @ticketSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get ticketSubject;
+
+  /// No description provided for @ticketMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get ticketMessage;
+
+  /// No description provided for @ticketSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send ticket'**
+  String get ticketSend;
+
+  /// No description provided for @ticketCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{ref} created'**
+  String ticketCreated(String ref);
+
+  /// No description provided for @ticketCreatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We got it. To make sure we see it right away, send it to us too:'**
+  String get ticketCreatedBody;
+
+  /// No description provided for @ticketCreatedNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'We got it and will get back to you by email.'**
+  String get ticketCreatedNoContact;
+
+  /// No description provided for @ticketByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send by email'**
+  String get ticketByEmail;
+
+  /// No description provided for @ticketByTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Send on Telegram'**
+  String get ticketByTelegram;
+
+  /// No description provided for @ticketsMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tickets'**
+  String get ticketsMine;
+
+  /// No description provided for @ticketStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get ticketStatusOpen;
+
+  /// No description provided for @ticketStatusAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get ticketStatusAnswered;
+
+  /// No description provided for @ticketStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get ticketStatusClosed;
+
+  /// No description provided for @errTicketEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a subject and a message.'**
+  String get errTicketEmpty;
+
+  /// No description provided for @errTicketTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too long. Keep it under {max} characters.'**
+  String errTicketTooLong(int max);
+
   /// No description provided for @windowMinimize.
   ///
   /// In en, this message translates to:

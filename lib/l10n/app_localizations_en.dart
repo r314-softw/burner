@@ -1057,6 +1057,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutFailed => 'Could not open the payment page.';
 
   @override
+  String get help => 'Help & support';
+
+  @override
+  String get faqTitle => 'Frequently asked questions';
+
+  @override
+  String get faqSendQ => 'How do I send files?';
+
+  @override
+  String get faqSendA =>
+      'On Send, drag files in (or pick them) and create the drop. Share the code, the link or the QR code; the other device opens it on Receive. Nearby sends straight to a device close to you.';
+
+  @override
+  String get faqExpiryQ => 'How long do drops last?';
+
+  @override
+  String get faqExpiryA =>
+      'You choose: 10 minutes to 7 days. Burn-after-read drops disappear after the first open, and public links always burn once opened.';
+
+  @override
+  String get faqNearbyQ => 'Why can\'t I see my other device nearby?';
+
+  @override
+  String get faqNearbyA =>
+      'Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.';
+
+  @override
+  String get faqLimitsQ => 'What are the limits?';
+
+  @override
+  String faqLimitsA(int fileMb, int dayMb) {
+    return 'On the free plan: up to $fileMb MB per file and $dayMb MB per day, 20 files per drop.';
+  }
+
+  @override
+  String get faqDownloadsQ => 'Where do downloads go?';
+
+  @override
+  String get faqDownloadsA =>
+      'Ubuntu: your Downloads folder. Android: Download/Peteca. Web: your browser\'s downloads. Tap Show in folder after a download to open it.';
+
+  @override
+  String get faqPrivacyQ => 'Is it private?';
+
+  @override
+  String get faqPrivacyA =>
+      'Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don\'t send secrets you aren\'t ready to expose.';
+
+  @override
+  String get supportStillNeed => 'Still need help?';
+
+  @override
+  String get supportStillNeedBody =>
+      'Open a ticket and tell us what happened. We\'ll answer by email.';
+
+  @override
+  String get ticketOpen => 'Open a ticket';
+
+  @override
+  String get ticketCategory => 'Topic';
+
+  @override
+  String get ticketCategoryBug => 'Something is broken';
+
+  @override
+  String get ticketCategoryQuestion => 'Question';
+
+  @override
+  String get ticketCategoryBilling => 'Plans and payments';
+
+  @override
+  String get ticketCategoryOther => 'Other';
+
+  @override
+  String get ticketSubject => 'Subject';
+
+  @override
+  String get ticketMessage => 'What happened?';
+
+  @override
+  String get ticketSend => 'Send ticket';
+
+  @override
+  String ticketCreated(String ref) {
+    return 'Ticket #$ref created';
+  }
+
+  @override
+  String get ticketCreatedBody =>
+      'We got it. To make sure we see it right away, send it to us too:';
+
+  @override
+  String get ticketCreatedNoContact =>
+      'We got it and will get back to you by email.';
+
+  @override
+  String get ticketByEmail => 'Send by email';
+
+  @override
+  String get ticketByTelegram => 'Send on Telegram';
+
+  @override
+  String get ticketsMine => 'Your tickets';
+
+  @override
+  String get ticketStatusOpen => 'Open';
+
+  @override
+  String get ticketStatusAnswered => 'Answered';
+
+  @override
+  String get ticketStatusClosed => 'Closed';
+
+  @override
+  String get errTicketEmpty => 'Add a subject and a message.';
+
+  @override
+  String errTicketTooLong(int max) {
+    return 'That\'s too long. Keep it under $max characters.';
+  }
+
+  @override
   String get windowMinimize => 'Minimize';
 
   @override

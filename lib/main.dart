@@ -13,6 +13,7 @@ import 'nearby/nearby_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'services/account_service.dart';
+import 'support/support_service.dart';
 import 'updates/update_checker.dart';
 import 'updates/update_controller.dart';
 import 'updates/update_installer.dart';
@@ -91,6 +92,12 @@ Future<void> main(List<String> args) async {
       notifier: createNotifier(),
       background: createBackgroundHost(),
       updates: updates,
+      support: SupportService(
+        auth: auth,
+        firestore: FirestoreClient(config, auth.idToken),
+        platform: identity.platform,
+        appVersion: () async => (await PackageInfo.fromPlatform()).version,
+      ),
       shareIntake: shareIntake,
       nearby: nearby,
       radio: createNearbyRadio(),

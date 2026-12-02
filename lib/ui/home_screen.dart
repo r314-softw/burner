@@ -22,6 +22,7 @@ import 'nearby/visibility_card.dart';
 import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
+import 'help_page.dart';
 import 'paywall_sheet.dart';
 import 'splash_screen.dart';
 import 'update_banner.dart';
@@ -471,6 +472,11 @@ class _AccountMenu extends StatelessWidget {
             ],
             child: Text(l.language),
           ),
+        MenuItemButton(
+          leadingIcon: const Icon(Icons.help_outline_rounded),
+          onPressed: () => HelpPage.open(context),
+          child: Text(l.help),
+        ),
         if (Features.paywallEnabled)
           MenuItemButton(
             leadingIcon: const Icon(Icons.workspace_premium_rounded),

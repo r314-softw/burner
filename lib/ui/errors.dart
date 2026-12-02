@@ -7,6 +7,7 @@ import '../services/drop_service.dart';
 import '../services/firebase_exception.dart';
 import '../services/file_revealer.dart';
 import '../services/saved_file.dart';
+import '../support/support_service.dart';
 import '../util/format.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
@@ -19,6 +20,12 @@ String describeError(Object error, [AppLocalizations? l]) {
     return switch (error.kind) {
       NearbyNoticeKind.senderCancelled => l.senderCancelled,
       NearbyNoticeKind.noAnswer => l.noAnswer(error.deviceName ?? l.theOtherDevice),
+    };
+  }
+  if (error is TicketValidationException) {
+    return switch (error.problem) {
+      TicketProblem.emptySubject || TicketProblem.emptyMessage => l.errTicketEmpty,
+      TicketProblem.tooLong => l.errTicketTooLong(TicketLimits.maxMessage),
     };
   }
   if (error is DropValidationException) {

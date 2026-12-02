@@ -286,6 +286,39 @@ service cloud.firestore {
             || acceptsTerms());
     }
 
+    // tickets/{id}: support requests. A user creates their own and reads their
+    // own; nobody can change or delete them from a client (the owner sets
+    // `status` in the console). Keep in sync with TicketLimits in
+    // lib/support/support_service.dart.
+    match /tickets/{id} {
+      function ticketFields() {
+        return ['uid', 'email', 'category', 'subject', 'message', 'platform',
+                'appVersion', 'status', 'createdAt'];
+      }
+
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
+
+      allow create: if signedIn()
+        && id.matches('^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{20}$')
+        && request.resource.data.keys().hasOnly(ticketFields())
+        && request.resource.data.keys().hasAll(ticketFields())
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.category in ['bug', 'question', 'billing', 'other']
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() > 0
+        && request.resource.data.subject.size() <= 120
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 4000
+        && request.resource.data.platform is string
+        && request.resource.data.platform.size() <= 16
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 32
+        && request.resource.data.status == 'open'
+        && request.resource.data.createdAt == request.time;
+    }
+
     // Everything else is closed.
   }
 }
