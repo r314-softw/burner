@@ -1,0 +1,66 @@
+# Builds the Windows installer when a release tag is pushed and attaches it
+# (plus a refreshed SHA256SUMS.txt) to the GitHub release of that tag.
+#
+# The Android .apk and Ubuntu .deb are built locally (see CLAUDE.md); Flutter
+# can only build the Windows app on Windows.
+#
+# Needs the repository secret FIREBASE_ENV_JSON: the contents of
+# config/firebase.env.json.
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      - name: Firebase config
+        shell: bash
+        env:
+          FIREBASE_ENV_JSON: ${{ secrets.FIREBASE_ENV_JSON }}
+        run: |
+          test -n "$FIREBASE_ENV_JSON" || { echo "FIREBASE_ENV_JSON secret is missing"; exit 1; }
+          mkdir -p config
+          printf '%s' "$FIREBASE_ENV_JSON" > config/firebase.env.json
+
+      - run: flutter pub get
+      - run: flutter build windows --release --dart-define-from-file=config/firebase.env.json
+
+      - name: Installer
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          choco install innosetup -y --no-progress
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$VERSION" windows/installer.iss
+          ls build/windows
+
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # The release is created right after the tag; wait for it.
+          for i in $(seq 1 30); do
+            gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break
+            sleep 10
+          done
+          gh release upload "$GITHUB_REF_NAME" "build/windows/burner-setup-$VERSION.exe" --clobber
+          # Refresh the checksums so they cover every file of the release.
+          mkdir sums && cd sums
+          gh release download "$GITHUB_REF_NAME" --pattern '*.apk' --pattern '*.deb' --pattern '*.exe'
+          sha256sum * > ../SHA256SUMS.txt
+          cd .. && gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber
