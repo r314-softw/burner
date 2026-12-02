@@ -115,6 +115,8 @@
   "burnedTitle": "Este envio já queimou",
   "burnedBody": "Ninguém mais pode abrir. Salve o que precisar antes de sair desta página.",
   "textSection": "Texto",
+  "download": "Baixar",
+  "copyText": "Copiar texto",
   "downloadAll": "Baixar tudo",
   "downloadFile": "Baixar {name}",
   "saved": "Salvo",

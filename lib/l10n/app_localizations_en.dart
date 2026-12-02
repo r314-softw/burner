@@ -454,6 +454,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textSection => 'Text';
 
   @override
+  String get download => 'Download';
+
+  @override
+  String get copyText => 'Copy text';
+
+  @override
   String get downloadAll => 'Download all';
 
   @override

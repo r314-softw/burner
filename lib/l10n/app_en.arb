@@ -268,6 +268,8 @@
   "burnedTitle": "This drop is now burned",
   "burnedBody": "Nobody else can open it. Save what you need before leaving this page.",
   "textSection": "Text",
+  "download": "Download",
+  "copyText": "Copy text",
   "downloadAll": "Download all",
   "downloadFile": "Download {name}",
   "@downloadFile": {

@@ -4,6 +4,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../models/drop.dart';
 import '../../util/format.dart';
+import '../../services/file_revealer.dart';
+import '../../services/file_saver.dart';
+import '../errors.dart';
 import '../services_scope.dart';
 import '../locale_controller.dart';
 import '../theme.dart';
@@ -12,10 +15,18 @@ import 'ui_kit.dart';
 /// Shows a drop's code (or public link), copy actions and a QR code so
 /// another device can pick it up.
 class ShareCard extends StatelessWidget {
-  const ShareCard({super.key, required this.drop, this.trailing});
+  const ShareCard({
+    super.key,
+    required this.drop,
+    this.trailing,
+    this.extraActions = const [],
+  });
 
   final Drop drop;
   final Widget? trailing;
+
+  /// More buttons next to Copy code / Copy link (e.g. Download in My drops).
+  final List<Widget> extraActions;
 
   @override
   Widget build(BuildContext context) {
@@ -56,6 +67,7 @@ class ShareCard extends StatelessWidget {
             icon: const Icon(Icons.link_rounded, size: 18),
             label: Text(l.copyLink),
           ),
+        ...extraActions,
         ?trailing,
       ],
     );
@@ -124,6 +136,7 @@ class ShareCard extends StatelessWidget {
         if (constraints.maxWidth < 480) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [details, const SizedBox(height: Space.xl), Center(child: qr)],
           );
         }
@@ -165,7 +178,9 @@ class ShareCard extends StatelessWidget {
   }
 }
 
-/// Opens a dialog with the [ShareCard] for [drop].
+/// Opens a dialog with the [ShareCard] for [drop]. It is as tall as its
+/// content, and lets the owner download the drop directly (no need to copy
+/// their own code into another device).
 Future<void> showShareDialog(BuildContext context, Drop drop) {
   return showDialog<void>(
     context: context,
@@ -177,15 +192,83 @@ Future<void> showShareDialog(BuildContext context, Drop drop) {
         child: Material(
           color: BurnerColors.of(context).surface,
           borderRadius: BorderRadius.circular(Radii.lg),
-          child: ShareCard(
-            drop: drop,
-            trailing: TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(context.l10n.close),
+          child: SingleChildScrollView(
+            child: ShareCard(
+              drop: drop,
+              extraActions: [
+                if (drop.hasFiles) _DownloadOwnButton(drop: drop),
+                if (drop.hasText)
+                  OutlinedButton.icon(
+                    onPressed: () => ShareCard._copy(context, drop.text, context.l10n.textCopied),
+                    icon: const Icon(Icons.notes_rounded, size: 18),
+                    label: Text(context.l10n.copyText),
+                  ),
+              ],
+              trailing: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(context.l10n.close),
+              ),
             ),
           ),
         ),
       ),
     ),
   );
+}
+
+/// Saves every file of your own drop on this device, then opens the folder.
+class _DownloadOwnButton extends StatefulWidget {
+  const _DownloadOwnButton({required this.drop});
+
+  final Drop drop;
+
+  @override
+  State<_DownloadOwnButton> createState() => _DownloadOwnButtonState();
+}
+
+class _DownloadOwnButtonState extends State<_DownloadOwnButton> {
+  double? _progress;
+
+  Future<void> _download() async {
+    final drops = ServicesScope.of(context).drops;
+    final files = widget.drop.files;
+    final total = widget.drop.totalBytes;
+    var done = 0;
+    SavedFile? last;
+    setState(() => _progress = 0);
+    try {
+      for (final file in files) {
+        final bytes = await drops.download(file, onProgress: (got, _) {
+          if (mounted && total > 0) setState(() => _progress = (done + got) / total);
+        });
+        done += file.size;
+        last = await saveDownloadedFile(file.name, bytes, mimeType: file.contentType) ?? last;
+        if (!mounted) return;
+      }
+      if (last != null && mounted) {
+        showSaved(context, last);
+        if (last.canReveal) revealSavedFile(last);
+      }
+    } catch (e) {
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final busy = _progress != null;
+    return OutlinedButton.icon(
+      onPressed: busy ? null : _download,
+      icon: busy
+          ? SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, value: _progress),
+            )
+          : const Icon(Icons.download_rounded, size: 18),
+      label: Text(widget.drop.files.length == 1 ? l.download : l.downloadAll),
+    );
+  }
 }

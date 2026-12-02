@@ -298,6 +298,8 @@ STRINGS = {
         "Ninguém mais pode abrir. Salve o que precisar antes de sair desta página.",
     ),
     "textSection": ("Text", "Texto", "Texto"),
+    "download": ("Download", "Descargar", "Baixar"),
+    "copyText": ("Copy text", "Copiar texto", "Copiar texto"),
     "downloadAll": ("Download all", "Descargar todo", "Baixar tudo"),
     "downloadFile": ("Download {name}", "Descargar {name}", "Baixar {name}", {"name": S}),
     "saved": ("Saved", "Guardado", "Salvo"),

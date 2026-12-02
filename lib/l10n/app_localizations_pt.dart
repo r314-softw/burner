@@ -456,6 +456,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get textSection => 'Texto';
 
   @override
+  String get download => 'Baixar';
+
+  @override
+  String get copyText => 'Copiar texto';
+
+  @override
   String get downloadAll => 'Baixar tudo';
 
   @override

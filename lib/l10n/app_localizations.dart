@@ -790,6 +790,18 @@ abstract class AppLocalizations {
   /// **'Text'**
   String get textSection;
 
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @copyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyText;
+
   /// No description provided for @downloadAll.
   ///
   /// In en, this message translates to:
