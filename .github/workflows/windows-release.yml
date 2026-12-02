@@ -44,7 +44,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           choco install innosetup -y --no-progress
-          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$VERSION" windows/installer.iss
+          # Git Bash would turn /DAppVersion=... into a path; keep it literal.
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$VERSION" windows/installer.iss
           ls build/windows
 
       - name: Attach to the release
