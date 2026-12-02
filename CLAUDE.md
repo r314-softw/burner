@@ -94,7 +94,16 @@ Keep it that way unless the app clearly outgrows it.
   and `public` is true. Older docs may lack `public`; read it as false.
 - `users/{uid}`: usage counters `dropsCreated`, `bytesUploaded`,
   `dropsReceived`, `bytesDownloaded`, `lastActiveAt`. Written with Firestore
-  `increment` transforms in the same commit as the drop.
+  `increment` transforms in the same commit as the drop. Also `termsVersion` +
+  `termsAcceptedAt` (terms of use acceptance register), `windowStartedAt` +
+  `windowBytes` (the free tier's rolling 24 h sending window, self-reported
+  and only enforced client-side) and `tier` (`dev | clientFree | clientPaid`,
+  missing = `clientFree`). Clients can never write `tier`: the owner sets it
+  in the Firebase console. `AccountService` reads/writes this doc.
+- `config/app`: `maintenance` (bool) and `message`. World-readable, never
+  writable from clients; the owner flips it in the console. `AppConfigService`
+  reads it without auth; `MaintenanceGate` shows the pause screen and the
+  rules refuse new drops/handshakes while it is on. Fails open.
 - `nearby/{beaconId}`: `ownerUid`, `ownerEmail` (must equal the auth
   token's email), `deviceName`, `platform`, `createdAt`, `expiresAt` (≤ 10
   min). Other people's beacons are get-by-id only (knowing the id proves you
@@ -158,6 +167,8 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Public token length | `DropCodes.publicTokenLength` | both rules files |
 | Public download window | `DropService.publicDownloadWindow` | `storage.rules` |
 | Usage fields | `UsageStats` / `DropService` | `counters()` |
+| Terms version | `TermsLimits.current` | `acceptedTerms()` / `acceptsTerms()` |
+| Tier file sizes | `TierPolicy` | `maxFileBytes()` in `storage.rules` |
 | Visible for 10 min, request 3 min | `NearbyLimits` | `firestore.rules` (+1 min skew) |
 | Device name ≤ 40 chars | `NearbyLimits.maxDeviceName` | `firestore.rules` |
 | Beacon id = 24 hex chars | `BeaconPayload.idBytes` | `firestore.rules` regex |
@@ -206,6 +217,9 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
 
 - `BURNER_SIGNUP_ENABLED` (default `false`): shows "Create an account".
   The sign-up code is kept; it's hidden until the owner enables it.
+
+- `BURNER_PAYWALL_ENABLED` (default `false`): shows the "Burner Pro is coming
+  soon" placeholder when a free user hits a tier limit. No payment code yet.
 
 ## Changelog
 

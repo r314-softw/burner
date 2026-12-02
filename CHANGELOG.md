@@ -6,6 +6,25 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Maintenance switch:** set `maintenance: true` (and an optional `message`)
+  on the `config/app` document in the Firebase console to pause Burner for
+  everyone. The app shows a pause screen and the rules refuse new drops and
+  Nearby requests until you switch it off.
+- **Terms of use:** shown after sign-in until accepted. The accepted version
+  and time are stored on the user (`termsVersion`, `termsAcceptedAt`) and the
+  rules refuse new drops until they're accepted.
+- **User tiers:** `users/{uid}.tier` is `dev` (no limits), `clientFree`
+  (default: 25 MB per file, 100 MB per day) or `clientPaid` (placeholder).
+  Only the owner can set it, in the Firebase console.
+- **Paywall placeholder:** "Burner Pro is coming soon" when a free user hits a
+  limit, behind the `BURNER_PAYWALL_ENABLED` flag (off by default).
+
+### Changed
+- A more compact type scale across the app.
+- Free users are limited to 25 MB per file (Storage rules); set your own
+  account to `dev` in the console to keep the old 100 MB.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added

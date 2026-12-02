@@ -18,35 +18,15 @@ commits, no trailers, push the branch, hand over the compare link. Run
 
 ---
 
-## Group 1 — Commercial foundations  (branch `feat/commercial-foundations`)
+## Group 1 — Commercial foundations  (DONE on `feat/commercial-foundations`)
 
-- [ ] **Maintenance switch.** `config/app` doc, world-readable (no auth), writable
-      by nobody from clients (owner edits in the console). Fields: `maintenance`
-      (bool), `message` (string, optional). App fetches it at start and on resume;
-      when on, shows a pause screen instead of the app (public links too).
-      Rules: `config/{doc}` read: true, write: false. Client fails open if the
-      doc can't be read.
-- [ ] **Terms of use + acceptance register.** Terms screen (l10n EN/ES/PT) shown
-      after sign-in until accepted. Stored in `users/{uid}`:
-      `termsVersion` (int), `termsAcceptedAt` (server time). `TermsLimits.current`
-      in Dart mirrored in rules; rules only allow creating drops when
-      `users/{uid}.termsVersion == current`. Bump version to re-prompt everyone.
-- [ ] **User tiers.** `users/{uid}.tier` in `dev | clientFree | clientPaid`
-      (missing = `clientFree`). Clients can NOT write `tier` (rules); the owner
-      sets it in the console. `Tier` enum + `TierLimits` in Dart:
-      dev = unlimited (still capped by the hard 100 MB/20 files storage rules),
-      clientFree = max total bytes per rolling window of recent sends,
-      clientPaid = placeholder (same as free for now, TODO later).
-      Enforcement: client-side check in `DropService.create` (friendly error) +
-      rules where possible (file size per tier in `storage.rules` via
-      `firestore.get` of the user doc; window usage stays client-side since rules
-      can't aggregate).
-- [ ] **Paywall placeholder.** "Burner Pro — coming soon" screen/sheet shown
-      when a free user hits a limit; no payment code. Flag
-      `BURNER_PAYWALL_ENABLED` in `features.dart` (default false → just show the
-      plain limit message).
-- [ ] Tests (fake_firebase), l10n strings in `tool/l10n_strings.py`, CLAUDE.md
-      data-model + sync table, CHANGELOG.
+Shipped: maintenance switch, terms + acceptance register, tiers, paywall
+placeholder (see CHANGELOG `[Unreleased]`). Owner follow-ups (not code):
+- Deploy rules: `firebase deploy --only firestore:rules,storage` (interactive).
+- In the console set your own `users/{uid}.tier` to `dev` (everyone else
+  defaults to `clientFree`, 25 MB per file / 100 MB per day).
+- Optional: create `config/app` with `maintenance: false` to see it in the console.
+- Firestore rules were written without the emulator (no Java here): review them.
 
 ## Group 2 — Ubuntu custom window chrome  (branch `feat/linux-custom-titlebar`)
 
