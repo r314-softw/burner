@@ -45,6 +45,7 @@ lib/
   models/drop.dart             Drop, DropFile, UsageStats (+ Firestore mapping)
   services/
     auth_service.dart          Identity Toolkit REST: sign in/up, reset,
+                               reCAPTCHA token from lib/auth/bot_check.dart,
                                token refresh; session in shared_preferences
     firestore_client.dart      Firestore v1 REST: get/commit/delete/runQuery,
                                FirestoreCodec for typed Value JSON
@@ -237,6 +238,25 @@ transparent GTK window (RGBA visual when composited) and
 rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`).
 The title bar's close button goes through `windowManager.close()`, so the
 close-to-tray behaviour still applies.
+
+## Bot protection on auth
+
+Firebase Auth's reCAPTCHA Enterprise protection for email/password
+(Identity Platform; console: Authentication → Settings → reCAPTCHA, or the
+`recaptchaConfig` of the project config). Firebase verifies the token, so
+there's no backend. `BotCheck` (lib/auth) reads `GET v2/recaptchaConfig?key=`
+(site key + `EMAIL_PASSWORD_PROVIDER` state) and adds `captchaResponse`
+(`captchaResp` for sendOobCode) + `clientType` + `recaptchaVersion` to
+`AuthService`'s sign-in/sign-up/reset. Actions: `signInWithPassword`,
+`signUpPassword`, `getOobCode`. Token sources (`createCaptchaSolver`): web
+loads `enterprise.js`; Android uses the native SDK (`RecaptchaChannel.kt`,
+`burner/recaptcha`, Android key, `CLIENT_TYPE_ANDROID`); Ubuntu/Windows open
+`web/captcha.html` on Hosting in the browser, which redirects the token to a
+one-off `127.0.0.1` server (web key), and only when the state is ENFORCE.
+It fails open when the state is OFF or the config can't be read; a
+`*RECAPTCHA*` error re-reads the config and retries once. Roll out with
+AUDIT, and only ENFORCE once old app versions are gone (they send no
+token and would be locked out).
 
 ## Account deletion
 

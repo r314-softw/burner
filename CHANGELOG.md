@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Bot protection on sign-in:** signing in, creating an account and
+  resetting a password now carry a Google reCAPTCHA check, so scripts
+  can't hammer the login. It runs invisibly on the web and Android. On
+  Ubuntu and Windows, if the check is enforced, your browser opens for a
+  moment to confirm you're not a bot.
+
 ## [1.9.0] - 2026-12-02
 
 ### Added
