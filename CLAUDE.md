@@ -186,6 +186,13 @@ menu labels are localized by `HomeScreen`. "Start with Ubuntu" writes
 `~/.config/autostart/com.example.burner.desktop` with `--hidden`; the Linux
 runner (`my_application.cc`) then skips showing the window on first frame.
 
+Window chrome: `linux/runner/my_application.cc` creates an undecorated,
+transparent GTK window (RGBA visual when composited) and
+`lib/desktop/window_frame_linux.dart` draws the title bar, edge-resize and
+rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`).
+The title bar's close button goes through `windowManager.close()`, so the
+close-to-tray behaviour still applies.
+
 ## Translations
 
 All UI text goes through `context.l10n` (`AppLocalizations`, gen-l10n).

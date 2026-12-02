@@ -28,15 +28,12 @@ placeholder (see CHANGELOG `[Unreleased]`). Owner follow-ups (not code):
 - Optional: create `config/app` with `maintenance: false` to see it in the console.
 - Firestore rules were written without the emulator (no Java here): review them.
 
-## Group 2 — Ubuntu custom window chrome  (branch `feat/linux-custom-titlebar`)
+## Group 2 — Ubuntu custom window chrome  (DONE on `feat/linux-custom-titlebar`)
 
-- [ ] Remove the native title bar (`window_manager` `TitleBarStyle.hidden`,
-      GTK client-side decorations off in `my_application.cc`).
-- [ ] Custom title bar widget (drag area, minimize / maximize / close, brand
-      mark, double-click to maximize), Linux desktop only, hidden on web/Android.
-- [ ] Rounded window corners (transparent GTK window + clipped root with
-      `Radii.xl`; square when maximized/fullscreen).
-- [ ] Keep close-to-tray behaviour; update `my_application.cc` brand notes.
+Shipped: undecorated transparent GTK window, Flutter title bar + rounded
+corners + edge resize. Built OK; not visually verified here (no display
+capture). Check on a real session (X11 and Wayland): drag, double-click to
+maximize, resize from edges, corners clear, tray close still works.
 
 ## Group 3 — Open the folder after a download  (branch `feat/reveal-downloads`)
 

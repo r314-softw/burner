@@ -21,6 +21,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   limit, behind the `BURNER_PAYWALL_ENABLED` flag (off by default).
 
 ### Changed
+- **Ubuntu window:** Burner draws its own title bar (drag, minimize,
+  maximize, close) and has rounded corners instead of the native GNOME header
+  bar. Needs a compositor (any normal Ubuntu session); without one the window
+  stays square.
 - A more compact type scale across the app.
 - Free users are limited to 25 MB per file (Storage rules); set your own
   account to `dev` in the console to keep the old 100 MB.
