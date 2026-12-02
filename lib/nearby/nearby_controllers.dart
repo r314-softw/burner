@@ -218,6 +218,9 @@ class NearbyReceiver extends ChangeNotifier {
   /// Applies changed [settings] (e.g. broadcast to everyone) right away.
   Future<void> restart() async {
     if (_state != VisibilityState.visible) return;
+    // Never drop a transfer that is on its way; the new settings apply the
+    // next time visibility starts.
+    if (_accepted != null) return;
     await stop();
     await start();
   }
