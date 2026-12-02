@@ -37,7 +37,7 @@ jobs:
           printf '%s' "$FIREBASE_ENV_JSON" > config/firebase.env.json
 
       - run: flutter pub get
-      - run: flutter build windows --release --dart-define-from-file=config/firebase.env.json
+      - run: flutter build windows --release --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
 
       - name: Installer
         shell: bash
