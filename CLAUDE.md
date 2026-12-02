@@ -258,8 +258,26 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
 - `BURNER_SIGNUP_ENABLED` (default `false`): shows "Create an account".
   The sign-up code is kept; it's hidden until the owner enables it.
 
-- `BURNER_PAYWALL_ENABLED` (default `false`): shows the "Peteca Pro is coming
-  soon" placeholder when a free user hits a tier limit. No payment code yet.
+- `BURNER_PAYWALL_ENABLED` (default `false`, set in `config/plans.env.json`):
+  shows the plans sheet when a free user hits a tier limit, and **Plans** in
+  the account menu.
+
+## Plans, prices and payments
+
+`config/plans.env.json` (committed, nothing secret) holds the paid plan's
+name, features (`|`-separated), currency and prices in cents per month/year,
+plus the payment provider and its checkout URLs. Every build passes it with a
+second `--dart-define-from-file`, so all platforms get the same prices;
+`PlansConfig.fromEnvironment` reads it. A price of `0` hides that option; an
+empty checkout URL shows the price as "coming soon". Limits stay in
+`TierPolicy` / `storage.rules`.
+
+`lib/billing/payment_gateway.dart`: `PaymentGateway` opens a hosted checkout
+(payment link) with the buyer's uid/email as query parameters.
+`AbacatePayGateway` is the default (`PETECA_PAYMENT_PROVIDER=abacatepay`).
+There is no backend, so the app never holds a gateway secret key and can't
+receive webhooks: after a payment the owner sets `users/{uid}.tier` to
+`clientPaid` in the console (the rules don't let clients write `tier`).
 
 ## Changelog
 
@@ -278,10 +296,10 @@ it to `CHANGELOG.md`.
 flutter pub get
 flutter analyze
 flutter test
-flutter run -d linux   --dart-define-from-file=config/firebase.env.json
-flutter run -d chrome  --dart-define-from-file=config/firebase.env.json
-flutter run -d <android-device> --dart-define-from-file=config/firebase.env.json
-flutter build web --dart-define-from-file=config/firebase.env.json && firebase deploy --only hosting
+flutter run -d linux   --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
+flutter run -d chrome  --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
+flutter run -d <android-device> --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
+flutter build web --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json && firebase deploy --only hosting
 firebase deploy --only firestore:rules,storage
 ```
 
