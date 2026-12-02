@@ -48,3 +48,6 @@ app.*.map.json
 config/firebase.env.json
 .firebase/
 firebase-debug.log
+
+# Cloud Functions dependencies
+functions/node_modules/
