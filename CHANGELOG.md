@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Anonymous usage analytics and crash reports, to find bugs and see what
+  works. No email, codes, file names or text are sent. Turn it off in the
+  account menu (**Share usage and crash reports**); the Help page explains
+  what is collected.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added
