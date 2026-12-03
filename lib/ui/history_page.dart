@@ -5,8 +5,10 @@ import '../util/codes.dart';
 import '../util/format.dart';
 import 'errors.dart';
 import 'services_scope.dart';
+import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/share_card.dart';
+import 'widgets/ui_kit.dart';
 
 /// The user's own drops and usage counters.
 class HistoryPage extends StatefulWidget {
@@ -42,7 +44,7 @@ class HistoryPageState extends State<HistoryPage> {
         _usage = results[1] as UsageStats;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = describeError(e));
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -53,17 +55,20 @@ class HistoryPageState extends State<HistoryPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(drop.isPublic
-            ? 'Delete this public link?'
-            : 'Delete ${DropCodes.format(drop.code)}?'),
-        content: const Text(
-            'The code stops working and its files are deleted. This cannot be undone.'),
+            ? context.l10n.deletePublicTitle
+            : context.l10n.deleteDropTitle(DropCodes.format(drop.code))),
+        content: Text(context.l10n.deleteBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+              child: Text(context.l10n.cancel)),
           FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: BurnerColors.of(context).danger,
+                foregroundColor: Colors.white,
+              ),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Delete')),
+              child: Text(context.l10n.delete)),
         ],
       ),
     );
@@ -72,9 +77,9 @@ class HistoryPageState extends State<HistoryPage> {
       await ServicesScope.of(context).drops.delete(drop);
       if (!mounted) return;
       setState(() => _drops?.remove(drop));
-      showMessage(context, 'Drop deleted');
+      showMessage(context, context.l10n.dropDeleted);
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     }
   }
 
@@ -83,75 +88,108 @@ class HistoryPageState extends State<HistoryPage> {
       final removed = await ServicesScope.of(context).drops.cleanup();
       if (!mounted) return;
       showMessage(context,
-          removed == 0 ? 'Nothing to clean up' : 'Removed $removed old drop(s)');
+          removed == 0 ? context.l10n.nothingToClean : context.l10n.removedOld(removed));
       await refresh();
     } catch (e) {
-      if (mounted) showMessage(context, describeError(e), error: true);
+      if (mounted) showMessage(context, describeError(e, context.l10n), error: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
     final drops = _drops;
+    final l = context.l10n;
     final inactive = drops?.where((d) => !d.isActive()).length ?? 0;
+    final active = drops?.where((d) => d.isActive()).toList() ?? const <Drop>[];
+    final past = drops?.where((d) => !d.isActive()).toList() ?? const <Drop>[];
+
+    Widget list(List<Drop> items, int offset) => Column(
+          children: [
+            for (final (i, d) in items.indexed)
+              Padding(
+                padding: const EdgeInsets.only(bottom: Space.sm),
+                child: FadeSlideIn(
+                  index: offset + i,
+                  child: _DropTile(
+                    drop: d,
+                    onShare: () => showShareDialog(context, d),
+                    onDelete: () => _delete(d),
+                  ),
+                ),
+              ),
+          ],
+        );
 
     return RefreshIndicator(
       onRefresh: refresh,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xxxl),
         children: [
           ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: StaggeredColumn(
               children: [
-                if (_usage != null) _UsageCard(usage: _usage!),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(child: Text('My drops', style: text.titleMedium)),
-                    if (inactive > 0)
-                      TextButton.icon(
-                        onPressed: _cleanup,
-                        icon: const Icon(Icons.cleaning_services_outlined, size: 18),
-                        label: Text('Clean up $inactive'),
-                      ),
-                    IconButton(
-                      tooltip: 'Refresh',
-                      onPressed: _loading ? null : refresh,
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
+                PageHeader(
+                  title: l.historyTitle,
+                  subtitle: l.historySubtitle,
+                  trailing: IconButton(
+                    tooltip: l.refresh,
+                    onPressed: _loading ? null : refresh,
+                    icon: _loading
+                        ? const SizedBox.square(
+                            dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.refresh_rounded),
+                  ),
                 ),
-                const SizedBox(height: 8),
+                if (_usage != null) ...[
+                  _UsageGrid(usage: _usage!),
+                  const SizedBox(height: Space.xl),
+                ],
                 if (_loading && drops == null)
                   const Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: EdgeInsets.all(Space.xxxl),
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_error != null)
-                  Text(_error!,
-                      style: TextStyle(color: Theme.of(context).colorScheme.error))
-                else if (drops == null || drops.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: Text('No drops yet. Create one from Send.')),
-                  )
-                else
-                  Card(
-                    child: Column(
+                  BurnerCard(
+                    child: Row(
                       children: [
-                        for (final (i, d) in drops.indexed) ...[
-                          if (i > 0) const Divider(height: 1),
-                          _DropTile(
-                            drop: d,
-                            onShare: () => showShareDialog(context, d),
-                            onDelete: () => _delete(d),
-                          ),
-                        ],
+                        Icon(Icons.error_outline_rounded, color: c.danger),
+                        const SizedBox(width: Space.md),
+                        Expanded(child: Text(_error!, style: t.bodyMedium)),
+                        TextButton(onPressed: refresh, child: Text(l.retry)),
                       ],
                     ),
-                  ),
+                  )
+                else if (drops == null || drops.isEmpty)
+                  BurnerCard(
+                    child: EmptyState(
+                      icon: Icons.local_fire_department_outlined,
+                      title: l.noDropsTitle,
+                      message: l.noDropsBody,
+                    ),
+                  )
+                else ...[
+                  if (active.isNotEmpty) ...[
+                    SectionLabel(l.activeSection(active.length)),
+                    list(active, 0),
+                    const SizedBox(height: Space.lg),
+                  ],
+                  if (past.isNotEmpty) ...[
+                    SectionLabel(
+                      l.pastSection(past.length),
+                      trailing: inactive > 0
+                          ? TextButton.icon(
+                              onPressed: _cleanup,
+                              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+                              label: Text(l.cleanUp),
+                            )
+                          : null,
+                    ),
+                    list(past, active.length),
+                  ],
+                ],
               ],
             ),
           ),
@@ -161,59 +199,52 @@ class HistoryPageState extends State<HistoryPage> {
   }
 }
 
-class _UsageCard extends StatelessWidget {
-  const _UsageCard({required this.usage});
+class _UsageGrid extends StatelessWidget {
+  const _UsageGrid({required this.usage});
 
   final UsageStats usage;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    String count(int n) => '$n';
     final items = [
-      ('Sent', '${usage.dropsCreated}', Icons.upload),
-      ('Uploaded', formatBytes(usage.bytesUploaded), Icons.cloud_upload_outlined),
-      ('Received', '${usage.dropsReceived}', Icons.download),
-      ('Downloaded', formatBytes(usage.bytesDownloaded), Icons.cloud_download_outlined),
+      (l.statSent, usage.dropsCreated, count, Icons.north_east_rounded),
+      (l.statUploaded, usage.bytesUploaded, formatBytes, Icons.cloud_upload_outlined),
+      (l.statReceived, usage.dropsReceived, count, Icons.south_west_rounded),
+      (l.statDownloaded, usage.bytesDownloaded, formatBytes, Icons.cloud_download_outlined),
     ];
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(builder: (context, constraints) {
-          final columns = constraints.maxWidth < 420 ? 2 : 4;
-          final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final (label, value, icon) in items)
-                SizedBox(
-                  width: width,
-                  child: Row(
-                    children: [
-                      Icon(icon, color: scheme.primary),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(value,
-                                style: text.titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
-                            Text(label,
-                                style: text.bodySmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    return LayoutBuilder(builder: (context, constraints) {
+      final columns = constraints.maxWidth < 520 ? 2 : 4;
+      final width = (constraints.maxWidth - (columns - 1) * Space.md) / columns;
+      return Wrap(
+        spacing: Space.md,
+        runSpacing: Space.md,
+        children: [
+          for (final (i, (label, value, format, icon)) in items.indexed)
+            SizedBox(
+              width: width,
+              child: PopIn(
+                delay: Duration(milliseconds: 80 * i),
+                child: BurnerCard(
+                padding: const EdgeInsets.all(Space.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconBadge(icon, size: 36),
+                    const SizedBox(height: Space.md),
+                    CountUp(value: value, format: format, style: t.headlineSmall),
+                    Text(label, style: t.bodySmall?.copyWith(color: c.textMuted)),
+                  ],
                 ),
-            ],
-          );
-        }),
-      ),
-    );
+              ),
+              ),
+            ),
+        ],
+      );
+    });
   }
 }
 
@@ -226,54 +257,79 @@ class _DropTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final status = drop.burned
-        ? 'burned'
-        : drop.isExpired()
-            ? 'expired'
-            : 'expires in ${formatRemaining(drop.expiresAt)}';
+    final t = Theme.of(context).textTheme;
+    final c = BurnerColors.of(context);
+    final live = drop.isActive();
+    final l = context.l10n;
     final contents = [
-      if (drop.hasFiles) '${drop.files.length} file(s), ${formatBytes(drop.totalBytes)}',
-      if (drop.hasText) 'text',
+      if (drop.hasFiles) l.filesSummary(drop.files.length, formatBytes(drop.totalBytes)),
+      if (drop.hasText) l.contentText,
     ].join(' + ');
+    final (statusLabel, tone) = drop.burned
+        ? (l.statusBurned, PillTone.danger)
+        : drop.isExpired()
+            ? (l.expired, PillTone.neutral)
+            : (l.timeLeft(formatRemaining(drop.expiresAt)), PillTone.success);
 
-    return ListTile(
-      onTap: drop.isActive() ? onShare : null,
-      leading: Icon(
-        drop.isActive()
-            ? (drop.isPublic
-                ? Icons.public
-                : drop.hasFiles
-                    ? Icons.folder_zip_outlined
-                    : Icons.notes)
-            : Icons.local_fire_department_outlined,
-        color: drop.isActive() ? scheme.primary : scheme.outline,
-      ),
-      title: drop.isPublic
-          ? Text('Public link',
-              style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  color: drop.isActive() ? null : scheme.outline))
-          : Text(DropCodes.format(drop.code),
-              style: BurnerTheme.codeStyle(context, size: 16).copyWith(
-                  color: drop.isActive() ? null : scheme.outline)),
-      subtitle: Text('$contents\n$status · opened ${drop.downloads}×'),
-      isThreeLine: true,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (drop.isActive())
-            IconButton(
-              tooltip: drop.isPublic ? 'Show link' : 'Show code',
-              icon: const Icon(Icons.qr_code_2),
-              onPressed: onShare,
+    return Opacity(
+      opacity: live ? 1 : 0.7,
+      child: BurnerCard(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.sm, Space.md),
+        onTap: live ? onShare : null,
+        child: Row(
+          children: [
+            IconBadge(
+              drop.isPublic
+                  ? Icons.public_rounded
+                  : drop.hasFiles
+                      ? fileIcon(drop.files.first.name, drop.files.first.contentType)
+                      : Icons.notes_rounded,
+              tone: live ? PillTone.accent : PillTone.neutral,
             ),
-          IconButton(
-            tooltip: 'Delete',
-            icon: const Icon(Icons.delete_outline),
-            onPressed: onDelete,
-          ),
-        ],
+            const SizedBox(width: Space.lg),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (drop.isPublic)
+                    Text(l.publicLink, style: t.titleMedium)
+                  else
+                    Text(DropCodes.format(drop.code),
+                        style: BurnerTheme.codeStyle(context, size: 17).copyWith(
+                            color: live ? null : c.textMuted)),
+                  const SizedBox(height: 2),
+                  Text(contents,
+                      style: t.bodySmall?.copyWith(color: c.textMuted),
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.xs,
+                    runSpacing: Space.xs,
+                    children: [
+                      StatusPill(label: statusLabel, tone: tone),
+                      StatusPill(
+                          label: l.openedTimes(drop.downloads), icon: Icons.visibility_outlined),
+                      if (drop.burnAfterRead && !drop.burned)
+                        StatusPill(
+                            label: l.burnOnOpen, icon: Icons.local_fire_department_outlined),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (live)
+              IconButton(
+                tooltip: drop.isPublic ? l.showLink : l.showCode,
+                icon: const Icon(Icons.qr_code_2_rounded),
+                onPressed: onShare,
+              ),
+            IconButton(
+              tooltip: l.delete,
+              icon: const Icon(Icons.delete_outline_rounded),
+              onPressed: onDelete,
+            ),
+          ],
+        ),
       ),
     );
   }

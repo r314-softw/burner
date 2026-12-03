@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the notifications built natively (Peteca closed). The app's own
+     text lives in tool/l10n_strings.py. -->
+<resources>
+    <string name="channel_requests">Solicitudes de envío</string>
+    <string name="channel_requests_description">Dispositivos cercanos que quieren enviarte archivos</string>
+    <string name="request_title">%1$s quiere enviarte algo</string>
+    <string name="request_body">Código %1$s · toca para revisar</string>
+    <string name="request_accept">Aceptar</string>
+    <string name="request_decline">Rechazar</string>
+    <string name="request_text_note">Una nota de texto</string>
+    <plurals name="request_more_files">
+        <item quantity="one">y %d archivo más</item>
+        <item quantity="other">y %d archivos más</item>
+    </plurals>
+</resources>

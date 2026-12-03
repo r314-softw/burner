@@ -1,9 +1,11 @@
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'saved_file.dart';
+
 import 'package:web/web.dart' as web;
 
-Future<String?> saveFile(String fileName, Uint8List bytes, String mimeType) async {
+Future<SavedFile?> saveFile(String fileName, Uint8List bytes, String mimeType) async {
   final blob = web.Blob(
     [bytes.toJS].toJS,
     web.BlobPropertyBag(type: mimeType),
@@ -18,5 +20,5 @@ Future<String?> saveFile(String fileName, Uint8List bytes, String mimeType) asyn
   anchor.remove();
   // Give the browser a moment to start the download before revoking.
   Future<void>.delayed(const Duration(seconds: 30), () => web.URL.revokeObjectURL(url));
-  return 'Downloaded $fileName';
+  return SavedFile(name: fileName, browserDownload: true);
 }

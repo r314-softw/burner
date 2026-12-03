@@ -1,0 +1,800 @@
+{
+  "@@locale": "en",
+  "appTitle": "Peteca",
+  "navSend": "Send",
+  "navReceive": "Receive",
+  "navMyDrops": "My drops",
+  "account": "Account",
+  "signedInAs": "Signed in as",
+  "signOut": "Sign out",
+  "language": "Language",
+  "languageSystem": "System default",
+  "cancel": "Cancel",
+  "close": "Close",
+  "delete": "Delete",
+  "retry": "Retry",
+  "tryAgain": "Try again",
+  "done": "Done",
+  "save": "Save",
+  "copy": "Copy",
+  "refresh": "Refresh",
+  "codeCopied": "Code copied",
+  "linkCopied": "Link copied",
+  "textCopied": "Text copied",
+  "expired": "Expired",
+  "expiresIn": "Expires in {time}",
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLeft": "{time} left",
+  "@timeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "ending": "ending…",
+  "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@durationMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@durationHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@durationDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@fileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aTextNote": "a text note",
+  "joinAnd": "{a} and {b}",
+  "@joinAnd": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "contentText": "text",
+  "setupTitle": "Firebase is not configured",
+  "setupBody": "Copy config/firebase.env.example.json to config/firebase.env.json, fill in your project values, and run:",
+  "authWelcomeBack": "Welcome back",
+  "authCreateTitle": "Create your account",
+  "authSignInSubtitle": "Sign in to send and receive between your devices.",
+  "authSignUpSubtitle": "One account for all your devices.",
+  "email": "Email",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "invalidEmail": "Enter a valid email",
+  "passwordTooShort": "At least 6 characters",
+  "forgotPassword": "Forgot password?",
+  "signIn": "Sign in",
+  "createAccount": "Create account",
+  "haveAccount": "Already have an account? Sign in",
+  "newHere": "New here? Create an account",
+  "resetEnterEmail": "Enter your email first, then tap \"Forgot password?\".",
+  "resetSent": "Password reset email sent to {email}",
+  "@resetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "heroTitle": "Move files between\nyour devices in seconds.",
+  "heroSubtitle": "Drop a file, get a code. Open it anywhere. Then it burns.",
+  "featureCodeTitle": "Code, link or QR",
+  "featureCodeBody": "Pick it up on any device, no cables.",
+  "featureNearbyTitle": "Nearby",
+  "featureNearbyBody": "Find devices around you over Bluetooth, confirm with a code.",
+  "featureBurnTitle": "Burns on its own",
+  "featureBurnBody": "Drops expire, and can vanish after the first open.",
+  "sendTitle": "Send",
+  "sendSubtitleMobile": "Pick files or share them to Peteca from any app.",
+  "sendSubtitleDesktop": "Drop files or text, then share a code, link or QR.",
+  "newDrop": "New drop",
+  "dropZoneRelease": "Release to add",
+  "dropZoneMobile": "Choose files to send",
+  "dropZoneDesktop": "Drag files here",
+  "dropZoneHintMobile": "Up to {mb} MB each · or Share → Peteca from any app",
+  "@dropZoneHintMobile": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "dropZoneHintDesktop": "or browse · up to {mb} MB each",
+  "@dropZoneHintDesktop": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "browseFiles": "Browse files",
+  "filesSummary": "{count, plural, =1{1 file} other{{count} files}} · {size}",
+  "@filesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clearAll": "Clear all",
+  "removeFile": "Remove {name}",
+  "@removeFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textLabel": "Text (optional)",
+  "textHint": "A note, link or snippet…",
+  "options": "Options",
+  "expiresAfter": "Expires after",
+  "publicLink": "Public link",
+  "publicLinkHint": "Anyone with the link can open it once, without signing in.",
+  "burnAfterOpen": "Burn after first open",
+  "burnHintPublic": "Public links always burn when opened.",
+  "burnHint": "Only the first device to open the code gets it.",
+  "creatingDrop": "Creating drop…",
+  "uploadingPercent": "Uploading… {percent}%",
+  "@uploadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "createPublicLink": "Create public link",
+  "createDrop": "Create drop · {duration}",
+  "@createDrop": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "sendNearby": "Send to a nearby device",
+  "nearbyPublicNote": "Nearby sends privately to one device. Turn off Public link to use it.",
+  "deliveredBurns": "Delivered. It burns after they open it.",
+  "addedShared": "{count, plural, =1{Added 1 shared file. Choose how to send.} other{Added {count} shared files. Choose how to send.}}",
+  "@addedShared": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skippedFolders": "{count, plural, =1{Skipped 1 item that isn't a file (folders aren't supported yet).} other{Skipped {count} items that aren't files (folders aren't supported yet).}}",
+  "@skippedFolders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filePickerError": "Could not open the file picker: {error}",
+  "@filePickerError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dropReady": "Drop ready",
+  "publicLinkReady": "Public link ready",
+  "burnsAfterFirstOpen": "Burns after first open",
+  "publicLinkOnce": "Anyone with the link can open it once, no sign-in needed.",
+  "setWebUrl": "Set BURNER_WEB_URL to create public links.",
+  "copyCode": "Copy code",
+  "copyLink": "Copy link",
+  "qrLabel": "QR code for this drop",
+  "codeSemantics": "Code {code}",
+  "@codeSemantics": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "receiveTitle": "Receive",
+  "receiveSubtitle": "Enter a code, paste a link, or let a nearby device find you.",
+  "pasteAndOpen": "Paste and open",
+  "openDrop": "Open drop",
+  "codeInvalid": "Enter a 6-character code like ABC-234, or paste a Peteca link.",
+  "noDropFound": "No drop found for {code}. It may have expired or already been burned.",
+  "@noDropFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "burnFailed": "Could not burn this drop: {error}",
+  "@burnFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionNearby": "Nearby",
+  "savedTo": "Saved to {path}",
+  "@savedTo": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "savedFile": "Saved {name}",
+  "@savedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadedFile": "Downloaded {name}",
+  "@downloadedFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sharedWithYou": "Shared with you",
+  "burnedTitle": "This drop is now burned",
+  "burnedBody": "Nobody else can open it. Save what you need before leaving this page.",
+  "textSection": "Text",
+  "download": "Download",
+  "copyText": "Copy text",
+  "downloadAll": "Download all",
+  "downloadFile": "Download {name}",
+  "@downloadFile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saved": "Saved",
+  "historyTitle": "My drops",
+  "historySubtitle": "Everything you sent, and how it was used.",
+  "statSent": "Sent",
+  "statUploaded": "Uploaded",
+  "statReceived": "Received",
+  "statDownloaded": "Downloaded",
+  "noDropsTitle": "No drops yet",
+  "noDropsBody": "Files and notes you send show up here until they expire.",
+  "activeSection": "Active · {count}",
+  "@activeSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pastSection": "Expired or burned · {count}",
+  "@pastSection": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cleanUp": "Clean up",
+  "nothingToClean": "Nothing to clean up",
+  "removedOld": "{count, plural, =1{Removed 1 old drop} other{Removed {count} old drops}}",
+  "@removedOld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deletePublicTitle": "Delete this public link?",
+  "deleteDropTitle": "Delete {code}?",
+  "@deleteDropTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBody": "The code stops working and its files are deleted. This cannot be undone.",
+  "dropDeleted": "Drop deleted",
+  "statusBurned": "Burned",
+  "openedTimes": "Opened {count}×",
+  "@openedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "burnOnOpen": "Burn on open",
+  "showLink": "Show link",
+  "showCode": "Show code",
+  "nothingHere": "Nothing here",
+  "linkUsedOrExpired": "This link has expired or was already opened.",
+  "linkJustOpened": "This link was just opened by someone else, or it expired.",
+  "openBurner": "Open Peteca",
+  "getBurner": "Get Peteca",
+  "someoneSentYou": "Someone sent you a peteca",
+  "opensOnce": "It opens only once. After you open it the link stops working, so open it on the device where you want to keep it.",
+  "open": "Open",
+  "publicBurned": "The link no longer works.",
+  "publicDownloadWithin": "Download the files within {minutes} minutes.",
+  "@publicDownloadWithin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "publicSaveBefore": "Save what you need before leaving this page.",
+  "nearbyReceiveTitle": "Receive from nearby",
+  "nearbyReceiveBody": "Let Peteca devices around you find this one for 10 minutes.",
+  "beVisible": "Be visible",
+  "visible": "Visible",
+  "visibleAs": "Visible as {name}",
+  "@visibleAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visibleBody": "Nearby Peteca devices can ask to send you files. You always choose whether to accept.",
+  "visibleAccountOnly": "Your other signed-in devices can find this one. Turn on Bluetooth so people nearby can too.",
+  "visibleWeb": "Your other signed-in devices can find this one. To be found by people nearby, use the Peteca app on Ubuntu or Android.",
+  "stop": "Stop",
+  "receivingFrom": "Receiving from {name}",
+  "@receivingFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "receivingBody": "It opens here automatically when the upload finishes.",
+  "deviceName": "Device name",
+  "deviceDefaultPhone": "Android phone",
+  "deviceDefaultComputer": "Ubuntu computer",
+  "deviceDefaultBrowser": "Web browser",
+  "deviceNameLabel": "Shown to nearby devices",
+  "deviceNameHelper": "Your account email is shown next to it.",
+  "wantsToSend": "{name} wants to send you {what}",
+  "@wantsToSend": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "filesWithSize": "{count, plural, =1{1 file} other{{count} files}} ({size})",
+  "@filesWithSize": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptOnlyIf": "Accept only if {name} shows this same code.",
+  "@acceptOnlyIf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "decline": "Decline",
+  "accept": "Accept",
+  "checkCodeSemantics": "Check code {digits}",
+  "@checkCodeSemantics": {
+    "placeholders": {
+      "digits": {
+        "type": "String"
+      }
+    }
+  },
+  "nearbySendTitle": "Send to a nearby device",
+  "nearbySendBody": "Your signed-in devices and Peteca devices around you with \"Be visible\" on. Bluetooth only finds them; files go over the internet, encrypted in transit.",
+  "nearbyEmptyHint": "On the other device, open Peteca → Receive → Be visible.",
+  "findWithBluetooth": "Find with Bluetooth",
+  "findWithBluetoothHint": "Chrome and Edge can find Peteca devices around you. Pick one in the browser's list.",
+  "sectionYourDevices": "Your devices",
+  "sectionAround": "Around you",
+  "proximityVeryClose": "Very close",
+  "proximityClose": "Close",
+  "proximityInRange": "In range",
+  "proximityYourDevice": "Your device",
+  "waitingFor": "Waiting for {name}",
+  "@waitingFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "checkThat": "Check that {name} shows this code, then tap Accept there.",
+  "@checkThat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequest": "Cancel request",
+  "acceptedSending": "Accepted, sending…",
+  "preparing": "Preparing",
+  "percentUploaded": "{percent}% uploaded",
+  "@percentUploaded": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "sentTo": "Sent to {name}",
+  "@sentTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openingOnTheirScreen": "It's opening on their screen now.",
+  "declinedBy": "{name} declined",
+  "@declinedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nothingUploaded": "Nothing was uploaded.",
+  "chooseAnother": "Choose another device",
+  "couldntSend": "Couldn't send",
+  "somethingWrong": "Something went wrong.",
+  "theOtherDevice": "the other device",
+  "noAnswer": "No answer from {name}. The request expired.",
+  "@noAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "senderCancelled": "The sender cancelled.",
+  "btOffTitle": "Bluetooth is off",
+  "btOffBody": "Turn on Bluetooth so nearby devices can find each other. Files still travel over the internet.",
+  "btDeniedTitle": "Bluetooth permission needed",
+  "btDeniedBody": "Allow \"Nearby devices\" for Peteca in your system settings, then try again.",
+  "btUnsupportedTitle": "Bluetooth isn't available here",
+  "btUnsupportedBody": "You can still send to your own signed-in devices, or with a code or link.",
+  "turnOnBluetooth": "Turn on Bluetooth",
+  "errWrongCredentials": "Wrong email or password.",
+  "errEmailExists": "An account with this email already exists.",
+  "errInvalidEmail": "That email address is not valid.",
+  "errSignInDisabled": "Email/password sign-in is disabled in the Firebase console.",
+  "errTooManyAttempts": "Too many attempts. Try again later.",
+  "errBotCheck": "We couldn't confirm you're not a bot. Try again.",
+  "errUserDisabled": "This account has been disabled.",
+  "errPermissionDenied": "Permission denied. Check that the Firebase rules are deployed.",
+  "errNotFound": "Not found. The code may be wrong, expired or already burned.",
+  "errNotSignedIn": "You are not signed in.",
+  "errWeakPassword": "Password must be at least 6 characters.",
+  "errNetwork": "Network error. Check your connection and try again.",
+  "errEmptyDrop": "Add some text or at least one file.",
+  "errTextTooLong": "Text is too long (max {max} characters).",
+  "@errTextTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errTooManyFiles": "Too many files (max {max} per drop).",
+  "@errTooManyFiles": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errTtlTooLong": "Expiry can be at most 7 days.",
+  "errFileTooLarge": "\"{name}\" is larger than {mb} MB.",
+  "@errFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "errTierFileTooLarge": "\"{name}\" is over your plan's limit of {mb} MB per file.",
+  "@errTierFileTooLarge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "errTierQuota": "You have reached your sending limit ({mb} MB per day). Try again later.",
+  "@errTierQuota": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "maintenanceTitle": "Peteca is taking a break",
+  "maintenanceBody": "We are doing some maintenance. Please try again in a little while.",
+  "maintenanceCheckAgain": "Check again",
+  "termsTitle": "Terms of use",
+  "termsIntro": "Before you start, please read and accept these terms.",
+  "termsContent": "1. Share only what you have the right to share. No illegal, abusive or harmful content, and no malware.\n\n2. Drops are temporary. They expire or burn after being opened, and Peteca does not promise delivery or keep copies.\n\n3. Anyone who has a drop code or link can open it. Peteca does not encrypt files end to end, so do not share secrets you are not ready to expose.\n\n4. Peteca is provided as is, without warranty. Usage may be limited, paused or suspended, for example for abuse or maintenance.\n\n5. We record that you accepted these terms (version and date).",
+  "termsAccept": "I accept",
+  "termsDecline": "Decline and sign out",
+  "termsLoadError": "Could not load your account. Check your connection.",
+  "paywallTitle": "Peteca Pro is coming soon",
+  "paywallBody": "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
+  "trayOpen": "Open Peteca",
+  "traySendFiles": "Send files…",
+  "trayReceive": "Receive a code",
+  "trayBeVisible": "Be visible nearby",
+  "trayStartAtLogin": "Start with Ubuntu",
+  "trayQuit": "Quit Peteca",
+  "showInFolder": "Show in folder",
+  "stayVisible": "Stay visible",
+  "stayVisibleHint": "Keep receiving even when Peteca is closed.",
+  "visibleToEveryone": "Visible to people nearby",
+  "visibleToEveryoneHint": "Anyone with Peteca nearby can send to you. Off: only your own devices.",
+  "acceptAlways": "Always accept from {name}",
+  "@acceptAlways": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReceivedTitle": "Received from {name}",
+  "@notifReceivedTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifReceivedFiles": "{count, plural, =1{1 file saved} other{{count} files saved}}",
+  "@notifReceivedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifReceivedText": "A text note",
+  "notifReceivedFailed": "{count, plural, =1{1 file could not be saved} other{{count} files could not be saved}}",
+  "@notifReceivedFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifTapToReview": "Tap to review",
+  "notifCheckCode": "Code {code} · tap to review",
+  "@notifCheckCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "andMoreFiles": "{count, plural, =1{and 1 more file} other{and {count} more files}}",
+  "@andMoreFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backgroundTitle": "Peteca is visible nearby",
+  "backgroundBody": "Ready to receive as {name}",
+  "@backgroundBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "textFrom": "Text from {name}",
+  "@textFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailable": "Peteca {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateReady": "Peteca {version} is ready to install",
+  "@updateReady": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloading": "Downloading Peteca {version}… {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateInstalling": "Installing the update…",
+  "updateFailed": "Could not update to {version}",
+  "@updateFailed": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateRestart": "Update and restart",
+  "updateLater": "Later",
+  "automaticUpdates": "Automatic updates",
+  "checkForUpdates": "Check for updates",
+  "plans": "Plans",
+  "pricePerMonth": "{price} / month",
+  "@pricePerMonth": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "pricePerYear": "{price} / year",
+  "@pricePerYear": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "paywallSoon": "Payments are coming soon.",
+  "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
+  "checkoutFailed": "Could not open the payment page.",
+  "help": "Help & support",
+  "faqTitle": "Frequently asked questions",
+  "faqSendQ": "How do I send files?",
+  "faqSendA": "On Send, drag files in (or pick them) and create the drop. Share the code, the link or the QR code; the other device opens it on Receive. Nearby sends straight to a device close to you.",
+  "faqExpiryQ": "How long do drops last?",
+  "faqExpiryA": "You choose: 10 minutes to 7 days. Burn-after-read drops disappear after the first open, and public links always burn once opened.",
+  "faqNearbyQ": "Why can't I see my other device nearby?",
+  "faqNearbyA": "Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.",
+  "faqLimitsQ": "What are the limits?",
+  "faqLimitsA": "On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.",
+  "@faqLimitsA": {
+    "placeholders": {
+      "fileMb": {
+        "type": "int"
+      },
+      "dayMb": {
+        "type": "int"
+      }
+    }
+  },
+  "faqDownloadsQ": "Where do downloads go?",
+  "faqDownloadsA": "Ubuntu: your Downloads folder. Android: Download/Peteca. Web: your browser's downloads. Tap Show in folder after a download to open it.",
+  "faqPrivacyQ": "Is it private?",
+  "faqPrivacyA": "Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don't send secrets you aren't ready to expose.",
+  "supportStillNeed": "Still need help?",
+  "supportStillNeedBody": "Open a ticket and tell us what happened. We'll answer by email.",
+  "ticketOpen": "Open a ticket",
+  "ticketCategory": "Topic",
+  "ticketCategoryBug": "Something is broken",
+  "ticketCategoryQuestion": "Question",
+  "ticketCategoryBilling": "Plans and payments",
+  "ticketCategoryOther": "Other",
+  "ticketSubject": "Subject",
+  "ticketMessage": "What happened?",
+  "ticketSend": "Send ticket",
+  "ticketCreated": "Ticket #{ref} created",
+  "@ticketCreated": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketCreatedBody": "We got it. To make sure we see it right away, send it to us too:",
+  "ticketCreatedNoContact": "We got it and will get back to you by email.",
+  "ticketByEmail": "Send by email",
+  "ticketByTelegram": "Send on Telegram",
+  "ticketsMine": "Your tickets",
+  "ticketStatusOpen": "Open",
+  "ticketStatusAnswered": "Answered",
+  "ticketStatusClosed": "Closed",
+  "errTicketEmpty": "Add a subject and a message.",
+  "errTicketTooLong": "That's too long. Keep it under {max} characters.",
+  "@errTicketTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccount": "Delete account",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "This permanently deletes your account, your drops and their files, and your support tickets. It can't be undone. Enter your password to confirm.",
+  "accountDeleted": "Your account was deleted.",
+  "windowMinimize": "Minimize",
+  "windowMaximize": "Maximize",
+  "windowRestore": "Restore",
+  "closeTitle": "Keep Peteca in the top bar?",
+  "closeBody": "Peteca can keep running in the top bar, so you can open it any time and stay visible to nearby devices.",
+  "closeKeep": "Keep in top bar",
+  "closeQuit": "Quit"
+}

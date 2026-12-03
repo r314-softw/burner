@@ -1,0 +1,121 @@
+# When a release tag is pushed:
+#  - windows: builds the Windows installer and attaches it (plus a refreshed
+#    SHA256SUMS.txt) to the GitHub release of that tag;
+#  - apkdrop: publishes the release's apk to ApkDrop with the apkdrop CLI.
+#
+# The Android .apk and Ubuntu .deb are built locally (see CLAUDE.md); Flutter
+# can only build the Windows app on Windows.
+#
+# Secrets:
+#  - FIREBASE_ENV_JSON: the contents of config/firebase.env.json (windows).
+#  - APKDROP_TOKEN: ApkDrop CLI token (Account → CLI tokens) (apkdrop).
+#  - APKDROP_CLI_REPO_TOKEN: a GitHub token that can read r314-softw/apk-drop,
+#    where the CLI lives (private repo). Without it the apkdrop job is skipped
+#    with a warning; run tool/publish_apkdrop.sh --no-build locally instead.
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: stable
+          cache: true
+
+      - name: Firebase config
+        shell: bash
+        env:
+          FIREBASE_ENV_JSON: ${{ secrets.FIREBASE_ENV_JSON }}
+        run: |
+          test -n "$FIREBASE_ENV_JSON" || { echo "FIREBASE_ENV_JSON secret is missing"; exit 1; }
+          mkdir -p config
+          printf '%s' "$FIREBASE_ENV_JSON" > config/firebase.env.json
+
+      - run: flutter pub get
+      - run: flutter build windows --release --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json
+
+      - name: Installer
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          choco install innosetup -y --no-progress
+          # Git Bash would turn /DAppVersion=... into a path; keep it literal.
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DAppVersion=$VERSION" windows/installer.iss
+          ls build/windows
+
+      - name: Attach to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # The release is created right after the tag; wait for it.
+          for i in $(seq 1 30); do
+            gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break
+            sleep 10
+          done
+          gh release upload "$GITHUB_REF_NAME" "build/windows/burner-setup-$VERSION.exe" --clobber
+          # Refresh the checksums so they cover every file of the release.
+          mkdir sums && cd sums
+          gh release download "$GITHUB_REF_NAME" --pattern '*.apk' --pattern '*.deb' --pattern '*.exe'
+          sha256sum * > ../SHA256SUMS.txt
+          cd .. && gh release upload "$GITHUB_REF_NAME" SHA256SUMS.txt --clobber
+
+  apkdrop:
+    runs-on: ubuntu-latest
+    env:
+      APKDROP_TOKEN: ${{ secrets.APKDROP_TOKEN }}
+      CLI_REPO_TOKEN: ${{ secrets.APKDROP_CLI_REPO_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check secrets
+        id: secrets
+        run: |
+          if [ -n "$APKDROP_TOKEN" ] && [ -n "$CLI_REPO_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::APKDROP_TOKEN or APKDROP_CLI_REPO_TOKEN is missing; not publishing to ApkDrop."
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+
+      - name: apkdrop CLI
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: r314-softw/apk-drop
+          token: ${{ secrets.APKDROP_CLI_REPO_TOKEN }}
+          path: apk-drop
+          sparse-checkout: cli
+
+      - uses: dart-lang/setup-dart@v1
+        if: steps.secrets.outputs.ready == 'true'
+
+      - name: Publish the apk
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for i in $(seq 1 30); do
+            gh release view "$GITHUB_REF_NAME" --json assets -q '.assets[].name' | grep -q "burner-$VERSION.apk" && break
+            sleep 10
+          done
+          mkdir dist
+          gh release download "$GITHUB_REF_NAME" --pattern "burner-$VERSION.apk" --dir dist
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          { echo "Peteca $VERSION"; cat notes.md; } > dist/notes.md
+          cd apk-drop/cli
+          dart pub get
+          dart run bin/apkdrop.dart upload "$GITHUB_WORKSPACE/dist/burner-$VERSION.apk" \
+            --changelog-file "$GITHUB_WORKSPACE/dist/notes.md"

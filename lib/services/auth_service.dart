@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../auth/bot_check.dart';
 import '../config/firebase_config.dart';
 import 'firebase_exception.dart';
 
@@ -22,8 +23,9 @@ class AuthUser {
 /// The refresh token is persisted with shared_preferences; the short-lived ID
 /// token is kept in memory and refreshed on demand by [idToken].
 class AuthService extends ChangeNotifier {
-  AuthService(this._config, {http.Client? client})
-      : _http = client ?? http.Client();
+  AuthService(this._config, {http.Client? client, BotCheck? botCheck})
+      : _http = client ?? http.Client(),
+        _botCheck = botCheck ?? BotCheck.none();
 
   static const _prefsKey = 'burner.auth.session';
   static const _identityBase = 'https://identitytoolkit.googleapis.com/v1';
@@ -31,6 +33,9 @@ class AuthService extends ChangeNotifier {
 
   final FirebaseConfig _config;
   final http.Client _http;
+
+  /// reCAPTCHA token for sign-in, sign-up and password reset.
+  final BotCheck _botCheck;
 
   AuthUser? _user;
   String? _idToken;
@@ -73,16 +78,37 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signIn(String email, String password) =>
-      _passwordAuth('accounts:signInWithPassword', email, password);
+      _passwordAuth('accounts:signInWithPassword', BotAction.signIn, email, password);
 
   Future<void> signUp(String email, String password) =>
-      _passwordAuth('accounts:signUp', email, password);
+      _passwordAuth('accounts:signUp', BotAction.signUp, email, password);
 
   Future<void> sendPasswordReset(String email) async {
-    await _postJson(
+    await _postChecked(
       Uri.parse('$_identityBase/accounts:sendOobCode?key=${_config.apiKey}'),
+      BotAction.passwordReset,
       {'requestType': 'PASSWORD_RESET', 'email': email.trim()},
     );
+  }
+
+  /// Signs in again with [password]: Firebase only deletes an account after a
+  /// recent sign-in.
+  Future<void> reauthenticate(String password) {
+    final email = _user?.email;
+    if (email == null) {
+      throw const FirebaseRestException('NOT_SIGNED_IN', 'You are not signed in.');
+    }
+    return signIn(email, password);
+  }
+
+  /// Deletes the Firebase account itself, then signs out. Delete the user's
+  /// data first (see AccountDeletion): afterwards the rules no longer let them.
+  Future<void> deleteAccount() async {
+    await _postJson(
+      Uri.parse('$_identityBase/accounts:delete?key=${_config.apiKey}'),
+      {'idToken': await idToken()},
+    );
+    await signOut();
   }
 
   Future<void> signOut() async {
@@ -124,9 +150,15 @@ class AuthService extends ChangeNotifier {
     return _idToken!;
   }
 
-  Future<void> _passwordAuth(String endpoint, String email, String password) async {
-    final data = await _postJson(
+  Future<void> _passwordAuth(
+    String endpoint,
+    BotAction action,
+    String email,
+    String password,
+  ) async {
+    final data = await _postChecked(
       Uri.parse('$_identityBase/$endpoint?key=${_config.apiKey}'),
+      action,
       {
         'email': email.trim(),
         'password': password,
@@ -143,6 +175,23 @@ class AuthService extends ChangeNotifier {
         .add(Duration(seconds: int.parse(data['expiresIn'] as String)));
     await _persist();
     notifyListeners();
+  }
+
+  /// Posts [body] with a reCAPTCHA token. If Firebase refuses the token (the
+  /// check was just turned on, or the token was stale), tries once more with
+  /// a fresh config and token.
+  Future<Map<String, dynamic>> _postChecked(
+    Uri uri,
+    BotAction action,
+    Map<String, Object?> body,
+  ) async {
+    try {
+      return await _postJson(uri, {...body, ...await _botCheck.fields(action)});
+    } on FirebaseRestException catch (e) {
+      if (!e.code.contains('RECAPTCHA')) rethrow;
+      _botCheck.forget();
+      return _postJson(uri, {...body, ...await _botCheck.fields(action)});
+    }
   }
 
   Future<Map<String, dynamic>> _postJson(Uri uri, Map<String, Object?> body) async {
