@@ -6,12 +6,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
 ### Added
-- **Bot protection on sign-in:** signing in, creating an account and
-  resetting a password now carry a Google reCAPTCHA check, so scripts
+- **Ready for bot protection on sign-in:** signing in, creating an account
+  and resetting a password can carry a Google reCAPTCHA check, so scripts
   can't hammer the login. It runs invisibly on the web and Android. On
-  Ubuntu and Windows, if the check is enforced, your browser opens for a
-  moment to confirm you're not a bot.
+  Ubuntu and Windows, once the check is enforced, your browser opens for a
+  moment to confirm you're not a bot. Nothing changes until it is switched
+  on in Firebase.
 
 ### Fixed
 - The "Choose files to send" box no longer runs off the side of the screen
