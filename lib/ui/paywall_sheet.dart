@@ -8,6 +8,7 @@ import 'locale_controller.dart';
 import 'services_scope.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
+import '../telemetry/telemetry.dart';
 
 /// The plans sheet: the paid plan's name, features and prices from
 /// `config/plans.env.json`, with a button per price that opens the payment
@@ -17,9 +18,11 @@ Future<void> showPaywall(
   BuildContext context, {
   PlansConfig? config,
   PaymentGateway? gateway,
+  String reason = 'menu',
 }) {
   final plans = config ?? PlansConfig.fromEnvironment;
   final pay = gateway ?? gatewayFor(plans);
+  Telemetry.instance.event('paywall_view', {'reason': reason});
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -50,6 +53,12 @@ class _PlansSheet extends StatelessWidget {
     final l = context.l10n;
     final user = ServicesScope.of(context).auth.user;
     if (user == null) return;
+    // GA4's recommended event, so it can be a key event (conversion).
+    Telemetry.instance.event('begin_checkout', {
+      'currency': plans.currency,
+      'value': option.amount,
+      'interval': option.interval.name,
+    });
     final opened = await gateway.checkout(option, Buyer(uid: user.uid, email: user.email));
     if (!context.mounted) return;
     Navigator.of(context).pop();

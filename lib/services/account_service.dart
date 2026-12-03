@@ -1,5 +1,6 @@
 import 'auth_service.dart';
 import 'firestore_client.dart';
+import '../telemetry/telemetry.dart';
 
 /// Who is using Peteca, for limits and (later) billing.
 ///
@@ -151,9 +152,11 @@ class AccountService {
     if (!refresh && _cachedUid == uid && _cached != null) return _cached!;
     final doc = await _firestore.get('users/$uid');
     _cachedUid = uid;
-    return _cached = doc == null
+    final profile = _cached = doc == null
         ? const AccountProfile()
         : AccountProfile.fromMap(doc.data);
+    Telemetry.instance.setUserProperty('tier', profile.tier.name);
+    return profile;
   }
 
   /// Records that the user accepted the current terms (version + time).

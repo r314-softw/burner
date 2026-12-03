@@ -8,6 +8,7 @@ import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/language_menu.dart';
 import 'widgets/ui_kit.dart';
+import '../telemetry/telemetry.dart';
 
 /// Email + password sign in / sign up.
 class AuthScreen extends StatefulWidget {
@@ -27,6 +28,12 @@ class _AuthScreenState extends State<AuthScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    Telemetry.instance.screen('sign_in');
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
@@ -43,8 +50,10 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       if (_signUp) {
         await auth.signUp(_email.text, _password.text);
+        Telemetry.instance.event('sign_up', {'method': 'password'});
       } else {
         await auth.signIn(_email.text, _password.text);
+        Telemetry.instance.event('login', {'method': 'password'});
       }
     } catch (e) {
       if (mounted) setState(() => _error = describeError(e, context.l10n));
@@ -61,6 +70,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
     try {
       await ServicesScope.of(context).auth.sendPasswordReset(email);
+      Telemetry.instance.event('password_reset');
       if (mounted) showMessage(context, context.l10n.resetSent(email));
     } catch (e) {
       if (mounted) setState(() => _error = describeError(e, context.l10n));

@@ -3,6 +3,7 @@ import 'dart:math';
 import '../services/auth_service.dart';
 import '../services/firebase_exception.dart';
 import '../services/firestore_client.dart';
+import '../telemetry/telemetry.dart';
 
 /// Limits shared with the `tickets` rule in `firestore.rules`.
 class TicketLimits {
@@ -117,6 +118,7 @@ class SupportService {
         serverTimestamps: const ['createdAt'],
       ),
     ]);
+    Telemetry.instance.event('ticket_create', {'category': category.name});
     return Ticket(
       id: id,
       category: category,

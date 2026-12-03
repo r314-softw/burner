@@ -30,6 +30,7 @@ import 'splash_screen.dart';
 import 'update_banner.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
+import '../telemetry/telemetry.dart';
 
 /// Main shell: Send / Receive / My drops.
 ///
@@ -68,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     if (!_started) {
       _started = true;
+      Telemetry.instance.screen(_screenNames[_index]);
       final s = ServicesScope.of(context);
       // Best-effort: remove this user's expired/burned drops and their files.
       s.drops.cleanup().catchError((_) => 0);
@@ -281,7 +283,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  static const _screenNames = ['send', 'receive', 'my_drops'];
+
   void _select(int index) {
+    if (index != _index) Telemetry.instance.screen(_screenNames[index]);
     setState(() => _index = index);
     if (index == 2) _historyKey.currentState?.refresh();
   }

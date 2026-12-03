@@ -181,7 +181,7 @@ class _SendPageState extends State<SendPage> {
         if (Features.paywallEnabled &&
             e is DropValidationException &&
             e.problem.isTierLimit) {
-          showPaywall(context);
+          showPaywall(context, reason: e.problem.name);
         }
       }
     } finally {

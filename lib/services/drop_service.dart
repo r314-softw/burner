@@ -9,6 +9,7 @@ import 'auth_service.dart';
 import 'firebase_exception.dart';
 import 'firestore_client.dart';
 import 'storage_client.dart';
+import '../telemetry/telemetry.dart';
 
 /// Limits shared with `firestore.rules` / `storage.rules`. Keep them in sync.
 class DropLimits {
@@ -168,6 +169,7 @@ class DropService {
     }
     final total = sizes.fold(0, (a, b) => a + b);
     final window = await _checkTier(request.files, sizes, total);
+    final watch = Stopwatch()..start();
 
     // Public drops use their token as both document id and Storage folder,
     // so storage.rules can look the drop up for token-less downloads.
@@ -226,6 +228,15 @@ class DropService {
             ),
           ]);
           if (window != null) _account?.noteSent(window.start, window.bytes);
+          Telemetry.instance.event('drop_create', {
+            'files': uploaded.length,
+            'bytes': total,
+            'has_text': text.isNotEmpty,
+            'public': drop.isPublic,
+            'burn': drop.burnAfterRead,
+            'ttl_hours': request.ttl.inHours,
+            'duration_ms': watch.elapsedMilliseconds,
+          });
           return drop;
         } on FirebaseRestException catch (e) {
           // A code collision surfaces as ALREADY_EXISTS, or as
@@ -283,12 +294,13 @@ class DropService {
   Future<Drop?> find(String code) async {
     try {
       final doc = await _firestore.get('drops/$code');
-      if (doc == null) return null;
-      final drop = Drop.fromMap(doc.id, doc.data);
-      if (drop.ownerUid != _uid && !drop.isActive()) return null;
+      final drop = doc == null ? null : Drop.fromMap(doc.id, doc.data);
+      if (drop == null || (drop.ownerUid != _uid && !drop.isActive())) {
+        return _notFound();
+      }
       return drop;
     } on FirebaseRestException catch (e) {
-      if (e.isPermissionDenied || e.isNotFound) return null;
+      if (e.isPermissionDenied || e.isNotFound) return _notFound();
       rethrow;
     }
   }
@@ -312,6 +324,18 @@ class DropService {
         serverTimestamps: const ['lastActiveAt'],
       ),
     ]);
+    Telemetry.instance.event('drop_receive', {
+      'files': drop.files.length,
+      'bytes': drop.files.fold<int>(0, (a, f) => a + f.size),
+      'has_text': drop.text.isNotEmpty,
+      'burn': drop.burnAfterRead,
+    });
+  }
+
+  /// A code that leads nowhere: mistyped, expired or already burned.
+  Null _notFound() {
+    Telemetry.instance.event('drop_not_found');
+    return null;
   }
 
   /// Looks up a public drop by its link token, without signing in. Returns
@@ -340,6 +364,7 @@ class DropService {
         mustExist: true,
       ),
     ]);
+    Telemetry.instance.event('public_drop_open', {'files': drop.files.length});
   }
 
   /// Downloads a file of a public drop without signing in.
@@ -347,10 +372,14 @@ class DropService {
     DropFile file, {
     void Function(int received, int total)? onProgress,
   }) =>
-      _publicStorage.download(
-        file.path,
-        expectedLength: file.size,
-        onProgress: onProgress,
+      Telemetry.instance.timed(
+        'file_download',
+        () => _publicStorage.download(
+          file.path,
+          expectedLength: file.size,
+          onProgress: onProgress,
+        ),
+        params: {'bytes': file.size, 'public': true},
       );
 
   /// Downloads one file of a drop into memory.
@@ -358,10 +387,14 @@ class DropService {
     DropFile file, {
     void Function(int received, int total)? onProgress,
   }) async {
-    final bytes = await _storage.download(
-      file.path,
-      expectedLength: file.size,
-      onProgress: onProgress,
+    final bytes = await Telemetry.instance.timed(
+      'file_download',
+      () => _storage.download(
+        file.path,
+        expectedLength: file.size,
+        onProgress: onProgress,
+      ),
+      params: {'bytes': file.size, 'public': false},
     );
     try {
       await _firestore.commit([

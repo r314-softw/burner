@@ -9,6 +9,7 @@ import 'handshake.dart';
 import 'nearby_radio.dart';
 import 'nearby_service.dart';
 import 'nearby_settings.dart';
+import '../telemetry/telemetry.dart';
 
 /// Turns any error (or [NearbyNotice]) into a short sentence for the UI.
 typedef ErrorDescriber = String Function(Object error);
@@ -278,6 +279,11 @@ class NearbyReceiver extends ChangeNotifier {
   Future<void> accept(Handshake h) async {
     try {
       await _service.respond(h, accept: true);
+      Telemetry.instance.event('nearby_accept', {
+        'auto': _isTrusted(h),
+        'files': h.fileCount,
+        'bytes': h.totalBytes,
+      });
       _accepted = h;
       _requests.removeWhere((r) => r.id == h.id);
       // Accepted from a push while not visible: still wait for the delivery.
@@ -664,6 +670,12 @@ class NearbySender extends ChangeNotifier {
 
   void _set(SendStage s) {
     if (_disposed) return;
+    if (s == SendStage.delivered || s == SendStage.declined || s == SendStage.failed) {
+      Telemetry.instance.event('nearby_send', {
+        'result': s.name,
+        'same_account': _target?.sameAccount,
+      });
+    }
     _stage = s;
     notifyListeners();
   }
