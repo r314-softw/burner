@@ -36,6 +36,7 @@ import 'package:burner/ui/home_screen.dart';
 import 'package:burner/ui/paywall_sheet.dart';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -219,6 +220,8 @@ class Scene {
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(seconds: 5));
     }
+    // Must be undone inside the test body, or the binding complains.
+    debugDefaultTargetPlatformOverride = null;
   }
 }
 
@@ -251,14 +254,9 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-      // Record layout overflows as they are (debug stripes) instead of
-      // failing the capture; they are real and worth seeing.
-      final original = FlutterError.onError;
-      FlutterError.onError = (details) {
-        if ('${details.exception}'.contains('overflowed')) return;
-        original?.call(details);
-      };
-      addTearDown(() => FlutterError.onError = original);
+      // Desktop shots as the Ubuntu app, phone shots as Android.
+      debugDefaultTargetPlatformOverride =
+          form == 'desktop' ? TargetPlatform.linux : TargetPlatform.android;
       final scene = Scene(tester);
       await scene.seed(withHistory: withHistory);
       return scene;
