@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -27,6 +29,11 @@ import 'services/drop_service.dart';
 import 'services/firestore_client.dart';
 import 'services/share_intake.dart';
 import 'services/storage_client.dart';
+import 'telemetry/analytics_client.dart';
+import 'telemetry/error_reporter.dart';
+import 'telemetry/telemetry.dart';
+import 'telemetry/telemetry_config.dart';
+import 'ui/errors.dart';
 import 'util/codes.dart';
 
 Future<void> main(List<String> args) async {
@@ -37,6 +44,12 @@ Future<void> main(List<String> args) async {
     runApp(const SetupRequiredApp());
     return;
   }
+
+  final started = Stopwatch()..start();
+  final version = (await PackageInfo.fromPlatform()).version;
+  final telemetry = Telemetry.instance = createTelemetry(config, version);
+  telemetry.installCrashHandlers();
+  await telemetry.load();
 
   // Ubuntu/Windows: one fixed window size.
   await DesktopWindow.lockSize();
@@ -80,7 +93,7 @@ Future<void> main(List<String> args) async {
       ? null
       : UpdateController(
           checker: UpdateChecker(
-            currentVersion: (await PackageInfo.fromPlatform()).version,
+            currentVersion: version,
             platform: installer.platform!,
           ),
           installer: installer,
@@ -103,7 +116,7 @@ Future<void> main(List<String> args) async {
         auth: auth,
         firestore: FirestoreClient(config, auth.idToken),
         platform: identity.platform,
-        appVersion: () async => (await PackageInfo.fromPlatform()).version,
+        appVersion: () async => version,
       ),
       push: PushService(
         auth: auth,
@@ -119,4 +132,28 @@ Future<void> main(List<String> args) async {
     ),
   );
   await auth.restore();
+  telemetry.watchLifecycle();
+  telemetry.event('app_start', {
+    'startup_ms': started.elapsedMilliseconds,
+    'signed_in': auth.isSignedIn,
+    'public_link': publicToken != null,
+    'via_share': shareIntake.pending != null,
+  });
+}
+
+/// Analytics + crash reporting for this build; a no-op when
+/// `config/firebase.env.json` doesn't set them up.
+Telemetry createTelemetry(FirebaseConfig config, String version) {
+  const t = TelemetryConfig.fromEnvironment;
+  return Telemetry(
+    platform: DeviceIdentity.currentPlatform(),
+    version: version,
+    analytics: t.analyticsEnabled
+        ? AnalyticsClient(measurementId: t.measurementId, apiSecret: t.apiSecret)
+        : null,
+    errors: t.errorReporting
+        ? ErrorReporter(projectId: config.projectId, apiKey: config.apiKey)
+        : null,
+    ignore: (e) => isNetworkError(e) || e is TimeoutException,
+  );
 }
