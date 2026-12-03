@@ -153,5 +153,9 @@ class FakeFirebase {
     return http.Response(jsonEncode(rows), 200);
   }
 
-  static http.Response _json(Object body) => http.Response(jsonEncode(body), 200);
+  static http.Response _json(Object body) => http.Response.bytes(
+        utf8.encode(jsonEncode(body)),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      );
 }
