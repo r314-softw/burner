@@ -517,6 +517,51 @@ class _DropZone extends StatelessWidget {
     final tier = ServicesScope.of(context).account?.cached?.tier;
     final maxBytes = tier?.policy.maxFileBytes ?? DropLimits.maxFileBytes;
     final maxMb = maxBytes ~/ (1024 * 1024);
+    final icon = AnimatedScale(
+      duration: Motion.of(context, Motion.medium),
+      curve: Curves.easeOutBack,
+      scale: dragging ? 1.15 : 1,
+      child: Floating(
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            gradient: BurnerColors.emberGradient,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: AnimatedSwitcher(
+            duration: Motion.of(context, Motion.fast),
+            transitionBuilder: (child, a) =>
+                ScaleTransition(scale: a, child: child),
+            child: Icon(
+              dragging ? Icons.download_rounded : Icons.upload_rounded,
+              key: ValueKey(dragging),
+              size: 32,
+              color: const Color(0xFF1C0F06),
+            ),
+          ),
+        ),
+      ),
+    );
+    Widget title(TextAlign align) => Text(
+      dragging
+          ? l.dropZoneRelease
+          : isMobile
+          ? l.dropZoneMobile
+          : l.dropZoneDesktop,
+      style: t.titleMedium,
+      textAlign: align,
+    );
+    Widget hint(TextAlign align) => Text(
+      isMobile ? l.dropZoneHintMobile(maxMb) : l.dropZoneHintDesktop(maxMb),
+      style: t.bodySmall?.copyWith(color: c.textMuted),
+      textAlign: align,
+    );
+    final browse = OutlinedButton.icon(
+      onPressed: onPick,
+      icon: const Icon(Icons.folder_open_rounded),
+      label: Text(l.browseFiles),
+    );
     return DashedBorder(
       color: dragging ? c.accentStrong : c.accentStrong.withAlpha(135),
       strokeWidth: dragging ? 3 : 0.9,
@@ -530,62 +575,42 @@ class _DropZone extends StatelessWidget {
           color: c.background,
           borderRadius: BorderRadius.circular(Radii.xl),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Spacer(),
-            AnimatedScale(
-              duration: Motion.of(context, Motion.medium),
-              curve: Curves.easeOutBack,
-              scale: dragging ? 1.15 : 1,
-              child: Floating(
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
-                    gradient: BurnerColors.emberGradient,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: Motion.of(context, Motion.fast),
-                    transitionBuilder: (child, a) =>
-                        ScaleTransition(scale: a, child: child),
-                    child: Icon(
-                      dragging ? Icons.download_rounded : Icons.upload_rounded,
-                      key: ValueKey(dragging),
-                      size: 32,
-                      color: const Color(0xFF1C0F06),
+        // Stacked on narrow screens (phones, a narrow browser window);
+        // icon, title + hint and button in one row when there's room.
+        child: LayoutBuilder(
+          builder: (context, box) => box.maxWidth < 560
+              ? Column(
+                  children: [
+                    icon,
+                    const SizedBox(height: Space.lg),
+                    title(TextAlign.center),
+                    if (!dragging) ...[
+                      const SizedBox(height: Space.xs),
+                      hint(TextAlign.center),
+                      const SizedBox(height: Space.lg),
+                      browse,
+                    ],
+                  ],
+                )
+              : Row(
+                  children: [
+                    icon,
+                    const SizedBox(width: Space.lg),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          title(TextAlign.start),
+                          if (!dragging) ...[
+                            const SizedBox(height: Space.xs),
+                            hint(TextAlign.start),
+                          ],
+                        ],
+                      ),
                     ),
-                  ),
+                    if (!dragging) ...[const SizedBox(width: Space.lg), browse],
+                  ],
                 ),
-              ),
-            ),
-            const SizedBox(height: Space.lg),
-            Text(
-              dragging
-                  ? l.dropZoneRelease
-                  : isMobile
-                  ? l.dropZoneMobile
-                  : l.dropZoneDesktop,
-              style: t.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            if (!dragging) ...[
-              const SizedBox(height: Space.xs),
-              Text(
-                isMobile ? l.dropZoneHintMobile(maxMb) : l.dropZoneHintDesktop(maxMb),
-                style: t.bodySmall?.copyWith(color: c.textMuted),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: Space.lg),
-              OutlinedButton.icon(
-                onPressed: onPick,
-                icon: const Icon(Icons.folder_open_rounded),
-                label: Text(l.browseFiles),
-              ),
-              Spacer(),
-            ],
-          ],
         ),
       ),
     );

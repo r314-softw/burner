@@ -13,6 +13,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   Ubuntu and Windows, if the check is enforced, your browser opens for a
   moment to confirm you're not a bot.
 
+### Fixed
+- The "Choose files to send" box no longer runs off the side of the screen
+  on phones and narrow browser windows: its icon, text and button stack
+  there. On wider screens the title and hint no longer run together.
+
 ## [1.9.0] - 2026-12-02
 
 ### Added
