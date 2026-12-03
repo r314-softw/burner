@@ -62,6 +62,7 @@ class _HelpPageState extends State<HelpPage> {
       (l.faqLimitsQ, l.faqLimitsA(free.maxFileBytes ~/ mb, (free.windowBytes ?? 0) ~/ mb)),
       (l.faqDownloadsQ, l.faqDownloadsA),
       (l.faqPrivacyQ, l.faqPrivacyA),
+      (l.faqDataQ, l.faqDataA),
     ];
     final tickets = _tickets ?? const <Ticket>[];
     return Scaffold(

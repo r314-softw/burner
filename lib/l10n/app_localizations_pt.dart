@@ -1056,6 +1056,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get automaticUpdates => 'Atualizações automáticas';
 
   @override
+  String get shareDiagnostics => 'Compartilhar uso e relatórios de erros';
+
+  @override
   String get checkForUpdates => 'Verificar atualizações';
 
   @override
@@ -1129,6 +1132,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get faqPrivacyA =>
       'Só usuários conectados podem abrir envios, e só com o código ou o link. Os arquivos não têm criptografia de ponta a ponta, então não envie segredos que você não aceita expor.';
+
+  @override
+  String get faqDataQ => 'Quais dados a Peteca coleta?';
+
+  @override
+  String get faqDataA =>
+      'Eventos de uso anônimos (como \"um envio foi feito\", o tamanho e quanto tempo levou) e relatórios de erros, para corrigir falhas e melhorar o app. Eles usam um id aleatório deste dispositivo, nunca seu e-mail, códigos, nomes de arquivo ou textos. Desative no menu da conta: Compartilhar uso e relatórios de erros.';
 
   @override
   String get supportStillNeed => 'Ainda precisa de ajuda?';

@@ -1054,6 +1054,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automaticUpdates => 'Automatic updates';
 
   @override
+  String get shareDiagnostics => 'Share usage and crash reports';
+
+  @override
   String get checkForUpdates => 'Check for updates';
 
   @override
@@ -1127,6 +1130,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get faqPrivacyA =>
       'Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don\'t send secrets you aren\'t ready to expose.';
+
+  @override
+  String get faqDataQ => 'What data does Peteca collect?';
+
+  @override
+  String get faqDataA =>
+      'Anonymous usage events (like \"a drop was sent\", its size and how long it took) and crash reports, to fix bugs and improve the app. They use a random id for this device, never your email, codes, file names or text. Turn it off in the account menu: Share usage and crash reports.';
 
   @override
   String get supportStillNeed => 'Still need help?';

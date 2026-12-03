@@ -546,6 +546,20 @@ class _AccountMenu extends StatelessWidget {
             child: Text(l.checkForUpdates),
           ),
         ],
+        if (Telemetry.instance.available)
+          ListenableBuilder(
+            listenable: Telemetry.instance,
+            builder: (context, _) => MenuItemButton(
+              leadingIcon: const Icon(Icons.insights_rounded),
+              trailingIcon: Telemetry.instance.enabled
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              closeOnActivate: false,
+              onPressed: () =>
+                  Telemetry.instance.setEnabled(!Telemetry.instance.enabled),
+              child: Text(l.shareDiagnostics),
+            ),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.person_remove_outlined),
           onPressed: () => showDeleteAccountDialog(context),

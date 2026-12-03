@@ -695,6 +695,7 @@ STRINGS = {
     "updateRestart": ("Update and restart", "Actualizar y reiniciar", "Atualizar e reiniciar"),
     "updateLater": ("Later", "Más tarde", "Mais tarde"),
     "automaticUpdates": ("Automatic updates", "Actualizaciones automáticas", "Atualizações automáticas"),
+    "shareDiagnostics": ("Share usage and crash reports", "Compartir uso e informes de errores", "Compartilhar uso e relatórios de erros"),
     "checkForUpdates": ("Check for updates", "Buscar actualizaciones", "Verificar atualizações"),
     "plans": ("Plans", "Planes", "Planos"),
     "pricePerMonth": ("{price} / month", "{price} / mes", "{price} / mês", {"price": S}),
@@ -744,6 +745,12 @@ STRINGS = {
         "Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don't send secrets you aren't ready to expose.",
         "Solo los usuarios con sesión iniciada pueden abrir envíos, y solo con el código o el enlace. Los archivos no tienen cifrado de extremo a extremo, así que no envíes secretos que no estés dispuesto a exponer.",
         "Só usuários conectados podem abrir envios, e só com o código ou o link. Os arquivos não têm criptografia de ponta a ponta, então não envie segredos que você não aceita expor.",
+    ),
+    "faqDataQ": ("What data does Peteca collect?", "¿Qué datos recoge Peteca?", "Quais dados a Peteca coleta?"),
+    "faqDataA": (
+        "Anonymous usage events (like \"a drop was sent\", its size and how long it took) and crash reports, to fix bugs and improve the app. They use a random id for this device, never your email, codes, file names or text. Turn it off in the account menu: Share usage and crash reports.",
+        "Eventos de uso anónimos (como \"se envió algo\", su tamaño y cuánto tardó) e informes de errores, para corregir fallos y mejorar la app. Usan un id aleatorio de este dispositivo, nunca tu correo, códigos, nombres de archivo ni textos. Desactívalo en el menú de la cuenta: Compartir uso e informes de errores.",
+        "Eventos de uso anônimos (como \"um envio foi feito\", o tamanho e quanto tempo levou) e relatórios de erros, para corrigir falhas e melhorar o app. Eles usam um id aleatório deste dispositivo, nunca seu e-mail, códigos, nomes de arquivo ou textos. Desative no menu da conta: Compartilhar uso e relatórios de erros.",
     ),
     "supportStillNeed": ("Still need help?", "¿Aún necesitas ayuda?", "Ainda precisa de ajuda?"),
     "supportStillNeedBody": (

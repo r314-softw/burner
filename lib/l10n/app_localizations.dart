@@ -1726,6 +1726,12 @@ abstract class AppLocalizations {
   /// **'Automatic updates'**
   String get automaticUpdates;
 
+  /// No description provided for @shareDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Share usage and crash reports'**
+  String get shareDiagnostics;
+
   /// No description provided for @checkForUpdates.
   ///
   /// In en, this message translates to:
@@ -1851,6 +1857,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only signed-in users can open drops, and only with the code or link. Files are not end-to-end encrypted, so don\'t send secrets you aren\'t ready to expose.'**
   String get faqPrivacyA;
+
+  /// No description provided for @faqDataQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What data does Peteca collect?'**
+  String get faqDataQ;
+
+  /// No description provided for @faqDataA.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous usage events (like \"a drop was sent\", its size and how long it took) and crash reports, to fix bugs and improve the app. They use a random id for this device, never your email, codes, file names or text. Turn it off in the account menu: Share usage and crash reports.'**
+  String get faqDataA;
 
   /// No description provided for @supportStillNeed.
   ///
