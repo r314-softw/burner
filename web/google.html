@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Peteca</title>
+  <!--
+    Google sign-in landing page.
+    Web (WebGoogleSignIn): Google redirects the popup here with the ID token
+    in the fragment; it goes back to the app over a same-origin
+    BroadcastChannel (Google's pages cut window.opener) and the popup closes.
+    Ubuntu/Windows (DesktopGoogleSignIn): the app's loopback server sends the
+    browser here with ?done=1 (signed in) or ?done=0 (cancelled).
+    Firebase verifies the token, not this page.
+  -->
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           background: #000C12; color: #DFF4FF; font: 16px system-ui, sans-serif; }
+    main { max-width: 26rem; padding: 2rem; text-align: center; }
+    img { width: 72px; height: 72px; border-radius: 18px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icons/Icon-192.png" alt="">
+    <p id="msg"></p>
+  </main>
+  <script>
+    (function () {
+      var texts = {
+        en: { done: 'Signed in. You can close this tab and go back to Peteca.', fail: 'Sign-in was cancelled. Close this tab and try again in Peteca.' },
+        es: { done: 'Sesión iniciada. Puedes cerrar esta pestaña y volver a Peteca.', fail: 'Se canceló el inicio de sesión. Cierra esta pestaña y vuelve a intentarlo en Peteca.' },
+        pt: { done: 'Pronto, você entrou. Pode fechar esta aba e voltar para a Peteca.', fail: 'O login foi cancelado. Feche esta aba e tente de novo na Peteca.' }
+      };
+      var lang = (navigator.language || 'en').slice(0, 2);
+      var t = texts[lang] || texts.en;
+      var msg = document.getElementById('msg');
+
+      var hash = new URLSearchParams(location.hash.slice(1));
+      if (hash.has('state')) {
+        var ok = hash.has('id_token');
+        if ('BroadcastChannel' in window) {
+          var ch = new BroadcastChannel('peteca-google');
+          ch.postMessage({ type: 'peteca-google', state: hash.get('state'),
+                           idToken: hash.get('id_token'), error: hash.get('error') });
+          ch.close();
+        }
+        history.replaceState(null, '', location.pathname); // drop the token from the URL
+        msg.textContent = ok ? t.done : t.fail;
+        window.close();
+        return;
+      }
+      var done = new URLSearchParams(location.search).get('done');
+      if (done !== null) msg.textContent = done === '1' ? t.done : t.fail;
+    })();
+  </script>
+</body>
+</html>
