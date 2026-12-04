@@ -35,10 +35,13 @@ String describeError(Object error, [AppLocalizations? l]) {
       DropProblem.textTooLong => l.errTextTooLong(DropLimits.maxTextChars),
       DropProblem.tooManyFiles => l.errTooManyFiles(DropLimits.maxFiles),
       DropProblem.ttlTooLong => l.errTtlTooLong,
-      DropProblem.fileTooLarge =>
-        l.errFileTooLarge(error.fileName ?? '', DropLimits.maxFileBytes ~/ (1024 * 1024)),
-      DropProblem.tierFileTooLarge => l.errTierFileTooLarge(
-          error.fileName ?? '', (error.limitBytes ?? 0) ~/ (1024 * 1024)),
+      DropProblem.dropTooLarge =>
+        l.errDropTooLarge(DropLimits.maxDropBytes ~/ (1024 * 1024)),
+      DropProblem.tierDropTooLarge =>
+        l.errTierDropTooLarge((error.limitBytes ?? 0) ~/ (1024 * 1024)),
+      DropProblem.dropmailNeedsPremium => l.errDropmailPremium,
+      DropProblem.trialUsedUp => l.trialUsedUpTitle,
+      DropProblem.trialNeedsAccount => l.errTrialNeedsAccount,
       DropProblem.tierQuotaExceeded =>
         l.errTierQuota((error.limitBytes ?? 0) ~/ (1024 * 1024)),
     };
@@ -65,6 +68,11 @@ String describeError(Object error, [AppLocalizations? l]) {
         return l.errNotFound;
       case 'NOT_SIGNED_IN':
         return l.errNotSignedIn;
+      case 'GOOGLE_NO_ACCOUNT':
+      case 'ADMIN_ONLY_OPERATION': // sign-ups closed in the Firebase console
+        return l.errGoogleNoAccount;
+      case 'GOOGLE_OTHER_ACCOUNT':
+        return l.errGoogleOtherAccount;
     }
     if (error.code.startsWith('WEAK_PASSWORD')) return l.errWeakPassword;
     if (error.code.contains('RECAPTCHA')) return l.errBotCheck;

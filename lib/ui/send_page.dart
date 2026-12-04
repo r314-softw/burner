@@ -5,16 +5,22 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/drop.dart';
+import '../services/account_service.dart';
 import '../services/drop_service.dart';
+import '../services/dropmail_inbox.dart';
+import '../services/send_draft.dart';
 import '../services/share_intake.dart';
 import '../util/format.dart';
 import '../config/features.dart';
 import 'errors.dart';
+import 'files_consent.dart';
 import 'paywall_sheet.dart';
+import 'trial.dart';
 import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
+import 'widgets/file_thumb.dart';
 import 'widgets/share_card.dart';
 import 'widgets/ui_kit.dart';
 
@@ -22,14 +28,22 @@ import 'widgets/ui_kit.dart';
 /// app), add text, choose expiry, then get a code/link or send it to a
 /// nearby device.
 class SendPage extends StatefulWidget {
-  const SendPage({super.key, this.dropEnabled = true, this.ownBeaconId});
+  const SendPage({
+    super.key,
+    this.dropEnabled = true,
+    this.ownBeaconIds,
+    this.dropmail,
+  });
 
   /// Disable the drop target while another page is in front (desktop_drop
   /// keeps receiving events for hidden targets otherwise).
   final bool dropEnabled;
 
   /// This device's Nearby beacon, so the nearby scan can skip it.
-  final String? Function()? ownBeaconId;
+  final Set<String> Function()? ownBeaconIds;
+
+  /// This device's Dropmail inbox; null hides "To my Dropmail".
+  final DropmailInbox? dropmail;
 
   @override
   State<SendPage> createState() => _SendPageState();
@@ -52,21 +66,70 @@ class _SendPageState extends State<SendPage> {
   double? _progress;
   Drop? _created;
   ShareIntake? _intake;
+  SendDraft? _draft;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_intake == null) {
-      _intake = ServicesScope.of(context).shareIntake..addListener(_takeShared);
-      _takeShared();
+      final s = ServicesScope.of(context);
+      _draft = SendDraft(s.auth.user?.uid);
+      _intake = s.shareIntake;
+      _lifecycle = AppLifecycleListener(onHide: () => _draft?.flush());
+      // Restore the unsent draft first, so shared content is added to it.
+      _restoreDraft().whenComplete(() {
+        if (!mounted) return;
+        _intake!.addListener(_takeShared);
+        _takeShared();
+        _text.addListener(_saveDraft);
+      });
     }
   }
 
   @override
   void dispose() {
     _intake?.removeListener(_takeShared);
+    _lifecycle?.dispose();
+    _draft?.flush();
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _restoreDraft() async {
+    final draft = await _draft?.load();
+    if (draft == null || !mounted) return;
+    _text.text = draft.text;
+    setState(() {
+      _ttl = DropLimits.ttlOptions.contains(draft.ttl) ? draft.ttl! : _ttl;
+      _burnAfterRead = draft.burnAfterRead;
+      _public = draft.isPublic;
+    });
+    if (!kIsWeb && draft.filePaths.isNotEmpty) {
+      // Files that were moved or deleted since are skipped quietly.
+      await _addFiles(draft.filePaths.map(XFile.new), quiet: true);
+    }
+  }
+
+  void _saveDraft() => _draft?.save(
+    DraftData(
+      text: _text.text,
+      ttl: _ttl,
+      burnAfterRead: _burnAfterRead,
+      isPublic: _public,
+      filePaths: kIsWeb
+          ? const []
+          : [
+              for (final f in _files)
+                if (f.file.path.isNotEmpty) f.file.path,
+            ],
+    ),
+  );
+
+  /// setState that also saves the draft.
+  void _update(VoidCallback change) {
+    setState(change);
+    _saveDraft();
   }
 
   bool get _hasContent => _files.isNotEmpty || _text.text.trim().isNotEmpty;
@@ -101,7 +164,11 @@ class _SendPageState extends State<SendPage> {
     isPublic: _public,
   );
 
-  Future<void> _addFiles(Iterable<XFile> files, {bool announce = false}) async {
+  Future<void> _addFiles(
+    Iterable<XFile> files, {
+    bool announce = false,
+    bool quiet = false,
+  }) async {
     final added = <_PendingFile>[];
     for (final f in files) {
       // Directories show up as zero-length entries without a usable stream.
@@ -110,10 +177,11 @@ class _SendPageState extends State<SendPage> {
       added.add(_PendingFile(f, size));
     }
     if (!mounted) return;
-    setState(() {
+    _update(() {
       _created = null;
       _files.addAll(added);
     });
+    if (quiet) return;
     final skipped = files.length - added.length;
     if (skipped > 0) {
       showMessage(context, context.l10n.skippedFolders(skipped));
@@ -152,12 +220,16 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
-  void _clear() => setState(() {
-    _files.clear();
-    _text.clear();
-  });
+  void _clear() {
+    setState(() {
+      _files.clear();
+      _text.clear();
+    });
+    _draft?.clear();
+  }
 
   Future<void> _send() async {
+    if (!await ensureFilesConsent(context) || !mounted) return;
     setState(() {
       _sending = true;
       _progress = _files.isEmpty ? null : 0;
@@ -175,8 +247,13 @@ class _SendPageState extends State<SendPage> {
         _files.clear();
         _text.clear();
       });
+      _draft?.clear();
     } catch (e) {
-      if (mounted) {
+      if (mounted &&
+          e is DropValidationException &&
+          e.problem == DropProblem.trialUsedUp) {
+        showTrialEnded(context);
+      } else if (mounted) {
         showMessage(context, describeError(e, context.l10n), error: true);
         if (Features.paywallEnabled &&
             e is DropValidationException &&
@@ -194,11 +271,58 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
+  /// Sends to the user's own Dropmail (Premium) instead of making a code.
+  Future<void> _sendToDropmail(DropmailInbox inbox) async {
+    if (!inbox.enabled) {
+      if (Features.paywallEnabled) showPaywall(context, reason: 'dropmail');
+      return;
+    }
+    if (!await ensureFilesConsent(context) || !mounted) return;
+    final s = ServicesScope.of(context);
+    setState(() {
+      _sending = true;
+      _progress = _files.isEmpty ? null : 0;
+    });
+    try {
+      final drop = await s.drops.create(
+        DropRequest(
+          text: _text.text,
+          files: _files.map((f) => f.file).toList(),
+          mailbox: true,
+          fromDevice: s.identity.name,
+        ),
+        onProgress: (sent, total) {
+          if (mounted && total > 0) setState(() => _progress = sent / total);
+        },
+      );
+      inbox.noteSent(drop);
+      if (!mounted) return;
+      _clear();
+      showMessage(context, context.l10n.sentToDropmail);
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(context, describeError(e, context.l10n), error: true);
+      if (Features.paywallEnabled &&
+          e is DropValidationException &&
+          e.problem.isTierLimit) {
+        showPaywall(context, reason: e.problem.name);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _progress = null;
+        });
+      }
+    }
+  }
+
   Future<void> _sendNearby() async {
+    if (!await ensureFilesConsent(context) || !mounted) return;
     final delivered = await showNearbySendSheet(
       context,
       _request(),
-      ownBeaconId: widget.ownBeaconId,
+      ownBeaconIds: widget.ownBeaconIds,
     );
     if (delivered && mounted) {
       _clear();
@@ -213,6 +337,8 @@ class _SendPageState extends State<SendPage> {
     final isMobile = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final totalBytes = _files.fold(0, (s, f) => s + f.size);
     final l = context.l10n;
+    // No public links, Nearby or Dropmail without an account.
+    final trial = ServicesScope.of(context).auth.isTrial;
 
     return DropTarget(
       enable: widget.dropEnabled && !_sending,
@@ -271,14 +397,10 @@ class _SendPageState extends State<SendPage> {
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: Space.lg,
                               ),
-                              leading: IconBadge(
-                                fileIcon(
-                                  f.file.name,
-                                  f.file.mimeType ??
-                                      guessContentType(f.file.name),
-                                ),
-                                size: 40,
-                                tone: PillTone.neutral,
+                              leading: FileThumb(
+                                key: ObjectKey(f),
+                                file: f.file,
+                                size: f.size,
                               ),
                               title: Text(
                                 f.file.name,
@@ -287,7 +409,10 @@ class _SendPageState extends State<SendPage> {
                                 style: t.titleSmall,
                               ),
                               subtitle: Text(
-                                formatBytes(f.size),
+                                [
+                                  fileTypeLabel(f.file.name),
+                                  formatBytes(f.size),
+                                ].where((p) => p.isNotEmpty).join(' · '),
                                 style: t.bodySmall?.copyWith(
                                   color: c.textMuted,
                                 ),
@@ -297,7 +422,7 @@ class _SendPageState extends State<SendPage> {
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: _sending
                                     ? null
-                                    : () => setState(() => _files.remove(f)),
+                                    : () => _update(() => _files.remove(f)),
                               ),
                             ),
                           ),
@@ -321,7 +446,7 @@ class _SendPageState extends State<SendPage> {
                               TextButton(
                                 onPressed: _sending
                                     ? null
-                                    : () => setState(_files.clear),
+                                    : () => _update(_files.clear),
                                 child: Text(l.clearAll),
                               ),
                             ],
@@ -386,18 +511,19 @@ class _SendPageState extends State<SendPage> {
                         selected: {_ttl},
                         onSelectionChanged: _sending
                             ? null
-                            : (s) => setState(() => _ttl = s.first),
+                            : (s) => _update(() => _ttl = s.first),
                       ),
                       const SizedBox(height: Space.sm),
-                      _OptionSwitch(
-                        icon: Icons.public_rounded,
-                        title: l.publicLink,
-                        subtitle: l.publicLinkHint,
-                        value: _public,
-                        onChanged: _sending
-                            ? null
-                            : (v) => setState(() => _public = v),
-                      ),
+                      if (!trial)
+                        _OptionSwitch(
+                          icon: Icons.public_rounded,
+                          title: l.publicLink,
+                          subtitle: l.publicLinkHint,
+                          value: _public,
+                          onChanged: _sending
+                              ? null
+                              : (v) => _update(() => _public = v),
+                        ),
                       _OptionSwitch(
                         icon: Icons.local_fire_department_outlined,
                         title: l.burnAfterOpen,
@@ -405,7 +531,7 @@ class _SendPageState extends State<SendPage> {
                         value: _public || _burnAfterRead,
                         onChanged: _sending || _public
                             ? null
-                            : (v) => setState(() => _burnAfterRead = v),
+                            : (v) => _update(() => _burnAfterRead = v),
                       ),
                     ],
                   ),
@@ -432,17 +558,38 @@ class _SendPageState extends State<SendPage> {
                   onPressed: _canSend ? _send : null,
                 ),
                 const SizedBox(height: Space.md),
-                OutlinedButton.icon(
-                  onPressed: _canSend && !_public ? _sendNearby : null,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+                if (!trial)
+                  OutlinedButton.icon(
+                    onPressed: _canSend && !_public ? _sendNearby : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: Icon(
+                      Icons.bluetooth_searching_rounded,
+                      color: BurnerColors.of(context).secondary,
+                    ),
+                    label: Text(l.sendNearby),
                   ),
-                  icon: const Icon(
-                    Icons.bluetooth_searching_rounded,
-                    color: BurnerTheme.nearby,
+                if (widget.dropmail case final inbox?
+                    when !trial &&
+                        (Features.paywallEnabled || inbox.enabled)) ...[
+                  const SizedBox(height: Space.sm),
+                  OutlinedButton.icon(
+                    onPressed: _canSend && !_public
+                        ? () => _sendToDropmail(inbox)
+                        : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: Icon(
+                      inbox.enabled
+                          ? Icons.markunread_mailbox_rounded
+                          : Icons.workspace_premium_rounded,
+                      color: c.success,
+                    ),
+                    label: Text(l.sendToDropmail),
                   ),
-                  label: Text(l.sendNearby),
-                ),
+                ],
                 if (_public)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.sm),
@@ -516,11 +663,12 @@ class _DropZone extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     final l = context.l10n;
-    // The user's own per-file limit (free 25 MB, paid/dev 100 MB); the hard
-    // limit until the profile has loaded.
-    final tier = ServicesScope.of(context).account?.cached?.tier;
-    final maxBytes = tier?.policy.maxFileBytes ?? DropLimits.maxFileBytes;
-    final maxMb = maxBytes ~/ (1024 * 1024);
+    // The user's own per-drop limit (free 25 MB, Premium 80-250 MB); the
+    // free limit until the profile has loaded.
+    final account = ServicesScope.of(context).account;
+    final policy =
+        account?.cached?.policyAt(account.now) ?? TierPolicy.clientFree;
+    final maxMb = policy.maxDropMb;
     final icon = AnimatedScale(
       duration: Motion.of(context, Motion.medium),
       curve: Curves.easeOutBack,
@@ -530,7 +678,7 @@ class _DropZone extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            gradient: BurnerColors.emberGradient,
+            gradient: BurnerColors.of(context).accentGradient,
             borderRadius: BorderRadius.circular(20),
           ),
           child: AnimatedSwitcher(
@@ -541,7 +689,7 @@ class _DropZone extends StatelessWidget {
               dragging ? Icons.download_rounded : Icons.upload_rounded,
               key: ValueKey(dragging),
               size: 32,
-              color: const Color(0xFF1C0F06),
+              color: BurnerColors.of(context).onAccent,
             ),
           ),
         ),

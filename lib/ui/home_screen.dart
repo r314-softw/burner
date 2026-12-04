@@ -13,6 +13,9 @@ import '../nearby/nearby_inbox.dart';
 import '../nearby/nearby_settings.dart';
 import '../notifications/app_notifier.dart';
 import '../notifications/background_host.dart';
+import '../models/drop.dart';
+import '../services/account_service.dart';
+import '../services/dropmail_inbox.dart';
 import '../services/file_revealer.dart';
 import '../services/file_saver.dart';
 import '../services/share_intake.dart';
@@ -24,11 +27,14 @@ import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
 import 'delete_account_dialog.dart';
+import 'dropmail_page.dart';
 import 'help_page.dart';
 import 'paywall_sheet.dart';
 import 'splash_screen.dart';
+import 'trial.dart';
 import 'update_banner.dart';
 import 'theme.dart';
+import 'widgets/tier_badge.dart';
 import 'widgets/ui_kit.dart';
 import '../telemetry/telemetry.dart';
 
@@ -39,9 +45,12 @@ import '../telemetry/telemetry.dart';
 /// were picked on. The shell also owns the Nearby receiver (incoming requests
 /// show up whichever tab is open) and, on Ubuntu, the top-bar icon.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.initialCode});
+  const HomeScreen({super.key, this.initialCode, this.initialCheckout});
 
   final String? initialCode;
+
+  /// An order to wait for (back from the AbacatePay page on the web).
+  final String? initialCheckout;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -56,6 +65,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _started = false;
   NearbyReceiver? _receiver;
   NearbyInbox? _inbox;
+  DropmailInbox? _dropmail;
+  AccountService? _account;
   AppLifecycleListener? _lifecycle;
 
   /// Web: visibility paused while the tab is hidden, to resume when shown.
@@ -110,17 +121,47 @@ class _HomeScreenState extends State<HomeScreen> {
       )..start();
       // Plug and play: be ready to receive without opening Receive first.
       // Register for pushed requests first so the beacon names this device.
-      final push = s.push;
+      // A trial (no account) can't use Nearby: its beacons and requests
+      // need an email (firestore.rules).
+      final trial = s.auth.isTrial;
+      final push = trial ? null : s.push;
       final ready = push == null
           ? Future<void>.value()
           : push.register().catchError((_) {});
-      if (s.nearbySettings?.stayVisible ?? false) {
+      if (!trial && (s.nearbySettings?.stayVisible ?? false)) {
         ready.whenComplete(receiver.start);
       }
+      if (trial) s.drops.trialRemaining().catchError((_) => 0);
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
+
+      // Dropmail: on for Premium/dev accounts, following the profile.
+      final dropmail = _dropmail =
+          DropmailInbox(drops: s.drops, uid: s.auth.user!.uid)
+            ..onArrived = _onDropmailArrived
+            ..addListener(_onDropmailChanged);
+      _account = s.account?..addListener(_syncDropmail);
+      _syncDropmail();
+      s.account?.load().catchError((_) => const AccountProfile());
+      _subs.add(
+        (s.notifier ?? NoNotifier()).events.listen((e) {
+          if (e.id != 'dropmail' || !mounted) return;
+          _desktop?.showWindow();
+          _select(3);
+        }),
+      );
+      dropmail.setForeground(true);
+
+      final checkout = widget.initialCheckout;
+      if (checkout != null && s.premium != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            showPaywall(context, reason: 'checkout_return', watchOrder: checkout);
+          }
+        });
+      }
 
       _desktop = s.desktop;
       s.desktop
@@ -154,6 +195,9 @@ class _HomeScreenState extends State<HomeScreen> {
       sub.cancel();
     }
     _receiver?.removeListener(_updateTray);
+    _account?.removeListener(_syncDropmail);
+    _dropmail?.removeListener(_onDropmailChanged);
+    _dropmail?.dispose();
     _inbox?.dispose();
     _receiver?.dispose();
     _intake?.removeListener(_onShared);
@@ -223,6 +267,39 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Polls for Nearby requests quickly only while Peteca is on screen (cost:
   /// every check is a billed read; see docs/COSTS.md). A browser tab can't
   /// receive in the background at all, so it stops being visible while hidden.
+  /// Turns Dropmail on or off when the plan changes (bought, expired).
+  void _syncDropmail() {
+    final account = _account;
+    final profile = account?.cached;
+    if (account == null || profile == null) return;
+    _dropmail?.setEnabled(profile.policyAt(account.now).dropmail);
+  }
+
+  void _onDropmailChanged() {
+    if (!mounted) return;
+    // The tab appears with Premium; don't leave the index past the end.
+    if (_index == 3 && !_showDropmail) _index = 0;
+    setState(() {});
+  }
+
+  bool get _showDropmail =>
+      Features.paywallEnabled || (_dropmail?.enabled ?? false);
+
+  /// New Dropmail from another device: a notification when Peteca isn't in
+  /// front (in front, the tab's badge says it).
+  Future<void> _onDropmailArrived(List<Drop> arrived) async {
+    if (!mounted || _inForeground()) return;
+    final l = context.l10n;
+    final from = arrived.first.fromDevice;
+    await ServicesScope.of(context).notifier?.show(
+      AppNotification(
+        id: 'dropmail',
+        title: l.notifDropmailTitle(arrived.length),
+        body: l.notifDropmailBody((from ?? '').isEmpty ? l.appTitle : from!),
+      ),
+    );
+  }
+
   void _onLifecycle(AppLifecycleState state) {
     final receiver = _receiver;
     if (receiver == null) return;
@@ -230,6 +307,7 @@ class _HomeScreenState extends State<HomeScreen> {
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
     receiver.setForeground(onScreen);
+    _dropmail?.setForeground(onScreen);
     if (!kIsWeb) return;
     if (!onScreen && receiver.state == VisibilityState.visible) {
       _pausedInBackground = true;
@@ -288,12 +366,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  static const _screenNames = ['send', 'receive', 'my_drops'];
+  static const _screenNames = ['send', 'receive', 'my_drops', 'dropmail'];
 
   void _select(int index) {
     if (index != _index) Telemetry.instance.screen(_screenNames[index]);
     setState(() => _index = index);
     if (index == 2) _historyKey.currentState?.refresh();
+    if (index == 3) _dropmail?.refresh();
   }
 
   @override
@@ -305,13 +384,21 @@ class _HomeScreenState extends State<HomeScreen> {
       (icon: Icons.send, label: l.navSend),
       (icon: Icons.download_sharp, label: l.navReceive),
       (icon: Icons.history_rounded, label: l.navMyDrops),
+      if (_showDropmail)
+        (icon: Icons.markunread_mailbox_outlined, label: l.navDropmail),
     ];
+    final unseen = _dropmail?.unseen ?? 0;
+    // Dropmail's icon carries the number of items new on this device.
+    Widget navIcon(int i, IconData icon) => i == 3 && unseen > 0
+        ? Badge(label: Text('$unseen'), child: Icon(icon))
+        : Icon(icon);
     final pages = AnimatedTabStack(
       index: _index,
       children: [
         SendPage(
           dropEnabled: _index == 0,
-          ownBeaconId: () => receiver.beaconId,
+          ownBeaconIds: () => receiver.ownBeaconIds,
+          dropmail: _dropmail,
         ),
         ReceivePage(
           initialCode: widget.initialCode,
@@ -319,11 +406,18 @@ class _HomeScreenState extends State<HomeScreen> {
           openCode: _openCode,
         ),
         HistoryPage(key: _historyKey),
+        if (_showDropmail) DropmailPage(inbox: _dropmail!),
       ],
     );
 
     final body = Column(
       children: [
+        ListenableBuilder(
+          listenable: ServicesScope.of(context).auth,
+          builder: (context, _) => ServicesScope.of(context).auth.isTrial
+              ? const TrialBanner()
+              : const SizedBox.shrink(),
+        ),
         UpdateBanner(controller: ServicesScope.of(context).updates),
         Expanded(child: pages),
       ],
@@ -331,7 +425,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (wide) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: BurnerColors.of(context).background,
         body: SafeArea(
           child: Row(
             children: [
@@ -340,16 +434,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: NavigationRail(
                   selectedIndex: _index,
                   onDestinationSelected: _select,
-                  backgroundColor: Colors.black26,
+                  backgroundColor: BurnerColors.of(context).surface,
                   labelType: NavigationRailLabelType.all,
                   minWidth: 60,
-                  selectedIconTheme: const IconThemeData(
-                    color: BurnerTheme.flameBottom,
+                  selectedIconTheme: IconThemeData(
+                    color: BurnerColors.of(context).accentStrong,
                   ),
                   selectedLabelTextStyle: Theme.of(context)
                       .textTheme
                       .labelMedium
-                      ?.copyWith(color: BurnerTheme.flameBottom),
+                      ?.copyWith(color: BurnerColors.of(context).accentStrong),
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
                     child: PopIn(child: _BrandMark()),
@@ -366,7 +460,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   destinations: [
                     for (final d in destinations)
                       NavigationRailDestination(
-                        icon: Icon(d.icon),
+                        icon: navIcon(destinations.indexOf(d), d.icon),
                         label: Text(d.label),
                       ),
                   ],
@@ -381,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
-      backgroundColor: BurnerTheme.splashBackground,
+      backgroundColor: BurnerColors.of(context).background,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -407,7 +501,10 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         destinations: [
           for (final d in destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
+            NavigationDestination(
+              icon: navIcon(destinations.indexOf(d), d.icon),
+              label: d.label,
+            ),
         ],
       ),
     );
@@ -422,7 +519,7 @@ class _BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: context.l10n.appTitle,
-      child: const Center(child: BurnerFlame(size: 20, gradient: false)),
+      child: const Center(child: PetecaMark(size: 22)),
     );
   }
 }
@@ -432,34 +529,69 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final account = ServicesScope.of(context).account;
+    if (account == null) return _menu(context, null);
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) => _menu(context, _tierOf(context, account)),
+    );
+  }
+
+  /// The tier to show, once the profile has loaded (none during a trial).
+  Tier? _tierOf(BuildContext context, AccountService account) {
+    if (ServicesScope.of(context).auth.isTrial) return null;
+    return account.cached?.tierAt(account.now);
+  }
+
+  Widget _menu(BuildContext context, Tier? tier) {
     final s = ServicesScope.of(context);
     final auth = s.auth;
     final email = auth.user?.email ?? '';
     final c = BurnerColors.of(context);
     final l = context.l10n;
     final locale = s.localeController;
+    final theme = s.themeController;
     final updates = s.updates;
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
-        tooltip: l.account,
+        tooltip: tier == null
+            ? l.account
+            : l.accountWithTier(tierLabel(context, tier)),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
-        icon: Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: BurnerColors.emberGradient,
-          ),
-          child: Text(
-            email.isEmpty ? '?' : email[0].toUpperCase(),
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1C0F06),
-              fontSize: 13,
-            ),
+        icon: SizedBox(
+          width: 40,
+          height: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: BurnerColors.of(context).accentGradient,
+                ),
+                child: Text(
+                  email.isEmpty ? '?' : email[0].toUpperCase(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: BurnerColors.of(context).onAccent,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              if (tier != null)
+                Positioned(
+                  bottom: -2,
+                  child: ExcludeSemantics(
+                    child: TierBadge(tier: tier, compact: true),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -474,13 +606,26 @@ class _AccountMenu extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l.signedInAs,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l.signedInAs,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+                  ),
+                  if (tier != null) ...[
+                    const SizedBox(width: Space.sm),
+                    TierBadge(tier: tier),
+                  ],
+                ],
               ),
-              Text(email, style: Theme.of(context).textTheme.bodyMedium),
+              const SizedBox(height: 2),
+              Text(
+                auth.isTrial ? l.trialAccount : email,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
         ),
@@ -507,12 +652,32 @@ class _AccountMenu extends StatelessWidget {
             ],
             child: Text(l.language),
           ),
+        if (theme != null)
+          SubmenuButton(
+            leadingIcon: const Icon(Icons.contrast_rounded),
+            menuChildren: [
+              for (final (mode, label) in [
+                (ThemeMode.system, l.themeSystem),
+                (ThemeMode.light, l.themeLight),
+                (ThemeMode.dark, l.themeDark),
+              ])
+                MenuItemButton(
+                  trailingIcon: theme.mode == mode
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onPressed: () => theme.set(mode),
+                  child: Text(label),
+                ),
+            ],
+            child: Text(l.theme),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.help_outline_rounded),
           onPressed: () => HelpPage.open(context),
           child: Text(l.help),
         ),
-        if (Features.paywallEnabled)
+        if (Features.paywallEnabled &&
+            ServicesScope.of(context).premium != null)
           MenuItemButton(
             leadingIcon: const Icon(Icons.workspace_premium_rounded),
             onPressed: () => showPaywall(context),
@@ -551,18 +716,25 @@ class _AccountMenu extends StatelessWidget {
               child: Text(l.shareDiagnostics),
             ),
           ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.person_remove_outlined),
-          onPressed: () => showDeleteAccountDialog(context),
-          child: Text(l.deleteAccount),
-        ),
+        if (auth.isTrial)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.person_add_alt_1_rounded),
+            onPressed: () => openCreateAccount(context, reason: 'menu'),
+            child: Text(l.createAccount),
+          )
+        else
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.person_remove_outlined),
+            onPressed: () => showDeleteAccountDialog(context),
+            child: Text(l.deleteAccount),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
           onPressed: () async {
             await ServicesScope.of(context).push?.unregister();
             await auth.signOut();
           },
-          child: Text(l.signOut),
+          child: Text(auth.isTrial ? l.trialLeave : l.signOut),
         ),
       ],
     );

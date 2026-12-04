@@ -64,7 +64,7 @@ class GradientButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !busy;
     final c = BurnerColors.of(context);
-    const onGradient = Color.fromARGB(255, 15, 8, 3);
+    final onGradient = c.onAccent;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -82,7 +82,7 @@ class GradientButton extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Ink(
               decoration: BoxDecoration(
-                gradient: enabled || busy ? BurnerColors.emberGradient : null,
+                gradient: enabled || busy ? c.accentGradient : null,
                 color: enabled || busy ? null : c.surfaceRaised,
               ),
               child: InkWell(
@@ -91,7 +91,7 @@ class GradientButton extends StatelessWidget {
                   height: height,
                   child: Center(
                     child: busy
-                        ? const SizedBox.square(
+                        ? SizedBox.square(
                             dimension: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,

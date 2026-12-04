@@ -17,6 +17,7 @@ class NearbyDevice {
     required this.expiresAt,
     this.rssi,
     this.sameAccount = false,
+    this.deviceId,
   });
 
   final String beaconId;
@@ -36,6 +37,9 @@ class NearbyDevice {
   /// Signed in to the same account as this device (found without Bluetooth).
   final bool sameAccount;
 
+  /// The install that published the beacon; absent on older beacons.
+  final String? deviceId;
+
   bool get isLive => DateTime.now().isBefore(expiresAt);
 
   NearbyDevice copyWith({int? rssi, bool? sameAccount}) => NearbyDevice(
@@ -47,6 +51,7 @@ class NearbyDevice {
         expiresAt: expiresAt,
         rssi: rssi ?? this.rssi,
         sameAccount: sameAccount ?? this.sameAccount,
+        deviceId: deviceId,
       );
 
   NearbyDevice withRssi(int value) => copyWith(rssi: value);
@@ -67,6 +72,7 @@ class NearbyDevice {
         deviceName: map['deviceName'] as String? ?? 'Device',
         platform: map['platform'] as String? ?? '',
         expiresAt: map['expiresAt'] as DateTime? ?? DateTime.now(),
+        deviceId: map['deviceId'] as String?,
       );
 }
 

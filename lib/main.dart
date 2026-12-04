@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'auth/bot_check.dart';
 import 'auth/captcha_solver.dart';
+import 'auth/google_sign_in.dart';
 import 'config/firebase_config.dart';
 import 'desktop/desktop_integration.dart';
 import 'desktop/window_frame.dart';
@@ -23,7 +25,13 @@ import 'support/support_service.dart';
 import 'updates/update_checker.dart';
 import 'updates/update_controller.dart';
 import 'updates/update_installer.dart';
+import 'billing/billing_api.dart';
+import 'billing/plans_config.dart';
+import 'billing/premium_store.dart';
+import 'config/features.dart';
+import 'config/web_access.dart';
 import 'services/app_config_service.dart';
+import 'ui/paywall_sheet.dart';
 import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/firestore_client.dart';
@@ -49,7 +57,8 @@ Future<void> main(List<String> args) async {
   final version = (await PackageInfo.fromPlatform()).version;
   final telemetry = Telemetry.instance = createTelemetry(config, version);
   telemetry.installCrashHandlers();
-  await telemetry.load();
+  // On the web, analytics waits for the cookie choice (CookieBanner).
+  await telemetry.load(askFirst: kIsWeb);
 
   // Ubuntu/Windows: one fixed window size.
   await DesktopWindow.lockSize();
@@ -89,6 +98,22 @@ Future<void> main(List<String> args) async {
   );
 
   final installer = createUpdateInstaller();
+  // Closed beta on the deployed website (not localhost, desktop or Android).
+  final webLocked = !await WebAccess.allowed(Uri.base);
+
+  // Back from the AbacatePay page: https://host/?checkout=<orderId>.
+  final checkout = Uri.base.queryParameters['checkout'];
+  final initialCheckout =
+      checkout != null && RegExp(r'^[A-Za-z0-9_]{10,64}$').hasMatch(checkout) ? checkout : null;
+
+  final plans = PlansConfig.fromEnvironment;
+  final billing = BillingApi(config, auth.idToken, plans: plans);
+  final premium = Premium(
+    store: createPremiumStore(billing, uid: () => auth.user?.uid),
+    orders: OrderStatusReader(FirestoreClient(config, auth.idToken)),
+    plans: plans,
+  );
+
   final updates = installer.platform == null
       ? null
       : UpdateController(
@@ -105,7 +130,10 @@ Future<void> main(List<String> args) async {
       auth: auth,
       drops: drops,
       initialCode: initialCode,
+      initialCheckout: initialCheckout,
+      webLocked: webLocked,
       publicToken: publicToken,
+      premium: Features.paywallEnabled ? premium : null,
       account: account,
       appConfig: AppConfigService(FirestoreClient.anonymous(config)),
       nearbySettings: nearbySettings,
@@ -118,6 +146,9 @@ Future<void> main(List<String> args) async {
         platform: identity.platform,
         appVersion: () async => version,
       ),
+      google: Features.googleSignInEnabled
+          ? createGoogleSignIn(config, GoogleClients.fromEnvironment)
+          : null,
       push: PushService(
         auth: auth,
         firestore: FirestoreClient(config, auth.idToken),

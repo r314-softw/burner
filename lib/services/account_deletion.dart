@@ -1,13 +1,15 @@
 import 'auth_service.dart';
 import 'drop_service.dart';
 import 'firestore_client.dart';
+import 'send_draft.dart';
 
 /// "Delete my account": removes everything the user owns, then the account.
 ///
 /// Order matters: data first, while the rules still recognise the user.
 /// Removed: drops and their files, Nearby beacons, support tickets, push
 /// tokens, the
-/// `users/{uid}` profile, and finally the Firebase Auth account. Handshakes
+/// `users/{uid}` profile, and finally the Firebase Auth account. Local
+/// Send drafts on this device go too. Handshakes
 /// expire on their own (TTL), and stray uploads are removed by the bucket
 /// lifecycle rule.
 class AccountDeletion {
@@ -21,8 +23,15 @@ class AccountDeletion {
   final DropService drops;
   final FirestoreClient firestore;
 
-  Future<void> run(String password) async {
-    await auth.reauthenticate(password);
+  /// Confirms with the password (email accounts).
+  Future<void> run(String password) => _run(() => auth.reauthenticate(password));
+
+  /// Confirms with a fresh Google sign-in (Google accounts).
+  Future<void> runWithGoogle(String googleIdToken) =>
+      _run(() => auth.reauthenticateWithGoogle(googleIdToken));
+
+  Future<void> _run(Future<void> Function() reauthenticate) async {
+    await reauthenticate();
     final uid = auth.user!.uid;
 
     // myDrops returns up to 100 at a time; keep going until none are left.
@@ -44,5 +53,6 @@ class AccountDeletion {
     }
     await firestore.delete('users/$uid');
     await auth.deleteAccount();
+    await SendDraft.clearAll();
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../auth/trial_identity.dart';
 import '../config/features.dart';
 import 'errors.dart';
 import 'services_scope.dart';
@@ -12,7 +13,10 @@ import '../telemetry/telemetry.dart';
 
 /// Email + password sign in / sign up.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.upgrade = false});
+
+  /// Opened from a trial to create the account (pops with true when done).
+  final bool upgrade;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -22,7 +26,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _signUp = false;
+  late bool _signUp = widget.upgrade;
   bool _busy = false;
   bool _obscure = true;
   String? _error;
@@ -49,12 +53,61 @@ class _AuthScreenState extends State<AuthScreen> {
     final auth = ServicesScope.of(context).auth;
     try {
       if (_signUp) {
+        final fromTrial = auth.isTrial;
         await auth.signUp(_email.text, _password.text);
-        Telemetry.instance.event('sign_up', {'method': 'password'});
+        Telemetry.instance.event('sign_up', {'method': 'password', 'from_trial': fromTrial});
+        if (widget.upgrade && mounted) {
+          Navigator.of(context).pop(true);
+          return;
+        }
       } else {
         await auth.signIn(_email.text, _password.text);
         Telemetry.instance.event('login', {'method': 'password'});
       }
+    } catch (e) {
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Google's account picker (or popup / browser), then Firebase.
+  Future<void> _google() async {
+    final s = ServicesScope.of(context);
+    final l = context.l10n;
+    setState(() => _error = null);
+    final String? token;
+    try {
+      token = await s.google!.signIn();
+    } catch (_) {
+      if (mounted) setState(() => _error = l.errGoogleFailed);
+      return;
+    }
+    if (token == null || !mounted) return; // closed the picker
+    setState(() => _busy = true);
+    try {
+      final fromTrial = s.auth.isTrial;
+      await s.auth.signInWithGoogle(token, allowNew: Features.signUpEnabled);
+      Telemetry.instance.event('login', {'method': 'google', 'from_trial': fromTrial});
+      if (widget.upgrade && mounted) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = describeError(e, l));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _startTrial() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ServicesScope.of(context).auth.startTrial();
+      Telemetry.instance.event('trial_start');
     } catch (e) {
       if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
@@ -78,7 +131,12 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AlwaysDark(
+    // The ink backdrop is dark in both modes.
+    child: Builder(builder: _build),
+  );
+
+  Widget _build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final form = _buildForm(context);
     if (!wide) {
@@ -109,6 +167,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   right: Space.sm,
                   child: LanguageMenuButton(),
                 ),
+                if (widget.upgrade)
+                  const Positioned(top: Space.sm, left: Space.sm, child: CloseButton()),
               ],
             ),
           ),
@@ -139,6 +199,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     right: Space.md,
                     child: LanguageMenuButton(),
                   ),
+                  if (widget.upgrade)
+                    const Positioned(top: Space.md, left: Space.md, child: CloseButton()),
                 ],
               ),
             ),
@@ -264,7 +326,33 @@ class _AuthScreenState extends State<AuthScreen> {
               icon: Icons.login,
               onPressed: _submit,
             ),
-            if (Features.signUpEnabled)
+            if (ServicesScope.of(context).google != null) ...[
+              const SizedBox(height: Space.md),
+              OutlinedButton.icon(
+                // Never disabled while Google's page is open: on the web a
+                // closed popup can't be detected, so tapping again restarts.
+                onPressed: _busy ? null : _google,
+                icon: const Icon(Icons.account_circle_outlined),
+                label: Text(l.continueWithGoogle),
+              ),
+            ],
+            if (Features.trialEnabled && !widget.upgrade) ...[
+              const SizedBox(height: Space.md),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _startTrial,
+                icon: const Icon(Icons.rocket_launch_outlined),
+                label: Text(l.tryWithoutAccount),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: Space.xs),
+                child: Text(
+                  l.tryWithoutAccountHint(TrialLimits.maxSends),
+                  style: t.bodySmall?.copyWith(color: c.textMuted),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+            if (Features.signUpEnabled && !widget.upgrade)
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),
                 child: TextButton(
@@ -291,7 +379,9 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: BurnerFlame(size: size, gradient: true));
+    return Center(
+      child: PetecaMark(size: size, color: BurnerTheme.brandMist),
+    );
   }
 }
 
@@ -303,8 +393,8 @@ class _BrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l = context.l10n;
-    const ink = Color(0xFFF7F1EC);
-    const muted = Color(0xFFC9B9AE);
+    const ink = BurnerTheme.brandMist;
+    final muted = BurnerColors.dark.textMuted;
     return Container(
       decoration: const BoxDecoration(gradient: BurnerColors.nightGradient),
       child: Stack(
@@ -372,7 +462,7 @@ class _BrandPanel extends StatelessWidget {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: BurnerTheme.seed.withValues(alpha: 0.18),
+                                color: BurnerTheme.brandMist.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(icon, color: ink, size: 20),
@@ -385,7 +475,7 @@ class _BrandPanel extends StatelessWidget {
                                   Text(
                                     title,
                                     style: t.titleSmall?.copyWith(
-                                      color: BurnerTheme.flameBottom,
+                                      color: BurnerTheme.brandMist,
                                     ),
                                   ),
                                   Text(

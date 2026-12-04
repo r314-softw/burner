@@ -12,10 +12,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Peteca';
 
   @override
+  String get betaRibbon =>
+      'BETA · Peteca is still in development. Things may change or break.';
+
+  @override
+  String get betaShort => 'BETA · in development';
+
+  @override
+  String get closedBetaTitle => 'Peteca is in closed beta';
+
+  @override
+  String get closedBetaBody =>
+      'We\'re testing it with a small group before opening it to everyone. Come back soon!';
+
+  @override
   String get navSend => 'Send';
 
   @override
   String get navReceive => 'Receive';
+
+  @override
+  String get navDropmail => 'Dropmail';
 
   @override
   String get navMyDrops => 'My drops';
@@ -27,6 +44,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedInAs => 'Signed in as';
 
   @override
+  String get tierDev => 'Dev';
+
+  @override
+  String get tierFree => 'Free';
+
+  @override
+  String get tierPremium => 'Premium';
+
+  @override
+  String accountWithTier(String tier) {
+    return 'Account · $tier';
+  }
+
+  @override
   String get signOut => 'Sign out';
 
   @override
@@ -34,6 +65,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageSystem => 'System default';
+
+  @override
+  String get theme => 'Appearance';
+
+  @override
+  String get themeSystem => 'System default';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
 
   @override
   String get cancel => 'Cancel';
@@ -193,6 +236,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get haveAccount => 'Already have an account? Sign in';
 
   @override
+  String get tryWithoutAccount => 'Try without an account';
+
+  @override
+  String tryWithoutAccountHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count free sends, no sign-up',
+      one: '1 free send, no sign-up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trialBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trial: $count free sends left',
+      one: 'Trial: 1 free send left',
+      zero: 'Your free tries are used up',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialAccount => 'Trying Peteca, no account';
+
+  @override
+  String get trialLeave => 'Leave the trial';
+
+  @override
+  String get trialUsedUpTitle => 'Your free tries are used up';
+
+  @override
+  String get trialUsedUpBody =>
+      'Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String get errTrialNeedsAccount => 'Public links and Nearby need an account.';
+
+  @override
+  String get premiumNeedsAccount => 'Create an account to buy Premium.';
+
+  @override
   String get newHere => 'New here? Create an account';
 
   @override
@@ -256,12 +347,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dropZoneHintMobile(int mb) {
-    return 'Up to $mb MB each · or Share → Peteca from any app';
+    return 'Up to $mb MB per drop · or Share → Peteca from any app';
   }
 
   @override
   String dropZoneHintDesktop(int mb) {
-    return 'or browse · up to $mb MB each';
+    return 'or browse · up to $mb MB per drop';
   }
 
   @override
@@ -817,6 +908,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInvalidEmail => 'That email address is not valid.';
 
   @override
+  String get filesConsentTitle => 'Before your first send';
+
+  @override
+  String get filesConsentIntro =>
+      'To send, Peteca has to handle what you share. Here\'s how:';
+
+  @override
+  String get filesConsentStored =>
+      'Your files and text are uploaded to Peteca\'s cloud storage (Google Cloud), encrypted in transit and at rest.';
+
+  @override
+  String get filesConsentDeleted =>
+      'They\'re deleted when the drop expires, or once it\'s opened if you pick burn after first open. You can delete them sooner in My drops.';
+
+  @override
+  String get filesConsentAccess =>
+      'Only someone with the code or link, or your own devices, can open them. Peteca doesn\'t use your content for anything else.';
+
+  @override
+  String get filesConsentRights =>
+      'Send only what you have the right to share.';
+
+  @override
+  String get filesConsentAgree => 'I agree';
+
+  @override
+  String get cookieTitle => 'Cookies and storage';
+
+  @override
+  String get cookieBody =>
+      'Peteca keeps what it needs on this browser to sign you in and stay secure. With your OK it also measures how the app is used (Google Analytics) and reports errors, to improve it. You can change this later in the account menu.';
+
+  @override
+  String get cookieAccept => 'Accept';
+
+  @override
+  String get cookieEssential => 'Essential only';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get errGoogleNoAccount =>
+      'There\'s no Peteca account for this Google account yet.';
+
+  @override
+  String get errGoogleOtherAccount =>
+      'Choose the Google account you signed in with.';
+
+  @override
+  String get errGoogleFailed =>
+      'Signing in with Google didn\'t work. Try again.';
+
+  @override
+  String get deleteConfirmWithGoogle => 'Confirm with Google';
+
+  @override
+  String get deleteGoogleHint =>
+      'To confirm it\'s you, sign in with Google again.';
+
+  @override
   String get errSignInDisabled =>
       'Email/password sign-in is disabled in the Firebase console.';
 
@@ -865,14 +1017,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errTtlTooLong => 'Expiry can be at most 7 days.';
 
   @override
-  String errFileTooLarge(String name, int mb) {
-    return '\"$name\" is larger than $mb MB.';
+  String errDropTooLarge(int mb) {
+    return 'A drop can be at most $mb MB.';
   }
 
   @override
-  String errTierFileTooLarge(String name, int mb) {
-    return '\"$name\" is over your plan\'s limit of $mb MB per file.';
+  String errTierDropTooLarge(int mb) {
+    return 'This drop is over your plan\'s limit of $mb MB per drop.';
   }
+
+  @override
+  String get errDropmailPremium => 'Dropmail is part of Premium.';
 
   @override
   String errTierQuota(int mb) {
@@ -909,13 +1064,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsLoadError =>
       'Could not load your account. Check your connection.';
-
-  @override
-  String get paywallTitle => 'Peteca Pro is coming soon';
-
-  @override
-  String get paywallBody =>
-      'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.';
 
   @override
   String get trayOpen => 'Open Peteca';
@@ -1063,17 +1211,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans => 'Plans';
 
   @override
-  String pricePerMonth(String price) {
-    return '$price / month';
+  String get premiumTitle => 'Peteca Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Bigger drops and your own Dropmail. Pay once, no subscription.';
+
+  @override
+  String get premiumFeatureDrops => 'Drops up to 80, 150 or 250 MB';
+
+  @override
+  String get premiumFeatureDropmail =>
+      'Dropmail: send to your own devices, even when they\'re off';
+
+  @override
+  String get premiumFeatureDaily => 'Up to 2 GB per day';
+
+  @override
+  String get premiumFeatureOnce =>
+      'Pay once with PIX or card. It doesn\'t renew by itself.';
+
+  @override
+  String get premiumFeatureOncePlay =>
+      'Pay once with Google Play. It doesn\'t renew by itself.';
+
+  @override
+  String get premiumSizeLabel => 'Drop size';
+
+  @override
+  String get premiumDurationLabel => 'For how long';
+
+  @override
+  String premiumMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
   }
 
   @override
-  String pricePerYear(String price) {
-    return '$price / year';
+  String get premiumYear => '1 year';
+
+  @override
+  String premiumPerMonth(String price) {
+    return '$price/month';
   }
 
   @override
-  String get paywallSoon => 'Payments are coming soon.';
+  String premiumSave(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String premiumPay(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String premiumActive(int mb, String date) {
+    return 'Premium $mb MB until $date';
+  }
+
+  @override
+  String get premiumExtend => 'Buying again adds the time to your plan.';
+
+  @override
+  String get premiumSandbox => 'Test mode: nothing is really charged.';
+
+  @override
+  String get premiumWaiting => 'Waiting for the payment to be confirmed…';
+
+  @override
+  String get premiumWaitingHint =>
+      'Finish paying on the page that opened. This updates by itself.';
+
+  @override
+  String get premiumCheckAgain => 'I\'ve paid, check again';
+
+  @override
+  String get premiumActivated => 'Premium is on. Enjoy!';
+
+  @override
+  String get premiumUnavailable =>
+      'Purchases aren\'t available on this device right now.';
+
+  @override
+  String get premiumTestersOnly => 'Test payments are only open to testers.';
+
+  @override
+  String get dropmailSubtitle =>
+      'Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.';
+
+  @override
+  String get dropmailEmpty => 'Nothing here yet';
+
+  @override
+  String get dropmailEmptyHint =>
+      'On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.';
+
+  @override
+  String get dropmailLockedTitle => 'Dropmail is part of Premium';
+
+  @override
+  String get dropmailLockedBody =>
+      'Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.';
+
+  @override
+  String get seePlans => 'See plans';
+
+  @override
+  String get sendToDropmail => 'To my Dropmail';
+
+  @override
+  String get sentToDropmail =>
+      'In your Dropmail. Your other devices get it when Peteca opens.';
+
+  @override
+  String dropmailFrom(String name, String when) {
+    return 'From $name · $when';
+  }
+
+  @override
+  String get dropmailNew => 'New';
+
+  @override
+  String get dropmailRemove => 'Remove from Dropmail';
+
+  @override
+  String get dropmailRemoved => 'Removed from all your devices.';
+
+  @override
+  String notifDropmailTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new in Dropmail',
+      one: 'New in Dropmail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifDropmailBody(String name) {
+    return 'From $name';
+  }
 
   @override
   String get checkoutOpened =>
@@ -1113,8 +1397,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqLimitsQ => 'What are the limits?';
 
   @override
-  String faqLimitsA(int fileMb, int dayMb) {
-    return 'On the free plan: up to $fileMb MB per file and $dayMb MB per day, 20 files per drop.';
+  String faqLimitsA(int dropMb, int dayMb) {
+    return 'On the free plan: up to $dropMb MB per drop and $dayMb MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.';
   }
 
   @override

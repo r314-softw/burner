@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Keep in sync with BurnerTheme.splashBackground and tool/generate_icons.py -->
-    <color name="burner_background">#201A17</color>
+    <!-- Keep in sync with BurnerTheme.brandInk and tool/generate_icons.py -->
+    <color name="burner_background">#000C12</color>
+    <color name="burner_icon_background">#000C12</color>
 </resources>

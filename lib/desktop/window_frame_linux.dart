@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../ui/locale_controller.dart';
+import '../ui/splash_screen.dart';
 import '../ui/theme.dart';
 
 Future<void> lockWindowSize(double width, double height) async {
@@ -126,7 +127,7 @@ class _TitleBar extends StatelessWidget {
     return SizedBox(
       height: _titleBarHeight,
       child: Material(
-        color: BurnerTheme.splashBackground,
+        color: c.background,
         child: Row(
           children: [
             Expanded(
@@ -138,8 +139,7 @@ class _TitleBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.md),
                   child: Row(
                     children: [
-                      const Icon(Icons.local_fire_department_rounded,
-                          size: 16, color: BurnerTheme.flameBottom),
+                      const PetecaMark(size: 16),
                       const SizedBox(width: Space.sm),
                       Text(l.appTitle,
                           style: t.labelLarge?.copyWith(color: c.textMuted)),

@@ -106,6 +106,30 @@ abstract class AppLocalizations {
   /// **'Peteca'**
   String get appTitle;
 
+  /// No description provided for @betaRibbon.
+  ///
+  /// In en, this message translates to:
+  /// **'BETA · Peteca is still in development. Things may change or break.'**
+  String get betaRibbon;
+
+  /// No description provided for @betaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'BETA · in development'**
+  String get betaShort;
+
+  /// No description provided for @closedBetaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peteca is in closed beta'**
+  String get closedBetaTitle;
+
+  /// No description provided for @closedBetaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re testing it with a small group before opening it to everyone. Come back soon!'**
+  String get closedBetaBody;
+
   /// No description provided for @navSend.
   ///
   /// In en, this message translates to:
@@ -117,6 +141,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Receive'**
   String get navReceive;
+
+  /// No description provided for @navDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail'**
+  String get navDropmail;
 
   /// No description provided for @navMyDrops.
   ///
@@ -136,6 +166,30 @@ abstract class AppLocalizations {
   /// **'Signed in as'**
   String get signedInAs;
 
+  /// No description provided for @tierDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev'**
+  String get tierDev;
+
+  /// No description provided for @tierFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get tierFree;
+
+  /// No description provided for @tierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tierPremium;
+
+  /// No description provided for @accountWithTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Account · {tier}'**
+  String accountWithTier(String tier);
+
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:
@@ -153,6 +207,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System default'**
   String get languageSystem;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
 
   /// No description provided for @cancel.
   ///
@@ -388,6 +466,66 @@ abstract class AppLocalizations {
   /// **'Already have an account? Sign in'**
   String get haveAccount;
 
+  /// No description provided for @tryWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Try without an account'**
+  String get tryWithoutAccount;
+
+  /// No description provided for @tryWithoutAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free send, no sign-up} other{{count} free sends, no sign-up}}'**
+  String tryWithoutAccountHint(int count);
+
+  /// No description provided for @trialBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Your free tries are used up} =1{Trial: 1 free send left} other{Trial: {count} free sends left}}'**
+  String trialBanner(int count);
+
+  /// No description provided for @trialAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying Peteca, no account'**
+  String get trialAccount;
+
+  /// No description provided for @trialLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the trial'**
+  String get trialLeave;
+
+  /// No description provided for @trialUsedUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free tries are used up'**
+  String get trialUsedUpTitle;
+
+  /// No description provided for @trialUsedUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.'**
+  String get trialUsedUpBody;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @errTrialNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Public links and Nearby need an account.'**
+  String get errTrialNeedsAccount;
+
+  /// No description provided for @premiumNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account to buy Premium.'**
+  String get premiumNeedsAccount;
+
   /// No description provided for @newHere.
   ///
   /// In en, this message translates to:
@@ -499,13 +637,13 @@ abstract class AppLocalizations {
   /// No description provided for @dropZoneHintMobile.
   ///
   /// In en, this message translates to:
-  /// **'Up to {mb} MB each · or Share → Peteca from any app'**
+  /// **'Up to {mb} MB per drop · or Share → Peteca from any app'**
   String dropZoneHintMobile(int mb);
 
   /// No description provided for @dropZoneHintDesktop.
   ///
   /// In en, this message translates to:
-  /// **'or browse · up to {mb} MB each'**
+  /// **'or browse · up to {mb} MB per drop'**
   String dropZoneHintDesktop(int mb);
 
   /// No description provided for @browseFiles.
@@ -1378,6 +1516,108 @@ abstract class AppLocalizations {
   /// **'That email address is not valid.'**
   String get errInvalidEmail;
 
+  /// No description provided for @filesConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before your first send'**
+  String get filesConsentTitle;
+
+  /// No description provided for @filesConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To send, Peteca has to handle what you share. Here\'s how:'**
+  String get filesConsentIntro;
+
+  /// No description provided for @filesConsentStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files and text are uploaded to Peteca\'s cloud storage (Google Cloud), encrypted in transit and at rest.'**
+  String get filesConsentStored;
+
+  /// No description provided for @filesConsentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re deleted when the drop expires, or once it\'s opened if you pick burn after first open. You can delete them sooner in My drops.'**
+  String get filesConsentDeleted;
+
+  /// No description provided for @filesConsentAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Only someone with the code or link, or your own devices, can open them. Peteca doesn\'t use your content for anything else.'**
+  String get filesConsentAccess;
+
+  /// No description provided for @filesConsentRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Send only what you have the right to share.'**
+  String get filesConsentRights;
+
+  /// No description provided for @filesConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get filesConsentAgree;
+
+  /// No description provided for @cookieTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies and storage'**
+  String get cookieTitle;
+
+  /// No description provided for @cookieBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Peteca keeps what it needs on this browser to sign you in and stay secure. With your OK it also measures how the app is used (Google Analytics) and reports errors, to improve it. You can change this later in the account menu.'**
+  String get cookieBody;
+
+  /// No description provided for @cookieAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get cookieAccept;
+
+  /// No description provided for @cookieEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential only'**
+  String get cookieEssential;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @errGoogleNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Peteca account for this Google account yet.'**
+  String get errGoogleNoAccount;
+
+  /// No description provided for @errGoogleOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the Google account you signed in with.'**
+  String get errGoogleOtherAccount;
+
+  /// No description provided for @errGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google didn\'t work. Try again.'**
+  String get errGoogleFailed;
+
+  /// No description provided for @deleteConfirmWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with Google'**
+  String get deleteConfirmWithGoogle;
+
+  /// No description provided for @deleteGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm it\'s you, sign in with Google again.'**
+  String get deleteGoogleHint;
+
   /// No description provided for @errSignInDisabled.
   ///
   /// In en, this message translates to:
@@ -1456,17 +1696,23 @@ abstract class AppLocalizations {
   /// **'Expiry can be at most 7 days.'**
   String get errTtlTooLong;
 
-  /// No description provided for @errFileTooLarge.
+  /// No description provided for @errDropTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is larger than {mb} MB.'**
-  String errFileTooLarge(String name, int mb);
+  /// **'A drop can be at most {mb} MB.'**
+  String errDropTooLarge(int mb);
 
-  /// No description provided for @errTierFileTooLarge.
+  /// No description provided for @errTierDropTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is over your plan\'s limit of {mb} MB per file.'**
-  String errTierFileTooLarge(String name, int mb);
+  /// **'This drop is over your plan\'s limit of {mb} MB per drop.'**
+  String errTierDropTooLarge(int mb);
+
+  /// No description provided for @errDropmailPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail is part of Premium.'**
+  String get errDropmailPremium;
 
   /// No description provided for @errTierQuota.
   ///
@@ -1527,18 +1773,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your account. Check your connection.'**
   String get termsLoadError;
-
-  /// No description provided for @paywallTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Peteca Pro is coming soon'**
-  String get paywallTitle;
-
-  /// No description provided for @paywallBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.'**
-  String get paywallBody;
 
   /// No description provided for @trayOpen.
   ///
@@ -1744,23 +1978,227 @@ abstract class AppLocalizations {
   /// **'Plans'**
   String get plans;
 
-  /// No description provided for @pricePerMonth.
+  /// No description provided for @premiumTitle.
   ///
   /// In en, this message translates to:
-  /// **'{price} / month'**
-  String pricePerMonth(String price);
+  /// **'Peteca Premium'**
+  String get premiumTitle;
 
-  /// No description provided for @pricePerYear.
+  /// No description provided for @premiumSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{price} / year'**
-  String pricePerYear(String price);
+  /// **'Bigger drops and your own Dropmail. Pay once, no subscription.'**
+  String get premiumSubtitle;
 
-  /// No description provided for @paywallSoon.
+  /// No description provided for @premiumFeatureDrops.
   ///
   /// In en, this message translates to:
-  /// **'Payments are coming soon.'**
-  String get paywallSoon;
+  /// **'Drops up to 80, 150 or 250 MB'**
+  String get premiumFeatureDrops;
+
+  /// No description provided for @premiumFeatureDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail: send to your own devices, even when they\'re off'**
+  String get premiumFeatureDropmail;
+
+  /// No description provided for @premiumFeatureDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2 GB per day'**
+  String get premiumFeatureDaily;
+
+  /// No description provided for @premiumFeatureOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once with PIX or card. It doesn\'t renew by itself.'**
+  String get premiumFeatureOnce;
+
+  /// No description provided for @premiumFeatureOncePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once with Google Play. It doesn\'t renew by itself.'**
+  String get premiumFeatureOncePlay;
+
+  /// No description provided for @premiumSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop size'**
+  String get premiumSizeLabel;
+
+  /// No description provided for @premiumDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get premiumDurationLabel;
+
+  /// No description provided for @premiumMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String premiumMonths(int count);
+
+  /// No description provided for @premiumYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get premiumYear;
+
+  /// No description provided for @premiumPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String premiumPerMonth(String price);
+
+  /// No description provided for @premiumSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String premiumSave(int percent);
+
+  /// No description provided for @premiumPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price}'**
+  String premiumPay(String price);
+
+  /// No description provided for @premiumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium {mb} MB until {date}'**
+  String premiumActive(int mb, String date);
+
+  /// No description provided for @premiumExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying again adds the time to your plan.'**
+  String get premiumExtend;
+
+  /// No description provided for @premiumSandbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode: nothing is really charged.'**
+  String get premiumSandbox;
+
+  /// No description provided for @premiumWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the payment to be confirmed…'**
+  String get premiumWaiting;
+
+  /// No description provided for @premiumWaitingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish paying on the page that opened. This updates by itself.'**
+  String get premiumWaitingHint;
+
+  /// No description provided for @premiumCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid, check again'**
+  String get premiumCheckAgain;
+
+  /// No description provided for @premiumActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is on. Enjoy!'**
+  String get premiumActivated;
+
+  /// No description provided for @premiumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases aren\'t available on this device right now.'**
+  String get premiumUnavailable;
+
+  /// No description provided for @premiumTestersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Test payments are only open to testers.'**
+  String get premiumTestersOnly;
+
+  /// No description provided for @dropmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.'**
+  String get dropmailSubtitle;
+
+  /// No description provided for @dropmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get dropmailEmpty;
+
+  /// No description provided for @dropmailEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.'**
+  String get dropmailEmptyHint;
+
+  /// No description provided for @dropmailLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail is part of Premium'**
+  String get dropmailLockedTitle;
+
+  /// No description provided for @dropmailLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.'**
+  String get dropmailLockedBody;
+
+  /// No description provided for @seePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get seePlans;
+
+  /// No description provided for @sendToDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'To my Dropmail'**
+  String get sendToDropmail;
+
+  /// No description provided for @sentToDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'In your Dropmail. Your other devices get it when Peteca opens.'**
+  String get sentToDropmail;
+
+  /// No description provided for @dropmailFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name} · {when}'**
+  String dropmailFrom(String name, String when);
+
+  /// No description provided for @dropmailNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get dropmailNew;
+
+  /// No description provided for @dropmailRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Dropmail'**
+  String get dropmailRemove;
+
+  /// No description provided for @dropmailRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from all your devices.'**
+  String get dropmailRemoved;
+
+  /// No description provided for @notifDropmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New in Dropmail} other{{count} new in Dropmail}}'**
+  String notifDropmailTitle(int count);
+
+  /// No description provided for @notifDropmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String notifDropmailBody(String name);
 
   /// No description provided for @checkoutOpened.
   ///
@@ -1831,8 +2269,8 @@ abstract class AppLocalizations {
   /// No description provided for @faqLimitsA.
   ///
   /// In en, this message translates to:
-  /// **'On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.'**
-  String faqLimitsA(int fileMb, int dayMb);
+  /// **'On the free plan: up to {dropMb} MB per drop and {dayMb} MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.'**
+  String faqLimitsA(int dropMb, int dayMb);
 
   /// No description provided for @faqDownloadsQ.
   ///

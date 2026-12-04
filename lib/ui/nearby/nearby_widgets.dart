@@ -53,13 +53,13 @@ class VerificationCode extends StatelessWidget {
                   height: tileSize * 1.2,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: BurnerColors.emberGradient,
+                    gradient: BurnerColors.of(context).secondaryGradient,
                     borderRadius: BorderRadius.circular(Radii.md),
                   ),
                   child: Text(
                     ch,
                     style: BurnerTheme.codeStyle(context, size: tileSize * 0.6)
-                        .copyWith(color: const Color(0xFF1C0F06), letterSpacing: 0),
+                        .copyWith(color: BurnerColors.of(context).onSecondary, letterSpacing: 0),
                   ),
                 ),
               ),

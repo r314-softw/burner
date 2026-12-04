@@ -57,7 +57,8 @@ class NearbyService {
           'deviceName': cleanDeviceName(deviceName),
           'platform': platform,
           'expiresAt': expiresAt,
-          // Lets the push function find this device's FCM token (Android).
+          // Names the install (one entry per device in Nearby lists), and
+          // lets the push function find its FCM token (Android).
           'deviceId': ?deviceId,
         },
         serverTimestamps: const ['createdAt'],

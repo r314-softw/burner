@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'auth/google_sign_in.dart';
 import 'config/firebase_config.dart';
 import 'desktop/window_frame.dart';
 import 'desktop/desktop_integration.dart';
@@ -12,6 +14,8 @@ import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
 import 'push/push_service.dart';
 import 'support/support_service.dart';
+import 'telemetry/telemetry.dart';
+import 'ui/cookie_banner.dart';
 import 'updates/update_controller.dart';
 import 'services/account_service.dart';
 import 'services/app_config_service.dart';
@@ -19,8 +23,11 @@ import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
+import 'ui/beta.dart';
 import 'ui/home_screen.dart';
+import 'ui/paywall_sheet.dart';
 import 'ui/locale_controller.dart';
+import 'ui/theme_controller.dart';
 import 'ui/maintenance_gate.dart';
 import 'ui/public_receive_screen.dart';
 import 'ui/services_scope.dart';
@@ -42,6 +49,7 @@ class BurnerApp extends StatefulWidget {
     required this.identity,
     this.desktop,
     this.localeController,
+    this.themeController,
     this.account,
     this.appConfig,
     this.nearbySettings,
@@ -50,6 +58,10 @@ class BurnerApp extends StatefulWidget {
     this.updates,
     this.support,
     this.push,
+    this.google,
+    this.premium,
+    this.initialCheckout,
+    this.webLocked = false,
   });
 
   final ShareIntake shareIntake;
@@ -62,6 +74,9 @@ class BurnerApp extends StatefulWidget {
 
   /// App language; a fresh one (system default) when null.
   final LocaleController? localeController;
+
+  /// Light / dark / system; a fresh one (system, then the saved choice) when null.
+  final ThemeController? themeController;
 
   /// Tier limits and terms of use; null skips both (tests).
   final AccountService? account;
@@ -84,6 +99,20 @@ class BurnerApp extends StatefulWidget {
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
 
+  /// "Continue with Google"; null hides it (off, or not set up here).
+  final GoogleSignInSource? google;
+
+  /// Peteca Premium purchases; null hides buying.
+  final Premium? premium;
+
+  /// The deployed website during the closed beta, opened without the access
+  /// key: only public links work, everything else shows [ClosedBetaPage].
+  final bool webLocked;
+
+  /// Order id from `?checkout=` (back from the AbacatePay page on the web):
+  /// Home opens the Premium sheet waiting for it.
+  final String? initialCheckout;
+
   final FirebaseConfig config;
   final AuthService auth;
   final DropService drops;
@@ -100,6 +129,7 @@ class BurnerApp extends StatefulWidget {
 class _BurnerAppState extends State<BurnerApp> {
   late String? _publicToken = widget.publicToken;
   late final LocaleController _locale = widget.localeController ?? (LocaleController()..load());
+  late final ThemeController _theme = widget.themeController ?? (ThemeController()..load());
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +143,7 @@ class _BurnerAppState extends State<BurnerApp> {
       radio: widget.radio,
       identity: widget.identity,
       localeController: _locale,
+      themeController: _theme,
       desktopIntegration: widget.desktop,
       account: widget.account,
       appConfig: widget.appConfig,
@@ -122,16 +153,23 @@ class _BurnerAppState extends State<BurnerApp> {
       updates: widget.updates,
       support: widget.support,
       push: widget.push,
+      google: widget.google,
+      premium: widget.premium,
       child: ListenableBuilder(
-        listenable: _locale,
+        listenable: Listenable.merge([_locale, _theme]),
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
           theme: BurnerTheme.light(),
           darkTheme: BurnerTheme.dark(),
+          themeMode: _theme.mode,
           locale: _locale.locale,
           builder: (context, child) => buildWindowFrame(
-            child!,
+            kIsWeb
+                ? BetaRibbon(
+                    child: CookieBanner(telemetry: Telemetry.instance, child: child!),
+                  )
+                : child!,
             enabled: widget.desktop?.customFrame ?? false,
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -145,6 +183,8 @@ class _BurnerAppState extends State<BurnerApp> {
                   token: _publicToken!,
                   onLeave: () => setState(() => _publicToken = null),
                 )
+              : widget.webLocked
+              ? const ClosedBetaPage()
               : ListenableBuilder(
                   listenable: auth,
                   builder: (context, _) {
@@ -161,6 +201,7 @@ class _BurnerAppState extends State<BurnerApp> {
                         child: HomeScreen(
                           key: ValueKey(auth.user!.uid),
                           initialCode: widget.initialCode,
+                          initialCheckout: widget.initialCheckout,
                         ),
                       );
                     }

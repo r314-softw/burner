@@ -4,6 +4,9 @@
 //
 //   flutter test tool/screenshots
 //
+// SHOTS_BRIGHTNESS=light renders the light theme instead, and SHOTS_OUT
+// writes somewhere else (e.g. a scratch folder for a quick look).
+//
 // Not part of the normal `flutter test` run (it lives outside test/).
 
 // ignore_for_file: invalid_use_of_visible_for_testing_member, use_build_context_synchronously
@@ -13,7 +16,8 @@ import 'dart:ui' as ui;
 
 import 'package:burner/app.dart';
 import 'package:burner/billing/plans_config.dart';
-import 'package:burner/billing/payment_gateway.dart';
+import 'package:burner/billing/premium_catalog.dart';
+import 'package:burner/billing/premium_store.dart';
 import 'package:burner/config/firebase_config.dart';
 import 'package:burner/models/drop.dart';
 import 'package:burner/nearby/device_identity.dart';
@@ -51,23 +55,25 @@ const config = FirebaseConfig(
   storageBucket: 'b',
   webUrl: 'https://peteca.app',
 );
-const outDir = 'assets/screencapture';
+final outDir = Platform.environment['SHOTS_OUT'] ?? 'assets/screencapture';
+final brightness = Platform.environment['SHOTS_BRIGHTNESS'] == 'light'
+    ? Brightness.light
+    : Brightness.dark;
 final _shotKey = GlobalKey();
 
 /// Logical sizes: a laptop window and a mid-size phone.
 const sizes = {'desktop': Size(1280, 800), 'mobile': Size(390, 844)};
 
-const plans = PlansConfig(
-  currency: 'BRL',
-  freeName: 'Free',
-  paidName: 'Peteca Plus',
-  paidFeatures: ['Files up to 2 GB', 'No daily sending limit', 'Priority support'],
-  prices: [
-    PriceOption(interval: BillingInterval.month, cents: 990, checkoutUrl: 'https://example.com/m'),
-    PriceOption(interval: BillingInterval.year, cents: 9900, checkoutUrl: 'https://example.com/y'),
-  ],
-  paymentProvider: 'abacatepay',
-);
+const plans = PlansConfig(env: PaymentEnv.production);
+
+/// Shows the sheet without opening a real checkout.
+class _ScreenshotStore extends PremiumStore {
+  @override
+  bool get usesPlay => false;
+
+  @override
+  Future<String> buy(PremiumPlan plan) async => 'screenshot0001';
+}
 
 /// A signed-in account on [fb] with its services.
 class Account {
@@ -91,8 +97,12 @@ class Account {
   late final nearby = NearbyService(auth: auth, firestore: firestore);
 }
 
+/// The photo is a real (small) picture so Send shows its thumbnail; the
+/// rest is filler of the stated size.
 XFile sample(String name, int kb, String type) => XFile.fromData(
-      Uint8List(kb * 1024),
+      name == 'beach-trip.jpg'
+          ? File('tool/screenshots/beach-trip.jpg').readAsBytesSync()
+          : Uint8List(kb * 1024),
       name: name,
       path: '/tmp/$name',
       mimeType: type,
@@ -119,7 +129,8 @@ class Scene {
 
   Future<void> async(Future<void> Function() f) async => tester.runAsync(f);
 
-  /// Ana has accepted the terms and has a few drops in her history.
+  /// Ana has accepted the terms (and how files are handled) and has a few
+  /// drops in her history.
   Future<void> seed({bool withHistory = true}) async {
     await async(() async {
       await ana.auth.restore();
@@ -128,6 +139,8 @@ class Scene {
       await bo.auth.signIn(bo.email, 'secret1');
       await ana.account.acceptTerms();
       await bo.account.acceptTerms();
+      await ana.account.acceptFilesConsent();
+      await bo.account.acceptFilesConsent();
       if (withHistory) {
         await ana.drops.create(DropRequest(
           files: sampleFiles.take(2).toList(),
@@ -165,6 +178,11 @@ class Scene {
         account: ana.account,
         appConfig: AppConfigService(FirestoreClient.anonymous(config, client: ana.client)),
         nearbySettings: NearbySettings(stayVisible: false),
+        premium: Premium(
+          store: _ScreenshotStore(),
+          orders: OrderStatusReader(ana.firestore),
+          plans: plans,
+        ),
         support: SupportService(
           auth: ana.auth,
           firestore: ana.firestore,
@@ -251,7 +269,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = entry.value * 2;
       tester.view.devicePixelRatio = 2;
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       // Desktop shots as the Ubuntu app, phone shots as Android.
@@ -359,7 +377,9 @@ void main() {
       testWidgets('account menu', (tester) async {
         final s = await start(tester);
         await s.pumpApp();
-        await s.tap(find.byTooltip('Account'));
+        await s.tap(find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').startsWith('Account'),
+        ));
         await s.shot('$form-10-account-menu');
         await s.close();
       });
@@ -381,7 +401,7 @@ void main() {
       testWidgets('plans', (tester) async {
         final s = await start(tester);
         await s.pumpApp();
-        showPaywall(s.home, config: plans, gateway: gatewayFor(plans));
+        showPaywall(s.home);
         await s.settle(20);
         await s.shot('$form-13-plans');
         await s.close();

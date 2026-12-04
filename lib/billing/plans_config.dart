@@ -1,110 +1,72 @@
-/// Plans and prices, set at build time from `config/plans.env.json`
-/// (`--dart-define-from-file=config/plans.env.json`). Change the file and
-/// rebuild: every platform gets the same prices. Nothing here is secret.
+/// Build-time payment settings from `config/plans.env.json`
+/// (`--dart-define-from-file=config/plans.env.json`). Nothing here is secret:
+/// the AbacatePay keys live in the payment functions' Secret Manager.
 ///
-/// The limits themselves stay in `TierPolicy` (and `storage.rules`); this file
-/// only says what the paid plan is called, what it costs and where to pay.
+/// What can be bought and for how much is [PremiumCatalog]; this file only
+/// says which payment environment and which Android store a build uses.
 library;
 
-enum BillingInterval { month, year }
+/// Which AbacatePay key the functions charge with. `sandbox` builds can
+/// only be paid by testers (billing/settings.sandboxTesters or dev tier),
+/// with AbacatePay's test cards and simulated PIX.
+enum PaymentEnv {
+  sandbox,
+  production;
 
-/// One way to buy the paid plan (monthly or yearly).
-class PriceOption {
-  const PriceOption({
-    required this.interval,
-    required this.cents,
-    required this.checkoutUrl,
-  });
+  static PaymentEnv parse(String? value) =>
+      value?.trim().toLowerCase() == 'production' ? production : sandbox;
+}
 
-  final BillingInterval interval;
+/// How Android builds take payments: Google Play Billing (required for
+/// Play Store builds) or the AbacatePay web checkout (sideloaded builds,
+/// e.g. ApkDrop, where Play isn't involved).
+enum AndroidBilling {
+  play,
+  abacatepay;
 
-  /// Price in the smallest unit of [PlansConfig.currency] (1990 = 19.90).
-  final int cents;
-
-  /// Hosted checkout page of the payment gateway; empty = not on sale yet.
-  final String checkoutUrl;
-
-  double get amount => cents / 100;
-  bool get purchasable => checkoutUrl.isNotEmpty;
+  static AndroidBilling parse(String? value) =>
+      value?.trim().toLowerCase() == 'abacatepay' ? abacatepay : play;
 }
 
 class PlansConfig {
   const PlansConfig({
-    required this.currency,
-    required this.freeName,
-    required this.paidName,
-    required this.paidFeatures,
-    required this.prices,
-    required this.paymentProvider,
+    this.currency = 'BRL',
+    this.env = PaymentEnv.sandbox,
+    this.androidBilling = AndroidBilling.play,
+    this.functionsRegion = 'southamerica-east1',
   });
 
-  /// ISO 4217 code (`BRL`, `USD`).
+  /// ISO 4217 code of the catalog prices.
   final String currency;
-  final String freeName;
-  final String paidName;
-  final List<String> paidFeatures;
+  final PaymentEnv env;
+  final AndroidBilling androidBilling;
 
-  /// Options with a price above zero, monthly first.
-  final List<PriceOption> prices;
-
-  /// Which [PaymentGateway] to use, e.g. `abacatepay`.
-  final String paymentProvider;
-
-  /// The paid plan has a price (it may still be "coming soon" without a
-  /// checkout URL).
-  bool get hasPaidPlan => prices.isNotEmpty;
-
-  /// At least one option can actually be bought.
-  bool get onSale => prices.any((p) => p.purchasable);
+  /// Region of the payment functions (functions/billing.js).
+  final String functionsRegion;
 
   static const _currency = String.fromEnvironment('PETECA_CURRENCY', defaultValue: 'BRL');
-  static const _freeName = String.fromEnvironment('PETECA_PLAN_FREE_NAME', defaultValue: 'Free');
-  static const _paidName = String.fromEnvironment('PETECA_PLAN_PAID_NAME', defaultValue: 'Peteca Pro');
-  static const _features = String.fromEnvironment('PETECA_PLAN_PAID_FEATURES');
-  static const _month = String.fromEnvironment('PETECA_PLAN_PAID_PRICE_MONTH_CENTS', defaultValue: '0');
-  static const _year = String.fromEnvironment('PETECA_PLAN_PAID_PRICE_YEAR_CENTS', defaultValue: '0');
-  static const _provider = String.fromEnvironment('PETECA_PAYMENT_PROVIDER', defaultValue: 'abacatepay');
-  static const _urlMonth = String.fromEnvironment('PETECA_CHECKOUT_URL_MONTH');
-  static const _urlYear = String.fromEnvironment('PETECA_CHECKOUT_URL_YEAR');
+  static const _env = String.fromEnvironment('PETECA_PAYMENT_ENV', defaultValue: 'sandbox');
+  static const _android = String.fromEnvironment('PETECA_ANDROID_BILLING', defaultValue: 'play');
+  static const _region = String.fromEnvironment(
+    'PETECA_FUNCTIONS_REGION',
+    defaultValue: 'southamerica-east1',
+  );
 
   /// The values this build was made with.
   static final PlansConfig fromEnvironment = parse({
     'PETECA_CURRENCY': _currency,
-    'PETECA_PLAN_FREE_NAME': _freeName,
-    'PETECA_PLAN_PAID_NAME': _paidName,
-    'PETECA_PLAN_PAID_FEATURES': _features,
-    'PETECA_PLAN_PAID_PRICE_MONTH_CENTS': _month,
-    'PETECA_PLAN_PAID_PRICE_YEAR_CENTS': _year,
-    'PETECA_PAYMENT_PROVIDER': _provider,
-    'PETECA_CHECKOUT_URL_MONTH': _urlMonth,
-    'PETECA_CHECKOUT_URL_YEAR': _urlYear,
+    'PETECA_PAYMENT_ENV': _env,
+    'PETECA_ANDROID_BILLING': _android,
+    'PETECA_FUNCTIONS_REGION': _region,
   });
 
   /// Builds a config from the same keys as `config/plans.env.json`.
-  static PlansConfig parse(Map<String, String> env) {
-    int cents(String key) => int.tryParse((env[key] ?? '').trim()) ?? 0;
-    final options = [
-      (BillingInterval.month, 'PETECA_PLAN_PAID_PRICE_MONTH_CENTS', 'PETECA_CHECKOUT_URL_MONTH'),
-      (BillingInterval.year, 'PETECA_PLAN_PAID_PRICE_YEAR_CENTS', 'PETECA_CHECKOUT_URL_YEAR'),
-    ];
-    return PlansConfig(
-      currency: (env['PETECA_CURRENCY'] ?? 'BRL').trim().toUpperCase(),
-      freeName: env['PETECA_PLAN_FREE_NAME'] ?? 'Free',
-      paidName: env['PETECA_PLAN_PAID_NAME'] ?? 'Peteca Pro',
-      paidFeatures: [
-        for (final f in (env['PETECA_PLAN_PAID_FEATURES'] ?? '').split('|'))
-          if (f.trim().isNotEmpty) f.trim(),
-      ],
-      prices: [
-        for (final (interval, priceKey, urlKey) in options)
-          if (cents(priceKey) > 0)
-            PriceOption(
-              interval: interval,
-              cents: cents(priceKey),
-              checkoutUrl: (env[urlKey] ?? '').trim(),
-            ),
-      ],
-      paymentProvider: (env['PETECA_PAYMENT_PROVIDER'] ?? '').trim().toLowerCase(),
-    );
-  }
+  static PlansConfig parse(Map<String, String> env) => PlansConfig(
+        currency: (env['PETECA_CURRENCY'] ?? 'BRL').trim().toUpperCase(),
+        env: PaymentEnv.parse(env['PETECA_PAYMENT_ENV']),
+        androidBilling: AndroidBilling.parse(env['PETECA_ANDROID_BILLING']),
+        functionsRegion: (env['PETECA_FUNCTIONS_REGION'] ?? '').trim().isEmpty
+            ? 'southamerica-east1'
+            : env['PETECA_FUNCTIONS_REGION']!.trim(),
+      );
 }

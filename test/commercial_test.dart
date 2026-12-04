@@ -77,11 +77,62 @@ void main() {
       expect(Tier.parse('nonsense'), Tier.clientFree);
     });
 
-    test('free users cannot send a file over their size limit', () async {
-      final e = await failure(DropRequest(files: [file('big.bin', 26 * mb)]));
-      expect(e.problem, DropProblem.tierFileTooLarge);
+    test('free users cannot send a drop over their size limit', () async {
+      // Two files under the limit each, over it together.
+      final e = await failure(DropRequest(
+        files: [file('a.bin', 13 * mb), file('b.bin', 13 * mb)],
+      ));
+      expect(e.problem, DropProblem.tierDropTooLarge);
       expect(e.problem.isTierLimit, isTrue);
       expect(e.limitBytes, 25 * mb);
+    });
+
+    void setPremium(int planMb, DateTime? until) {
+      fake.docs['users/u1'] = {
+        'tier': {'stringValue': 'clientPaid'},
+        'planMb': {'integerValue': '$planMb'},
+        if (until != null) 'planUntil': {'timestampValue': until.toUtc().toIso8601String()},
+      };
+    }
+
+    test('Premium raises the drop size until the plan ends', () async {
+      setPremium(80, now.add(const Duration(days: 90)));
+      final drop = await drops.create(DropRequest(
+        files: [file('a.bin', 40 * mb), file('b.bin', 39 * mb)],
+      ));
+      expect(drop.files, hasLength(2));
+      final profile = await account.load(refresh: true);
+      expect(profile.premiumAt(now), isTrue);
+      expect(profile.policyAt(now).maxDropMb, 80);
+      expect(profile.policyAt(now).dropmail, isTrue);
+
+      final e = await failure(DropRequest(files: [file('c.bin', 81 * mb)]));
+      expect(e.problem, DropProblem.tierDropTooLarge);
+      expect(e.limitBytes, 80 * mb);
+    });
+
+    test('an expired plan is the free tier again', () async {
+      setPremium(250, now.subtract(const Duration(minutes: 1)));
+      final profile = await account.load(refresh: true);
+      expect(profile.tierAt(now), Tier.clientFree);
+      expect(profile.policyAt(now).maxDropMb, 25);
+      expect(profile.policyAt(now).dropmail, isFalse);
+      final e = await failure(DropRequest(files: [file('big.bin', 26 * mb)]));
+      expect(e.problem, DropProblem.tierDropTooLarge);
+    });
+
+    test('a paid tier set by hand without an end date never ends', () async {
+      setTier('clientPaid');
+      final profile = await account.load(refresh: true);
+      expect(profile.premiumAt(now.add(const Duration(days: 3650))), isTrue);
+      expect(profile.policyAt(now).maxDropMb, TierPolicy.defaultPlanMb);
+    });
+
+    test('no plan sends more than the hard cap', () async {
+      setTier('dev');
+      final e = await failure(DropRequest(files: [file('huge.bin', 251 * mb)]));
+      expect(e.problem, DropProblem.dropTooLarge);
+      expect(e.problem.isTierLimit, isFalse);
     });
 
     test('dev users are not limited by tier', () async {

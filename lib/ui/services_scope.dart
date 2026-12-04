@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 
+import '../auth/google_sign_in.dart';
 import '../config/firebase_config.dart';
 import '../desktop/desktop_integration.dart';
+import 'paywall_sheet.dart';
 import '../desktop/desktop_integration_stub.dart';
 import '../models/drop.dart';
 import '../services/account_service.dart';
@@ -19,6 +21,7 @@ import '../push/push_service.dart';
 import '../support/support_service.dart';
 import '../updates/update_controller.dart';
 import 'locale_controller.dart';
+import 'theme_controller.dart';
 
 /// Makes the app services available to the widget tree.
 class ServicesScope extends InheritedWidget {
@@ -32,6 +35,7 @@ class ServicesScope extends InheritedWidget {
     required this.radio,
     required this.identity,
     this.localeController,
+    this.themeController,
     this.desktopIntegration,
     this.account,
     this.appConfig,
@@ -41,6 +45,8 @@ class ServicesScope extends InheritedWidget {
     this.updates,
     this.support,
     this.push,
+    this.google,
+    this.premium,
     required super.child,
   });
 
@@ -77,11 +83,20 @@ class ServicesScope extends InheritedWidget {
   /// Support tickets; null hides them (tests).
   final SupportService? support;
 
+  /// Peteca Premium purchases; null hides buying (tests, no paywall).
+  final Premium? premium;
+
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
 
+  /// Google ID tokens for sign-in; null when Google sign-in is off here.
+  final GoogleSignInSource? google;
+
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
+
+  /// Light / dark / system.
+  final ThemeController? themeController;
 
   /// Ubuntu top-bar icon and window handling; a no-op elsewhere.
   final DesktopIntegration? desktopIntegration;
@@ -142,6 +157,7 @@ class ServicesScope extends InheritedWidget {
       radio != oldWidget.radio ||
       identity != oldWidget.identity ||
       localeController != oldWidget.localeController ||
+      themeController != oldWidget.themeController ||
       desktopIntegration != oldWidget.desktopIntegration ||
       account != oldWidget.account ||
       nearbySettings != oldWidget.nearbySettings ||
@@ -150,5 +166,7 @@ class ServicesScope extends InheritedWidget {
       updates != oldWidget.updates ||
       support != oldWidget.support ||
       push != oldWidget.push ||
+      google != oldWidget.google ||
+      premium != oldWidget.premium ||
       appConfig != oldWidget.appConfig;
 }

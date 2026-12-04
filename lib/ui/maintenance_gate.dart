@@ -94,7 +94,7 @@ class MaintenanceScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const BurnerFlame(size: 72),
+                const PetecaMark(size: 72),
                 const SizedBox(height: Space.lg),
                 Text(
                   l.maintenanceTitle,

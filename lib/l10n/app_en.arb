@@ -1,14 +1,34 @@
 {
   "@@locale": "en",
   "appTitle": "Peteca",
+  "betaRibbon": "BETA · Peteca is still in development. Things may change or break.",
+  "betaShort": "BETA · in development",
+  "closedBetaTitle": "Peteca is in closed beta",
+  "closedBetaBody": "We're testing it with a small group before opening it to everyone. Come back soon!",
   "navSend": "Send",
   "navReceive": "Receive",
+  "navDropmail": "Dropmail",
   "navMyDrops": "My drops",
   "account": "Account",
   "signedInAs": "Signed in as",
+  "tierDev": "Dev",
+  "tierFree": "Free",
+  "tierPremium": "Premium",
+  "accountWithTier": "Account · {tier}",
+  "@accountWithTier": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
   "signOut": "Sign out",
   "language": "Language",
   "languageSystem": "System default",
+  "theme": "Appearance",
+  "themeSystem": "System default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
   "cancel": "Cancel",
   "close": "Close",
   "delete": "Delete",
@@ -100,6 +120,30 @@
   "signIn": "Sign in",
   "createAccount": "Create account",
   "haveAccount": "Already have an account? Sign in",
+  "tryWithoutAccount": "Try without an account",
+  "tryWithoutAccountHint": "{count, plural, =1{1 free send, no sign-up} other{{count} free sends, no sign-up}}",
+  "@tryWithoutAccountHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialBanner": "{count, plural, =0{Your free tries are used up} =1{Trial: 1 free send left} other{Trial: {count} free sends left}}",
+  "@trialBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialAccount": "Trying Peteca, no account",
+  "trialLeave": "Leave the trial",
+  "trialUsedUpTitle": "Your free tries are used up",
+  "trialUsedUpBody": "Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.",
+  "notNow": "Not now",
+  "errTrialNeedsAccount": "Public links and Nearby need an account.",
+  "premiumNeedsAccount": "Create an account to buy Premium.",
   "newHere": "New here? Create an account",
   "resetEnterEmail": "Enter your email first, then tap \"Forgot password?\".",
   "resetSent": "Password reset email sent to {email}",
@@ -125,7 +169,7 @@
   "dropZoneRelease": "Release to add",
   "dropZoneMobile": "Choose files to send",
   "dropZoneDesktop": "Drag files here",
-  "dropZoneHintMobile": "Up to {mb} MB each · or Share → Peteca from any app",
+  "dropZoneHintMobile": "Up to {mb} MB per drop · or Share → Peteca from any app",
   "@dropZoneHintMobile": {
     "placeholders": {
       "mb": {
@@ -133,7 +177,7 @@
       }
     }
   },
-  "dropZoneHintDesktop": "or browse · up to {mb} MB each",
+  "dropZoneHintDesktop": "or browse · up to {mb} MB per drop",
   "@dropZoneHintDesktop": {
     "placeholders": {
       "mb": {
@@ -519,6 +563,23 @@
   "errWrongCredentials": "Wrong email or password.",
   "errEmailExists": "An account with this email already exists.",
   "errInvalidEmail": "That email address is not valid.",
+  "filesConsentTitle": "Before your first send",
+  "filesConsentIntro": "To send, Peteca has to handle what you share. Here's how:",
+  "filesConsentStored": "Your files and text are uploaded to Peteca's cloud storage (Google Cloud), encrypted in transit and at rest.",
+  "filesConsentDeleted": "They're deleted when the drop expires, or once it's opened if you pick burn after first open. You can delete them sooner in My drops.",
+  "filesConsentAccess": "Only someone with the code or link, or your own devices, can open them. Peteca doesn't use your content for anything else.",
+  "filesConsentRights": "Send only what you have the right to share.",
+  "filesConsentAgree": "I agree",
+  "cookieTitle": "Cookies and storage",
+  "cookieBody": "Peteca keeps what it needs on this browser to sign you in and stay secure. With your OK it also measures how the app is used (Google Analytics) and reports errors, to improve it. You can change this later in the account menu.",
+  "cookieAccept": "Accept",
+  "cookieEssential": "Essential only",
+  "continueWithGoogle": "Continue with Google",
+  "errGoogleNoAccount": "There's no Peteca account for this Google account yet.",
+  "errGoogleOtherAccount": "Choose the Google account you signed in with.",
+  "errGoogleFailed": "Signing in with Google didn't work. Try again.",
+  "deleteConfirmWithGoogle": "Confirm with Google",
+  "deleteGoogleHint": "To confirm it's you, sign in with Google again.",
   "errSignInDisabled": "Email/password sign-in is disabled in the Firebase console.",
   "errTooManyAttempts": "Too many attempts. Try again later.",
   "errBotCheck": "We couldn't confirm you're not a bot. Try again.",
@@ -546,28 +607,23 @@
     }
   },
   "errTtlTooLong": "Expiry can be at most 7 days.",
-  "errFileTooLarge": "\"{name}\" is larger than {mb} MB.",
-  "@errFileTooLarge": {
+  "errDropTooLarge": "A drop can be at most {mb} MB.",
+  "@errDropTooLarge": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "mb": {
         "type": "int"
       }
     }
   },
-  "errTierFileTooLarge": "\"{name}\" is over your plan's limit of {mb} MB per file.",
-  "@errTierFileTooLarge": {
+  "errTierDropTooLarge": "This drop is over your plan's limit of {mb} MB per drop.",
+  "@errTierDropTooLarge": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "mb": {
         "type": "int"
       }
     }
   },
+  "errDropmailPremium": "Dropmail is part of Premium.",
   "errTierQuota": "You have reached your sending limit ({mb} MB per day). Try again later.",
   "@errTierQuota": {
     "placeholders": {
@@ -585,8 +641,6 @@
   "termsAccept": "I accept",
   "termsDecline": "Decline and sign out",
   "termsLoadError": "Could not load your account. Check your connection.",
-  "paywallTitle": "Peteca Pro is coming soon",
-  "paywallBody": "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
   "trayOpen": "Open Peteca",
   "traySendFiles": "Send files…",
   "trayReceive": "Receive a code",
@@ -708,23 +762,105 @@
   "shareDiagnostics": "Share usage and crash reports",
   "checkForUpdates": "Check for updates",
   "plans": "Plans",
-  "pricePerMonth": "{price} / month",
-  "@pricePerMonth": {
+  "premiumTitle": "Peteca Premium",
+  "premiumSubtitle": "Bigger drops and your own Dropmail. Pay once, no subscription.",
+  "premiumFeatureDrops": "Drops up to 80, 150 or 250 MB",
+  "premiumFeatureDropmail": "Dropmail: send to your own devices, even when they're off",
+  "premiumFeatureDaily": "Up to 2 GB per day",
+  "premiumFeatureOnce": "Pay once with PIX or card. It doesn't renew by itself.",
+  "premiumFeatureOncePlay": "Pay once with Google Play. It doesn't renew by itself.",
+  "premiumSizeLabel": "Drop size",
+  "premiumDurationLabel": "For how long",
+  "premiumMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@premiumMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumYear": "1 year",
+  "premiumPerMonth": "{price}/month",
+  "@premiumPerMonth": {
     "placeholders": {
       "price": {
         "type": "String"
       }
     }
   },
-  "pricePerYear": "{price} / year",
-  "@pricePerYear": {
+  "premiumSave": "Save {percent}%",
+  "@premiumSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPay": "Pay {price}",
+  "@premiumPay": {
     "placeholders": {
       "price": {
         "type": "String"
       }
     }
   },
-  "paywallSoon": "Payments are coming soon.",
+  "premiumActive": "Premium {mb} MB until {date}",
+  "@premiumActive": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumExtend": "Buying again adds the time to your plan.",
+  "premiumSandbox": "Test mode: nothing is really charged.",
+  "premiumWaiting": "Waiting for the payment to be confirmed…",
+  "premiumWaitingHint": "Finish paying on the page that opened. This updates by itself.",
+  "premiumCheckAgain": "I've paid, check again",
+  "premiumActivated": "Premium is on. Enjoy!",
+  "premiumUnavailable": "Purchases aren't available on this device right now.",
+  "premiumTestersOnly": "Test payments are only open to testers.",
+  "dropmailSubtitle": "Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.",
+  "dropmailEmpty": "Nothing here yet",
+  "dropmailEmptyHint": "On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.",
+  "dropmailLockedTitle": "Dropmail is part of Premium",
+  "dropmailLockedBody": "Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.",
+  "seePlans": "See plans",
+  "sendToDropmail": "To my Dropmail",
+  "sentToDropmail": "In your Dropmail. Your other devices get it when Peteca opens.",
+  "dropmailFrom": "From {name} · {when}",
+  "@dropmailFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "dropmailNew": "New",
+  "dropmailRemove": "Remove from Dropmail",
+  "dropmailRemoved": "Removed from all your devices.",
+  "notifDropmailTitle": "{count, plural, =1{New in Dropmail} other{{count} new in Dropmail}}",
+  "@notifDropmailTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifDropmailBody": "From {name}",
+  "@notifDropmailBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
   "checkoutFailed": "Could not open the payment page.",
   "help": "Help & support",
@@ -736,10 +872,10 @@
   "faqNearbyQ": "Why can't I see my other device nearby?",
   "faqNearbyA": "Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.",
   "faqLimitsQ": "What are the limits?",
-  "faqLimitsA": "On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.",
+  "faqLimitsA": "On the free plan: up to {dropMb} MB per drop and {dayMb} MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.",
   "@faqLimitsA": {
     "placeholders": {
-      "fileMb": {
+      "dropMb": {
         "type": "int"
       },
       "dayMb": {

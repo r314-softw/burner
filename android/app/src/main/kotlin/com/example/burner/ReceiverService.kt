@@ -68,7 +68,7 @@ class ReceiverService : Service() {
             )
             return NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_peteca)
-                .setColor(0xFFE8590C.toInt()) // BurnerTheme.seed
+                .setColor(0xFF0A5A80.toInt()) // BurnerTheme.brandBlue (readable on light and dark shades)
                 .setContentTitle(title)
                 .setContentText(text)
                 .setOngoing(true)

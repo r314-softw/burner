@@ -6,6 +6,84 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-04
+
+### Added
+- **Create an account:** new people can sign up from the sign-in screen.
+- **Continue with Google:** sign in or sign up with your Google account.
+  An existing Peteca account with the same email becomes that account.
+
+## [1.16.0] - 2026-12-04
+
+### Added
+- **Your plan on your avatar:** a small Free, Premium or Dev tag on the
+  account button, and next to your email in the account menu.
+
+## [1.15.0] - 2026-12-04
+
+### Added
+- **Previews on Send:** pictures you pick show a thumbnail, and every file
+  shows its type (PDF, MP4…) next to its size.
+- **Before your first send**, Peteca explains how your files and text are
+  stored, who can open them and when they're deleted, and asks you to agree
+  (once per account).
+- **Web:** a cookie banner. Usage measurement and error reports start only
+  if you accept; "Essential only" keeps just what's needed to sign in.
+
+### Changed
+- **A livelier loading screen:** the shuttlecock sways while Peteca starts,
+  and the website's loading page matches the app's.
+
+### Fixed
+- **Nearby:** your devices no longer show up several times in the send
+  list (one entry per device, even after it renewed its visibility or the
+  app was closed abruptly).
+
+## [1.14.0] - 2026-12-04
+
+### Added
+- **Light or dark, your choice:** account menu → Appearance picks Light,
+  Dark or the system setting. It's remembered on each device.
+
+## [1.13.0] - 2026-12-04
+
+### Added
+- **Web:** a "BETA · in development" strip across the top, and the website
+  is a closed beta for now: visitors see a "closed beta" page unless they
+  were given the access link. Public share links still open.
+
+### Changed
+- **New look:** a new outline shuttlecock icon and a calmer, single-colour
+  palette, deep ink in dark mode and pale mist in light mode, on every
+  platform (app icons, splash, tray and notifications).
+
+### Fixed
+- In light mode, the sign-in screen, the closed-beta page and the desktop
+  layout no longer show dark text on a dark background.
+
+## [1.12.0] - 2026-12-04
+
+### Added
+- **Drafts are kept:** what you type on Send, the options you picked and
+  (on Ubuntu and Android) the files you chose are still there after you
+  leave the app or reload the page. They're kept only on this device, per
+  account, and cleared once sent.
+- **Ready for Peteca Premium** (not on sale yet): pay once (PIX or card, or
+  Google Play on Android) for 3, 6 or 12 months of bigger drops, 80, 150 or
+  250 MB at a time, plus up to 2 GB a day. It won't renew by itself.
+- **Dropmail** (comes with Premium): send files and notes to your own
+  devices instead of making a code. Every device signed in to your account
+  gets them, even one that was off, for up to 7 days.
+- **Ready for trying Peteca without an account** (not switched on yet):
+  three free sends before signing up, keeping what you sent.
+
+### Changed
+- **Limits are per drop:** the free plan sends up to 25 MB per drop (all
+  files together) and 100 MB a day; before, the limit was 25 MB per file.
+- **New look:** Peteca has a new icon, a shuttlecock ("peteca"), on every
+  platform. The app follows it: gold buttons and highlights, teal for
+  Nearby, and warm olive-tinted backgrounds in dark and light mode.
+
 ## [1.11.1] - 2026-12-04
 
 ### Changed

@@ -15,7 +15,7 @@ import 'nearby_widgets.dart';
 Future<bool> showNearbySendSheet(
   BuildContext context,
   DropRequest request, {
-  String? Function()? ownBeaconId,
+  Set<String> Function()? ownBeaconIds,
 }) async {
   final s = ServicesScope.of(context);
   final l = context.l10n;
@@ -25,7 +25,7 @@ Future<bool> showNearbySendSheet(
     drops: s.drops,
     identity: s.identity,
     describe: (e) => describeError(e, l),
-    ownBeaconId: ownBeaconId,
+    ownBeaconIds: ownBeaconIds,
   );
   final delivered = await showModalBottomSheet<bool>(
     context: context,
@@ -177,8 +177,8 @@ class _Scanning extends StatelessWidget {
             child: Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.emberGradient),
-              child: const Icon(Icons.bluetooth_searching_rounded, color: Color(0xFF1C0F06), size: 28),
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.of(context).secondaryGradient),
+              child: Icon(Icons.bluetooth_searching_rounded, color: BurnerColors.of(context).onSecondary, size: 28),
             ),
           ),
         ),

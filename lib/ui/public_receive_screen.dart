@@ -137,7 +137,7 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const BurnerFlame(size: 26),
+            const PetecaMark(size: 26),
             const SizedBox(width: Space.sm),
             Text(context.l10n.appTitle, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           ],
