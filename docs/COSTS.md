@@ -13,6 +13,8 @@ region in the console for exact numbers.
 | Beacon renewal | while "Stay visible" is on, a new beacon every ~9 minutes (1 write + 1 delete) | ~4,800 writes + 4,800 deletes / month |
 | File downloads | Storage egress | depends on use; the free plan caps a user at 100 MB/day |
 | Push for requests | `pushNearbyRequest` runs once per Nearby request: 2 reads + 1 FCM message (FCM is free) | per request, not per device |
+| Dropmail (Premium only) | the inbox lists the user's drops every 2 min while the app is in front (1 read per drop returned, at least 1) | ~30 checks/hour on screen: a few thousand reads/month per Premium device |
+| Payments | `createCheckout` / webhook / `verifyPlayPurchase`: a few reads and writes per purchase | negligible |
 | Everything else | sign-in, drops, history, tickets, push token (1 write per app start) | negligible |
 
 Polling (`NearbyReceiver`, set from `HomeScreen` app lifecycle):
@@ -32,6 +34,7 @@ Assuming 1 hour on screen per day: ~1,200 + ~2,760 = **~4,000 reads/day,
 | Writes + deletes for beacons (3.6M each, minus free) | ~US$6 |
 | Downloads, typical (10–20% of the free cap) | ~US$11–22 |
 | Downloads, worst case (every free user maxes 100 MB/day: 900 GB) | ~US$108 |
+| Downloads, Premium: each Premium user may send up to 2 GB/day; 30 heavy Premium users at 1 GB/day ≈ 900 GB | ~US$108 more (paid for by ~R$1,000 of plans) |
 | Cloud Function: even 100k requests/month is inside the free 2M invocations; the 200k reads cost < US$0.10 | ~US$0 |
 | **Total typical / worst case** | **~US$45–80 / ~US$170** |
 

@@ -18,14 +18,23 @@ a verified handshake, files still over the internet).
   Firebase directly; all authorisation is in `firestore.rules` and
   `storage.rules`. Don't propose a backend to solve a problem; find a
   rules-based or client-side approach (or a Firebase/GCS-native feature like
-  TTL policies and bucket lifecycle rules). The **one exception**, approved
-  by the owner, is `functions/index.js` (`pushNearbyRequest`): sending an FCM
-  push needs a service-account credential that can't ship in the app. It
-  only reads and pushes; keep it that small and don't add other functions.
+  TTL policies and bucket lifecycle rules). The **exceptions**, approved by
+  the owner, live in `functions/` and nowhere else:
+  - `pushNearbyRequest` (index.js): sending an FCM push needs a
+    service-account credential that can't ship in the app. It only reads and
+    pushes.
+  - `createCheckout`, `abacatepayWebhook`, `verifyPlayPurchase` (billing.js,
+    approved 2026-12-04): a payment gateway's secret key, its webhooks and the
+    Play Developer API can't live in the app. They create checkouts, verify
+    payments and write `orders/*` and the plan fields of `users/*`; nothing
+    else.
+  Keep them that small and don't add other functions.
 - **Only authenticated users** (Firebase Auth, email + password) can read or
-  write anything in Firestore or Storage. The one exception: opening a
+  write anything in Firestore or Storage. The exceptions: opening a
   **public link** drop (long secret token, burns once), which the rules allow
-  without auth.
+  without auth, and the **trial** (Firebase *anonymous* auth, behind
+  `BURNER_TRIAL_ENABLED`), which the rules limit to 3 private drops per
+  account and per device (`isTrial()`, `trials/{id}`).
 - **Platforms:** Linux (Ubuntu) desktop, web, Android. The UI must be
   responsive across all three. iOS/macOS/Windows folders exist from
   `flutter create` but are not targets.
@@ -56,6 +65,14 @@ lib/
     firebase_exception.dart    REST error parsing + user-facing messages
     share_intake.dart          content shared INTO Peteca: Android channel
                                `burner/share` (MainActivity.kt) + Linux args
+    account_service.dart       users/{uid}: Tier, TierPolicy, plan, terms
+    send_draft.dart            unsent Send text/options/files (local, per uid)
+    dropmail_inbox.dart        Dropmail list, per-device "seen", polling
+  billing/                     Premium: PremiumCatalog, PlansConfig,
+                               BillingApi (payment functions), PremiumStore
+                               (AbacatePayStore / PlayStore), order status
+  auth/                        BotCheck (reCAPTCHA), TrialIdentity (device
+                               hash for the trial limit, per platform)
   nearby/                      Bluetooth discovery + Firestore handshake
     beacon.dart                BLE manufacturer-data payload (12-byte id)
     nearby_radio*.dart         NearbyRadio interface; native impl (FBP scan,
@@ -78,7 +95,11 @@ lib/
                                CodeTiles, FadeSlideIn, PulseRings, DashedBorder
     home_screen.dart           shell: rail (>=840px) / bottom bar; owns the
                                NearbyReceiver and reacts to ShareIntake
-    send_page.dart             DropTarget + file_picker + text + nearby send
+    send_page.dart             DropTarget + file_picker + text + nearby send,
+                               "To my Dropmail", draft restore
+    paywall_sheet.dart         PremiumSheet: size, length, pay, wait for order
+    dropmail_page.dart         Dropmail tab (Premium) or its upsell
+    trial.dart                 trial banner, "tries used up", create account
     receive_page.dart          code entry, Nearby visibility, downloads
     history_page.dart          the user's drops + usage counters
     nearby/                    visibility card + request dialog, send sheet
@@ -101,9 +122,27 @@ Keep it that way unless the app clearly outgrows it.
   `increment` transforms in the same commit as the drop. Also `termsVersion` +
   `termsAcceptedAt` (terms of use acceptance register), `windowStartedAt` +
   `windowBytes` (the free tier's rolling 24 h sending window, self-reported
-  and only enforced client-side) and `tier` (`dev | clientFree | clientPaid`,
-  missing = `clientFree`). Clients can never write `tier`: the owner sets it
-  in the Firebase console. `AccountService` reads/writes this doc.
+  and only enforced client-side) and the plan: `tier` (`dev | clientFree |
+  clientPaid`, missing = `clientFree`), `planMb` (80/150/250) and
+  `planUntil` (Premium ends; absent = never, for a tier set by hand).
+  Clients can never write the plan fields: the payment functions
+  (`functions/billing.js`) or the owner in the console do.
+  `AccountService` reads/writes this doc; `AccountProfile.policyAt(now)` is
+  the limit in effect (an expired plan is the free tier).
+- Drops may also carry `mailbox: true` + `fromDevice` (Dropmail, Premium:
+  only the owner can open them, 7-day TTL, never public or burned) or
+  `trialId` (sent during a trial). Older docs lack them.
+- `trials/{id}`: `uses`, `updatedAt`. One per device (id = SHA-256 of the
+  machine id / ANDROID_ID / browser traits, `TrialIdentity`); trial drops
+  bump it in the same commit; never deleted.
+- `orders/{id}`: a Premium purchase: `uid`, `planId`, `dropMb`, `months`,
+  `amountCents`, `currency`, `provider` (`abacatepay | play`), `env`
+  (`sandbox | production`), `status` (`pending → paid`, or
+  `refunded | disputed`), `checkoutId` / `playOrderId`, `createdAt`,
+  `paidAt`, `grantedUntil`. Written only by the functions; the buyer can read
+  their own (that's how the app learns a checkout was paid).
+- `billing/settings`: `sandboxTesters` (emails allowed to pay in sandbox,
+  besides `tier: dev`). Closed to clients; the owner edits it in the console.
 - `config/app`: `maintenance` (bool) and `message`. World-readable, never
   writable from clients; the owner flips it in the console. `AppConfigService`
   reads it without auth; `MaintenanceGate` shows the pause screen and the
@@ -202,7 +241,6 @@ Limits are duplicated by necessity (rules can't import Dart):
 
 | Limit | Dart (`DropLimits`) | Rules |
 | --- | --- | --- |
-| 100 MB per file | `maxFileBytes` | `storage.rules` |
 | 20 files per drop | `maxFiles` | `firestore.rules` |
 | 100 000 text chars | `maxTextChars` | `firestore.rules` |
 | 7-day max expiry | `maxTtl` | `firestore.rules` (+5 min skew) |
@@ -212,7 +250,12 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Public download window | `DropService.publicDownloadWindow` | `storage.rules` |
 | Usage fields | `UsageStats` / `DropService` | `counters()` |
 | Terms version | `TermsLimits.current` | `acceptedTerms()` / `acceptsTerms()` |
-| Tier file sizes | `TierPolicy` | `maxFileBytes()` in `storage.rules` |
+| Drop size per plan (25 / 80-250 / 250 MB) | `TierPolicy`, `AccountProfile.policyAt` | `dropCapBytes()` + `filesBytes()` in `firestore.rules`, `maxFileBytes()` in `storage.rules` |
+| Hard drop cap 250 MB | `DropLimits.maxDropBytes` | the dev branch of the rules above |
+| Premium plans, prices, ids | `PremiumCatalog` | `functions/catalog.js` (checked by tests on both sides) |
+| Dropmail fields, 7 days | `Drop.toCreateMap`, `DropLimits.mailboxTtl` | `optionalFields()` / `validMailbox()` |
+| Trial: 3 sends | `TrialLimits.maxSends` | `validTrial()`, `trials` rule |
+| Play account hash (SHA-256 of uid) | `PlayStore.accountHash` | `accountHash` in `functions/billing.js` |
 | Visible for 10 min, request 3 min | `NearbyLimits` | `firestore.rules` (+1 min skew) |
 | Device name ≤ 40 chars | `NearbyLimits.maxDeviceName` | `firestore.rules` |
 | Beacon id = 24 hex chars | `BeaconPayload.idBytes` | `firestore.rules` regex |
@@ -284,7 +327,8 @@ empty = off.
 
 `AccountDeletion` (lib/services) re-authenticates with the password, then
 deletes the user's drops + files, `nearby` beacons, `tickets`, `pushTokens`, the
-`users/{uid}` profile and finally the Auth account (`accounts:delete`). The
+`users/{uid}` profile, finally the Auth account (`accounts:delete`), and
+this device's Send drafts. `orders` are kept (payment records). The
 rules allow deleting your own profile and tickets for this. Keep it in sync
 when a new per-user collection is added.
 
@@ -307,8 +351,9 @@ Budget: ≤ US$200/month for 200–300 users; the math is in `docs/COSTS.md`.
 The driver is Nearby polling (every check is a billed Firestore read), so
 `NearbyReceiver` polls every 3 s on screen and 30 s in the background
 (`setForeground`, driven by `HomeScreen`'s `AppLifecycleListener`), and web
-stops being visible while its tab is hidden. Redo the table before making any
-polling faster.
+stops being visible while its tab is hidden. Dropmail (`DropmailInbox`)
+lists the user's drops every 2 min, only for Premium/dev accounts and only
+while the app is in front. Redo the table before making any polling faster.
 
 ## Releases and updates
 
@@ -371,26 +416,50 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
 - `BURNER_SIGNUP_ENABLED` (default `false`): shows "Create an account".
   The sign-up code is kept; it's hidden until the owner enables it.
 
-- `BURNER_PAYWALL_ENABLED` (default `false`, set in `config/plans.env.json`):
-  shows the plans sheet when a free user hits a tier limit, and **Plans** in
-  the account menu.
+- `BURNER_PAYWALL_ENABLED` (default `false`, set in `config/plans*.env.json`):
+  shows the Premium sheet when a free user hits a limit, **Plans** in the
+  account menu, and the Dropmail tab to free users (as an upsell).
+
+- `BURNER_TRIAL_ENABLED` (default `false`, needs `BURNER_SIGNUP_ENABLED`):
+  "Try without an account" on the sign-in screen. Needs the Anonymous
+  provider enabled in Firebase Authentication.
 
 ## Plans, prices and payments
 
-`config/plans.env.json` (committed, nothing secret) holds the paid plan's
-name, features (`|`-separated), currency and prices in cents per month/year,
-plus the payment provider and its checkout URLs. Every build passes it with a
-second `--dart-define-from-file`, so all platforms get the same prices;
-`PlansConfig.fromEnvironment` reads it. A price of `0` hides that option; an
-empty checkout URL shows the price as "coming soon". Limits stay in
-`TierPolicy` / `storage.rules`.
+**Peteca Premium** is prepaid (one charge, no renewal): a drop size (80, 150
+or 250 MB per drop, all files together) for 3, 6 or 12 months, plus
+Dropmail and a 2 GB daily window. Free is 25 MB per drop and 100 MB per day.
+`lib/billing/premium_catalog.dart` and `functions/catalog.js` hold the
+table (ids like `premium_150_6m`, also the Play product ids). Buying again
+adds the months after the current end; a smaller size than the active one
+isn't sold (`smaller_than_active`); a bigger one upgrades.
 
-`lib/billing/payment_gateway.dart`: `PaymentGateway` opens a hosted checkout
-(payment link) with the buyer's uid/email as query parameters.
-`AbacatePayGateway` is the default (`PETECA_PAYMENT_PROVIDER=abacatepay`).
-There is no backend, so the app never holds a gateway secret key and can't
-receive webhooks: after a payment the owner sets `users/{uid}.tier` to
-`clientPaid` in the console (the rules don't let clients write `tier`).
+Config: `config/plans.env.json` (release builds, `tool/release.sh`) and
+`config/plans.sandbox.env.json` (test builds). Keys:
+`BURNER_PAYWALL_ENABLED`, `PETECA_CURRENCY`, `PETECA_PAYMENT_ENV`
+(`sandbox | production`: which AbacatePay key the functions charge with),
+`PETECA_ANDROID_BILLING` (`play` for Play Store builds, `abacatepay` for
+sideloaded ones), `PETECA_FUNCTIONS_REGION`, support contacts.
+
+Flow (`lib/billing/`, `PremiumSheet` in `ui/paywall_sheet.dart`):
+- Web/desktop (and Android with `abacatepay`): `AbacatePayStore` →
+  `BillingApi.createCheckout` (ID token) → the function creates the
+  AbacatePay product on demand (externalId `<plan>_<cents>`), the checkout
+  (`externalId` = order id) and `orders/{id}`, and returns the page URL →
+  the app opens it and polls `orders/{id}` → the `abacatepayWebhook`
+  (`X-Webhook-Secret` + HMAC `X-Webhook-Signature`) marks it paid and sets
+  the plan. The page returns to `https://<project>.web.app/?checkout=<order>`,
+  which opens the sheet waiting for that order.
+- Android with `play`: `PlayStore` (in_app_purchase, consumable products,
+  `applicationUserName` = SHA-256 of the uid) → `verifyPlayPurchase` checks
+  the token with the Play Developer API, grants and acknowledges → the app
+  consumes it. Unverified purchases are retried on the next start.
+- Sandbox: only `tier: dev` accounts and `billing/settings.sandboxTesters`
+  can pay (`testers_only`), so a sandbox build can't hand out free Premium.
+  Keys are Secret Manager secrets `ABACATEPAY_KEY_SANDBOX` (`abc_dev_…`),
+  `ABACATEPAY_KEY_PRODUCTION` (`abc_prod_…`), `ABACATEPAY_WEBHOOK_SECRET`.
+- Refunds/disputes (`checkout.refunded|disputed`) take the months back.
+  Play refunds aren't handled yet (needs Real-time developer notifications).
 
 ## Changelog
 
@@ -415,6 +484,9 @@ flutter run -d <android-device> --dart-define-from-file=config/firebase.env.json
 flutter build web --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.env.json && firebase deploy --only hosting
 firebase deploy --only firestore:rules,storage
 firebase deploy --only functions   # functions/: cd functions && npm install first
+cd functions && npm test           # payment functions (pure parts)
+# Test build against the AbacatePay sandbox:
+flutter run -d chrome --dart-define-from-file=config/firebase.env.json --dart-define-from-file=config/plans.sandbox.env.json
 ```
 
 `config/firebase.env.json` is gitignored; `config/firebase.env.example.json`
