@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Web:** a "BETA · in development" strip across the top, and the website
+  is a closed beta for now: visitors see a "closed beta" page unless they
+  were given the access link. Public share links still open.
+
 ## [1.12.0] - 2026-12-04
 
 ### Added

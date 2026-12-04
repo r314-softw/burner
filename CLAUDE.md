@@ -424,6 +424,19 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
   "Try without an account" on the sign-in screen. Needs the Anonymous
   provider enabled in Firebase Authentication.
 
+## Closed beta on the website
+
+Web builds show a gold "BETA · in development" strip on top (`BetaRibbon`,
+`ui/beta.dart`, added in `BurnerApp.builder` when `kIsWeb`). While
+`PETECA_WEB_ACCESS_KEY` (in `config/firebase.env.json`) is set, the
+*deployed* site shows `ClosedBetaPage` instead of the app unless the visit
+carries `?access=<key>` once (remembered in that browser's storage).
+`WebAccess` (lib/config) decides; localhost, desktop and Android are never
+gated, and public links (`?p=`) still open. The key is inside the web
+JavaScript, so it keeps the general public out but isn't security. To open
+the site to everyone, empty the key and redeploy Hosting; to lock testers
+out again, change it.
+
 ## Plans, prices and payments
 
 **Peteca Premium** is prepaid (one charge, no renewal): a drop size (80, 150
