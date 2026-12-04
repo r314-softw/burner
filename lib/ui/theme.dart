@@ -77,44 +77,38 @@ class BurnerTheme {
     final text = base.textTheme.copyWith(
       displaySmall: base.textTheme.displaySmall?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 24,
+        fontSize: 30,
         letterSpacing: -1.2,
       ),
       headlineMedium: base.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 20,
+        fontSize: 27,
         letterSpacing: -0.4,
       ),
       headlineSmall: base.textTheme.headlineSmall?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 16,
+        fontSize: 18,
         letterSpacing: -0.3,
       ),
       titleLarge: base.textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 17,
+        fontSize: 25,
         letterSpacing: -0.2,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 13,
+        fontSize: 16,
       ),
       titleSmall: base.textTheme.titleSmall?.copyWith(
         fontWeight: FontWeight.w500,
-        fontSize: 12,
+        fontSize: 14,
       ),
-      bodyLarge: base.textTheme.bodyLarge?.copyWith(
-        height: 1.45,
-        fontSize: 13,
-      ),
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.45, fontSize: 13),
       bodyMedium: base.textTheme.bodyMedium?.copyWith(
         height: 1.4,
         fontSize: 12,
       ),
-      bodySmall: base.textTheme.bodySmall?.copyWith(
-        height: 1.35,
-        fontSize: 11,
-      ),
+      bodySmall: base.textTheme.bodySmall?.copyWith(height: 1.35, fontSize: 11),
       labelLarge: base.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w600,
         fontSize: 12,

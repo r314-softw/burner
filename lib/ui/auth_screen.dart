@@ -82,37 +82,51 @@ class _AuthScreenState extends State<AuthScreen> {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final form = _buildForm(context);
     if (!wide) {
-      return Scaffold(
-        body: SafeArea(
-          child: Stack(
-            children: [
-              Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(Space.xl),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Column(
-                      children: [
-                        const PopIn(child: Floating(child: _Logo(size: 72))),
-                        const SizedBox(height: Space.xl),
-                        form,
-                      ],
+      return Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF2A1A11),
+              BurnerTheme.splashBackground,
+              Color(0xFF14100E),
+            ],
+          ),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: SafeArea(
+            child: Stack(
+              children: [
+                Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(Space.xl),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 500),
+                      child: Column(
+                        children: [
+                          const PopIn(child: _Logo(size: 100)),
+                          const SizedBox(height: Space.xl),
+                          form,
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const Positioned(
-                top: Space.sm,
-                right: Space.sm,
-                child: LanguageMenuButton(),
-              ),
-            ],
+                const Positioned(
+                  top: Space.sm,
+                  right: Space.sm,
+                  child: LanguageMenuButton(),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
     return Scaffold(
-      backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
+      backgroundColor: BurnerTheme.splashBackground.withAlpha(220),
       body: Row(
         children: [
           const Expanded(flex: 6, child: _BrandPanel()),
@@ -153,10 +167,16 @@ class _AuthScreenState extends State<AuthScreen> {
       child: AutofillGroup(
         child: StaggeredColumn(
           children: [
-            Text(
-              _signUp ? l.authCreateTitle : l.authWelcomeBack,
-              style: t.headlineMedium,
-              textAlign: TextAlign.left,
+            Row(
+              children: [
+                Icon(Icons.waving_hand_outlined, size: 24),
+                SizedBox(width: Space.sm),
+                Text(
+                  _signUp ? l.authCreateTitle : l.authWelcomeBack,
+                  style: t.headlineMedium,
+                  textAlign: TextAlign.left,
+                ),
+              ],
             ),
             const SizedBox(height: Space.sm),
             Text(
@@ -167,14 +187,14 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(height: Space.xxl),
             TextFormField(
               controller: _email,
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: 14),
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: l.email,
-                hintStyle: TextStyle(fontSize: 12),
-                constraints: BoxConstraints(maxHeight: 48),
+                hintStyle: TextStyle(fontSize: 14),
+                constraints: BoxConstraints(maxHeight: 52),
                 prefixIcon: const Icon(Icons.alternate_email_rounded, size: 16),
               ),
               validator: (v) =>
@@ -184,7 +204,7 @@ class _AuthScreenState extends State<AuthScreen> {
             TextFormField(
               controller: _password,
               obscureText: _obscure,
-              style: TextStyle(fontSize: 12),
+              style: TextStyle(fontSize: 14),
               autofillHints: [
                 _signUp ? AutofillHints.newPassword : AutofillHints.password,
               ],
@@ -192,7 +212,7 @@ class _AuthScreenState extends State<AuthScreen> {
               onFieldSubmitted: (_) => _busy ? null : _submit(),
               decoration: InputDecoration(
                 labelText: l.password,
-                constraints: BoxConstraints(maxHeight: 48),
+                constraints: BoxConstraints(maxHeight: 52),
                 prefixIcon: const Icon(Icons.lock_outline_rounded, size: 16),
                 suffixIcon: IconButton(
                   tooltip: _obscure ? l.showPassword : l.hidePassword,
@@ -251,6 +271,7 @@ class _AuthScreenState extends State<AuthScreen> {
             GradientButton(
               label: _signUp ? l.createAccount : l.signIn,
               busy: _busy,
+              icon: Icons.login,
               onPressed: _submit,
             ),
             if (Features.signUpEnabled)
@@ -280,11 +301,7 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Center(child: BurnerFlame(size: size)),
-    );
+    return Center(child: BurnerFlame(size: size, gradient: true));
   }
 }
 
@@ -312,11 +329,11 @@ class _BrandPanel extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned(
-            right: -120,
-            bottom: -120,
-            child: ExcludeSemantics(child: _BreathingFlame()),
-          ),
+          // const Positioned(
+          //   right: -120,
+          //   bottom: -120,
+          //   child: ExcludeSemantics(child: _BreathingFlame()),
+          // ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(Space.xxxl),

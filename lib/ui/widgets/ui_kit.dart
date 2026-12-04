@@ -77,7 +77,7 @@ class GradientButton extends StatelessWidget {
           opacity: enabled || busy ? 1 : 0.45,
           child: Material(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Radii.xl * 0.8),
+              borderRadius: BorderRadius.circular(16),
             ),
             clipBehavior: Clip.antiAlias,
             child: Ink(
@@ -98,26 +98,50 @@ class GradientButton extends StatelessWidget {
                               color: onGradient,
                             ),
                           )
-                        : Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (icon != null) ...[
-                                Icon(icon, size: 20, color: onGradient),
-                                const SizedBox(width: Space.sm),
-                              ],
-                              Flexible(
-                                child: Text(
-                                  label,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelLarge
-                                      ?.copyWith(
-                                        color: onGradient,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                        : icon == null
+                        ? Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.left,
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(
+                                  color: onGradient,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                 ),
-                              ),
-                            ],
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.max,
+                              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: Icon(
+                                    icon,
+                                    size: 25,
+                                    color: onGradient,
+                                  ),
+                                ),
+                                Expanded(
+                                  flex: 10,
+                                  child: Text(
+                                    label,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelLarge
+                                        ?.copyWith(
+                                          color: onGradient,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                   ),
                 ),

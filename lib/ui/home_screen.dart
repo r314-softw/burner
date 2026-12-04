@@ -110,8 +110,11 @@ class _HomeScreenState extends State<HomeScreen> {
       // Plug and play: be ready to receive without opening Receive first.
       // Register for pushed requests first so the beacon names this device.
       final push = s.push;
-      final ready = push == null ? Future<void>.value() : push.register().catchError((_) {});
-      if (s.nearbySettings?.stayVisible ?? false) ready.whenComplete(receiver.start);
+      final ready = push == null
+          ? Future<void>.value()
+          : push.register().catchError((_) {});
+      if (s.nearbySettings?.stayVisible ?? false)
+        ready.whenComplete(receiver.start);
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
@@ -337,8 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onDestinationSelected: _select,
                   backgroundColor: Colors.black26,
                   labelType: NavigationRailLabelType.all,
-                  minWidth: 65,
-                  groupAlignment: -0.85,
+                  minWidth: 60,
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
                     child: PopIn(child: _BrandMark(compact: true)),
@@ -355,8 +357,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   destinations: [
                     for (final d in destinations)
                       NavigationRailDestination(
+                        selectedIcon: Icon(
+                          d.icon,
+                          color: BurnerTheme.flameBottom,
+                        ),
                         icon: Icon(d.icon),
-                        label: Text(d.label),
+                        label: Text(
+                          d.label,
+                          style: ((destinations.indexOf(d) == _index)
+                              ? TextStyle(
+                                  color: BurnerTheme.flameBottom,
+                                  fontSize: 8,
+                                )
+                              : null),
+                        ),
                       ),
                   ],
                 ),
@@ -373,9 +387,9 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: BurnerTheme.splashBackground,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
+        backgroundColor: Colors.transparent,
         titleSpacing: Space.lg,
-        title: const _BrandMark(),
+        // title: const _BrandMark(),
         actions: const [
           _AccountMenu(),
           SizedBox(width: Space.sm),
@@ -384,16 +398,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         top: false,
         // The app bar floats over the pages: start them below it.
-        child: Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + kToolbarHeight + Space.sm,
-          ),
-          child: body,
-        ),
+        child: body,
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
+        backgroundColor: Colors.transparent,
         destinations: [
           for (final d in destinations)
             NavigationDestination(icon: Icon(d.icon), label: d.label),
@@ -411,28 +421,8 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final mark = Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: BurnerTheme.splashBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Center(child: BurnerFlame(size: 26)),
-    );
-    if (compact) return Semantics(label: context.l10n.appTitle, child: mark);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        mark,
-        const SizedBox(width: Space.md),
-        Text(
-          context.l10n.appTitle,
-          style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
-    );
+    final mark = const Center(child: BurnerFlame(size: 20, gradient: false));
+    return Semantics(label: context.l10n.appTitle, child: mark);
   }
 }
 
