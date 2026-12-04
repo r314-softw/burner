@@ -97,8 +97,12 @@ class Account {
   late final nearby = NearbyService(auth: auth, firestore: firestore);
 }
 
+/// The photo is a real (small) picture so Send shows its thumbnail; the
+/// rest is filler of the stated size.
 XFile sample(String name, int kb, String type) => XFile.fromData(
-      Uint8List(kb * 1024),
+      name == 'beach-trip.jpg'
+          ? File('tool/screenshots/beach-trip.jpg').readAsBytesSync()
+          : Uint8List(kb * 1024),
       name: name,
       path: '/tmp/$name',
       mimeType: type,
@@ -125,7 +129,8 @@ class Scene {
 
   Future<void> async(Future<void> Function() f) async => tester.runAsync(f);
 
-  /// Ana has accepted the terms and has a few drops in her history.
+  /// Ana has accepted the terms (and how files are handled) and has a few
+  /// drops in her history.
   Future<void> seed({bool withHistory = true}) async {
     await async(() async {
       await ana.auth.restore();
@@ -134,6 +139,8 @@ class Scene {
       await bo.auth.signIn(bo.email, 'secret1');
       await ana.account.acceptTerms();
       await bo.account.acceptTerms();
+      await ana.account.acceptFilesConsent();
+      await bo.account.acceptFilesConsent();
       if (withHistory) {
         await ana.drops.create(DropRequest(
           files: sampleFiles.take(2).toList(),
