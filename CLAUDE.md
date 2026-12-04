@@ -104,6 +104,7 @@ lib/
     history_page.dart          the user's drops + usage counters
     nearby/                    visibility card + request dialog, send sheet
     widgets/share_card.dart    code tiles, copy buttons, QR
+    widgets/tier_badge.dart    Free / Premium / Dev tag on the avatar and menu
 ```
 
 State management is plain `ChangeNotifier` / `setState`; no provider/bloc.

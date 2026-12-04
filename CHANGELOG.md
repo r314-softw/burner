@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Your plan on your avatar:** a small Free, Premium or Dev tag on the
+  account button, and next to your email in the account menu.
+
 ## [1.15.0] - 2026-12-04
 
 ### Added
