@@ -132,6 +132,32 @@ void main() {
     expect(find.text('note to self'), findsOneWidget);
   });
 
+  testWidgets('the account menu switches between light and dark', (tester) async {
+    await pumpApp(tester, const Size(400, 800));
+    Future<void> settle() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Brightness brightness() =>
+        Theme.of(tester.element(find.byType(NavigationBar))).brightness;
+    expect(brightness(), Brightness.light); // the test system is light
+
+    for (final (choice, expected) in [
+      ('Dark', Brightness.dark),
+      ('Light', Brightness.light),
+    ]) {
+      await tester.tap(find.byTooltip('Account'));
+      await settle();
+      await tester.tap(find.text('Appearance'));
+      await settle();
+      await tester.tap(find.text(choice));
+      await settle();
+      expect(brightness(), expected, reason: choice);
+    }
+  });
+
   testWidgets('desktop width uses a navigation rail', (tester) async {
     await pumpApp(tester, const Size(1280, 800));
     expect(find.byType(NavigationRail), findsOneWidget);

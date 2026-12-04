@@ -534,6 +534,7 @@ class _AccountMenu extends StatelessWidget {
     final c = BurnerColors.of(context);
     final l = context.l10n;
     final locale = s.localeController;
+    final theme = s.themeController;
     final updates = s.updates;
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
@@ -605,6 +606,25 @@ class _AccountMenu extends StatelessWidget {
                 ),
             ],
             child: Text(l.language),
+          ),
+        if (theme != null)
+          SubmenuButton(
+            leadingIcon: const Icon(Icons.contrast_rounded),
+            menuChildren: [
+              for (final (mode, label) in [
+                (ThemeMode.system, l.themeSystem),
+                (ThemeMode.light, l.themeLight),
+                (ThemeMode.dark, l.themeDark),
+              ])
+                MenuItemButton(
+                  trailingIcon: theme.mode == mode
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onPressed: () => theme.set(mode),
+                  child: Text(label),
+                ),
+            ],
+            child: Text(l.theme),
           ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.help_outline_rounded),

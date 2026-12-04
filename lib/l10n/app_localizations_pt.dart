@@ -53,6 +53,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageSystem => 'Padrão do sistema';
 
   @override
+  String get theme => 'Aparência';
+
+  @override
+  String get themeSystem => 'Padrão do sistema';
+
+  @override
+  String get themeLight => 'Claro';
+
+  @override
+  String get themeDark => 'Escuro';
+
+  @override
   String get cancel => 'Cancelar';
 
   @override
