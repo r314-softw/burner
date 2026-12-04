@@ -22,6 +22,9 @@ class BurnerTheme {
   static const flamePallet3 = Color(0xFFC23E73);
   static const flamePallet4 = Color(0xFFCE4F2F);
 
+  /// Accent for Bluetooth / Nearby actions.
+  static const nearby = Colors.blueAccent;
+
   static const fontFamily = 'Inter';
   static const monoFamily = 'JetBrainsMono';
 
@@ -440,6 +443,17 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
     ],
   );
 
+  /// Dark ember backdrop of the sign-in screen.
+  static const nightGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF2A1A11),
+      BurnerTheme.splashBackground,
+      Color(0xFF14100E),
+    ],
+  );
+
   static const dark = BurnerColors(
     background: Color(0xFF14100E),
     surface: Color(0xFF1C1714),
@@ -516,6 +530,7 @@ class Radii {
   static const md = 14.0;
   static const lg = 20.0;
   static const xl = 28.0;
+  static const button = 16.0;
   static const pill = 999.0;
 }
 

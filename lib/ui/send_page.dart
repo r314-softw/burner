@@ -439,7 +439,7 @@ class _SendPageState extends State<SendPage> {
                   ),
                   icon: const Icon(
                     Icons.bluetooth_searching_rounded,
-                    color: Colors.blueAccent,
+                    color: BurnerTheme.nearby,
                   ),
                   label: Text(l.sendNearby),
                 ),

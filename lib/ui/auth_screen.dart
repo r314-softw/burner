@@ -83,17 +83,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final form = _buildForm(context);
     if (!wide) {
       return Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF2A1A11),
-              BurnerTheme.splashBackground,
-              Color(0xFF14100E),
-            ],
-          ),
-        ),
+        decoration: const BoxDecoration(gradient: BurnerColors.nightGradient),
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
@@ -316,24 +306,9 @@ class _BrandPanel extends StatelessWidget {
     const ink = Color(0xFFF7F1EC);
     const muted = Color(0xFFC9B9AE);
     return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2A1A11),
-            BurnerTheme.splashBackground,
-            Color(0xFF14100E),
-          ],
-        ),
-      ),
+      decoration: const BoxDecoration(gradient: BurnerColors.nightGradient),
       child: Stack(
         children: [
-          // const Positioned(
-          //   right: -120,
-          //   bottom: -120,
-          //   child: ExcludeSemantics(child: _BreathingFlame()),
-          // ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(Space.xxxl),
@@ -431,53 +406,6 @@ class _BrandPanel extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// The large background flame on the sign-in panel: slowly glows and drifts.
-class _BreathingFlame extends StatefulWidget {
-  const _BreathingFlame();
-
-  @override
-  State<_BreathingFlame> createState() => _BreathingFlameState();
-}
-
-class _BreathingFlameState extends State<_BreathingFlame>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 3),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (Motion.reduced(context)) {
-      _c.value = 0.5;
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _c,
-      child: const BurnerFlame(size: 520),
-      builder: (context, child) {
-        final v = Curves.easeInOut.transform(_c.value);
-        return Opacity(
-          opacity: 0.06 + 0.05 * v,
-          child: Transform.scale(scale: 0.97 + 0.05 * v, child: child),
-        );
-      },
     );
   }
 }
