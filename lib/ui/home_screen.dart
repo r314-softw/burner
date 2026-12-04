@@ -30,6 +30,7 @@ import 'splash_screen.dart';
 import 'update_banner.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
+import '../telemetry/telemetry.dart';
 
 /// Main shell: Send / Receive / My drops.
 ///
@@ -68,6 +69,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.didChangeDependencies();
     if (!_started) {
       _started = true;
+      Telemetry.instance.screen(_screenNames[_index]);
       final s = ServicesScope.of(context);
       // Best-effort: remove this user's expired/burned drops and their files.
       s.drops.cleanup().catchError((_) => 0);
@@ -85,10 +87,11 @@ class _HomeScreenState extends State<HomeScreen> {
       receiver.addListener(_updateTray);
       _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
       final now = WidgetsBinding.instance.lifecycleState;
-      if (now != null)
+      if (now != null) {
         receiver.setForeground(
           now == AppLifecycleState.resumed || now == AppLifecycleState.inactive,
         );
+      }
       _inbox = NearbyInbox(
         receiver: receiver,
         settings: s.nearbySettings ?? NearbySettings(),
@@ -108,8 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
       // Plug and play: be ready to receive without opening Receive first.
       // Register for pushed requests first so the beacon names this device.
       final push = s.push;
-      final ready = push == null ? Future<void>.value() : push.register().catchError((_) {});
-      if (s.nearbySettings?.stayVisible ?? false) ready.whenComplete(receiver.start);
+      final ready = push == null
+          ? Future<void>.value()
+          : push.register().catchError((_) {});
+      if (s.nearbySettings?.stayVisible ?? false) {
+        ready.whenComplete(receiver.start);
+      }
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
@@ -281,7 +288,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  static const _screenNames = ['send', 'receive', 'my_drops'];
+
   void _select(int index) {
+    if (index != _index) Telemetry.instance.screen(_screenNames[index]);
     setState(() => _index = index);
     if (index == 2) _historyKey.currentState?.refresh();
   }
@@ -332,11 +342,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   onDestinationSelected: _select,
                   backgroundColor: Colors.black26,
                   labelType: NavigationRailLabelType.all,
-                  minWidth: 65,
-                  groupAlignment: -0.85,
+                  minWidth: 60,
+                  selectedIconTheme: const IconThemeData(
+                    color: BurnerTheme.flameBottom,
+                  ),
+                  selectedLabelTextStyle: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(color: BurnerTheme.flameBottom),
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
-                    child: PopIn(child: _BrandMark(compact: true)),
+                    child: PopIn(child: _BrandMark()),
                   ),
                   trailing: const Expanded(
                     child: Align(
@@ -368,9 +384,8 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: BurnerTheme.splashBackground,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: BurnerTheme.splashBackground.withAlpha(200),
+        backgroundColor: Colors.transparent,
         titleSpacing: Space.lg,
-        title: const _BrandMark(),
         actions: const [
           _AccountMenu(),
           SizedBox(width: Space.sm),
@@ -381,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
         // The app bar floats over the pages: start them below it.
         child: Padding(
           padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + kToolbarHeight + Space.sm,
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight,
           ),
           child: body,
         ),
@@ -389,6 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _select,
+        backgroundColor: Colors.transparent,
         destinations: [
           for (final d in destinations)
             NavigationDestination(icon: Icon(d.icon), label: d.label),
@@ -398,35 +414,15 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Flame + wordmark.
+/// The flame at the top of the navigation rail.
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({this.compact = false});
-
-  final bool compact;
+  const _BrandMark();
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final mark = Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: BurnerTheme.splashBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: const Center(child: BurnerFlame(size: 26)),
-    );
-    if (compact) return Semantics(label: context.l10n.appTitle, child: mark);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        mark,
-        const SizedBox(width: Space.md),
-        Text(
-          context.l10n.appTitle,
-          style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
+    return Semantics(
+      label: context.l10n.appTitle,
+      child: const Center(child: BurnerFlame(size: 20, gradient: false)),
     );
   }
 }
@@ -541,6 +537,20 @@ class _AccountMenu extends StatelessWidget {
             child: Text(l.checkForUpdates),
           ),
         ],
+        if (Telemetry.instance.available)
+          ListenableBuilder(
+            listenable: Telemetry.instance,
+            builder: (context, _) => MenuItemButton(
+              leadingIcon: const Icon(Icons.insights_rounded),
+              trailingIcon: Telemetry.instance.enabled
+                  ? const Icon(Icons.check_rounded)
+                  : null,
+              closeOnActivate: false,
+              onPressed: () =>
+                  Telemetry.instance.setEnabled(!Telemetry.instance.enabled),
+              child: Text(l.shareDiagnostics),
+            ),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.person_remove_outlined),
           onPressed: () => showDeleteAccountDialog(context),

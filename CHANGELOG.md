@@ -6,6 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-04
+
+### Changed
+- Usage analytics and crash reports are now switched on (1.11.0 shipped
+  them turned off). They stay anonymous and can still be turned off in the
+  account menu.
+
+## [1.11.0] - 2026-12-04
+
+### Added
+
+- Anonymous usage analytics and crash reports, to find bugs and see what
+  works. No email, codes, file names or text are sent. Turn it off in the
+  account menu (**Share usage and crash reports**); the Help page explains
+  what is collected.
+
+### Changed
+- Refreshed look: a warmer sign-in screen with a bigger flame, larger
+  text and fields, an icon on the sign-in button, a lighter navigation bar
+  and rail that highlight the current page in ember, and a blue Nearby
+  button.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added

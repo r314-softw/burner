@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'release_info.dart';
 import 'update_checker.dart';
 import 'update_installer.dart';
+import '../telemetry/telemetry.dart';
 
 enum UpdateStage { idle, available, downloading, ready, installing, failed }
 
@@ -135,6 +136,7 @@ class UpdateController extends ChangeNotifier {
     final path = _path;
     if (_stage != UpdateStage.ready || path == null) return;
     _set(UpdateStage.installing);
+    Telemetry.instance.event('update_install', {'to_version': _release?.version});
     try {
       await _installer.install(path);
     } catch (e) {

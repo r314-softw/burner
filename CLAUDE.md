@@ -258,6 +258,28 @@ It fails open when the state is OFF or the config can't be read; a
 AUDIT, and only ENFORCE once old app versions are gone (they send no
 token and would be locked out).
 
+## Analytics, conversions and crashes
+
+`lib/telemetry/` (see `docs/ANALYTICS.md` for the event list and console
+setup). `Telemetry.instance` is a process-wide no-op until `main.dart`
+installs a configured one, so tests send nothing. Two REST sinks, no SDK:
+
+- `AnalyticsClient`: GA4 Measurement Protocol (`/mp/collect`), batched, with
+  a random install id from prefs. Sent as `text/plain` so the web build
+  makes a CORS-simple request (the endpoint answers no preflight).
+- `ErrorReporter`: Cloud Error Reporting `events:report` with the Firebase
+  API key. Dart traces aren't parsed there, so it sends `reportLocation`
+  from `StackLocation.parse`. De-duplicated, capped per run.
+
+Crashes come from `FlutterError.onError` + `PlatformDispatcher.onError`;
+handled errors that `describeError` has no message for are reported too
+(network errors are ignored). Events live in the services (`drop_create`,
+`drop_receive`…) and pages (`screen_view`). Never put the uid, email, codes,
+file names or text in an event. The user can opt out (account menu,
+`telemetry.enabled` in prefs). Config: `PETECA_GA_MEASUREMENT_ID`,
+`PETECA_GA_API_SECRET`, `PETECA_ERROR_REPORTING` in `config/firebase.env.json`;
+empty = off.
+
 ## Account deletion
 
 `AccountDeletion` (lib/services) re-authenticates with the password, then

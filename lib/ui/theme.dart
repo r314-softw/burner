@@ -22,6 +22,9 @@ class BurnerTheme {
   static const flamePallet3 = Color(0xFFC23E73);
   static const flamePallet4 = Color(0xFFCE4F2F);
 
+  /// Accent for Bluetooth / Nearby actions.
+  static const nearby = Colors.blueAccent;
+
   static const fontFamily = 'Inter';
   static const monoFamily = 'JetBrainsMono';
 
@@ -77,44 +80,38 @@ class BurnerTheme {
     final text = base.textTheme.copyWith(
       displaySmall: base.textTheme.displaySmall?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 24,
+        fontSize: 30,
         letterSpacing: -1.2,
       ),
       headlineMedium: base.textTheme.headlineMedium?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 20,
+        fontSize: 27,
         letterSpacing: -0.4,
       ),
       headlineSmall: base.textTheme.headlineSmall?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 16,
+        fontSize: 18,
         letterSpacing: -0.3,
       ),
       titleLarge: base.textTheme.titleLarge?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 17,
+        fontSize: 25,
         letterSpacing: -0.2,
       ),
       titleMedium: base.textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.w600,
-        fontSize: 13,
+        fontSize: 16,
       ),
       titleSmall: base.textTheme.titleSmall?.copyWith(
         fontWeight: FontWeight.w500,
-        fontSize: 12,
+        fontSize: 14,
       ),
-      bodyLarge: base.textTheme.bodyLarge?.copyWith(
-        height: 1.45,
-        fontSize: 13,
-      ),
+      bodyLarge: base.textTheme.bodyLarge?.copyWith(height: 1.45, fontSize: 13),
       bodyMedium: base.textTheme.bodyMedium?.copyWith(
         height: 1.4,
         fontSize: 12,
       ),
-      bodySmall: base.textTheme.bodySmall?.copyWith(
-        height: 1.35,
-        fontSize: 11,
-      ),
+      bodySmall: base.textTheme.bodySmall?.copyWith(height: 1.35, fontSize: 11),
       labelLarge: base.textTheme.labelLarge?.copyWith(
         fontWeight: FontWeight.w600,
         fontSize: 12,
@@ -446,6 +443,17 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
     ],
   );
 
+  /// Dark ember backdrop of the sign-in screen.
+  static const nightGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF2A1A11),
+      BurnerTheme.splashBackground,
+      Color(0xFF14100E),
+    ],
+  );
+
   static const dark = BurnerColors(
     background: Color(0xFF14100E),
     surface: Color(0xFF1C1714),
@@ -522,6 +530,7 @@ class Radii {
   static const md = 14.0;
   static const lg = 20.0;
   static const xl = 28.0;
+  static const button = 16.0;
   static const pill = 999.0;
 }
 

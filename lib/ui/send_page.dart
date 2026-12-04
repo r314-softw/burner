@@ -181,7 +181,7 @@ class _SendPageState extends State<SendPage> {
         if (Features.paywallEnabled &&
             e is DropValidationException &&
             e.problem.isTierLimit) {
-          showPaywall(context);
+          showPaywall(context, reason: e.problem.name);
         }
       }
     } finally {
@@ -423,6 +423,7 @@ class _SendPageState extends State<SendPage> {
                   const SizedBox(height: Space.md),
                 ],
                 GradientButton(
+                  height: 44,
                   label: _public
                       ? l.createPublicLink
                       : l.createDrop(durationLabel(l, _ttl)),
@@ -436,7 +437,10 @@ class _SendPageState extends State<SendPage> {
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                   ),
-                  icon: const Icon(Icons.bluetooth_searching_rounded),
+                  icon: const Icon(
+                    Icons.bluetooth_searching_rounded,
+                    color: BurnerTheme.nearby,
+                  ),
                   label: Text(l.sendNearby),
                 ),
                 if (_public)

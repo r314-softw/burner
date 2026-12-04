@@ -8,6 +8,7 @@ import '../services/firebase_exception.dart';
 import '../services/file_revealer.dart';
 import '../services/saved_file.dart';
 import '../support/support_service.dart';
+import '../telemetry/telemetry.dart';
 import '../util/format.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
@@ -67,13 +68,25 @@ String describeError(Object error, [AppLocalizations? l]) {
     }
     if (error.code.startsWith('WEAK_PASSWORD')) return l.errWeakPassword;
     if (error.code.contains('RECAPTCHA')) return l.errBotCheck;
+    _unexpected(error);
     return error.message;
   }
-  if (_isNetwork(error)) return l.errNetwork;
+  if (isNetworkError(error)) return l.errNetwork;
+  _unexpected(error);
   return '$error';
 }
 
-bool _isNetwork(Object error) {
+/// An error with no friendly message of its own is likely a bug (or a rule
+/// that denies something it shouldn't): report it, without a stack (the
+/// catch sites don't keep one), grouped by type and Firebase error code.
+void _unexpected(Object error) => Telemetry.instance.error(
+      error,
+      null,
+      where: error is FirebaseRestException ? 'firebase:${error.code}' : '${error.runtimeType}',
+    );
+
+/// No connection, DNS failure or similar: not a bug, never reported.
+bool isNetworkError(Object error) {
   if (error is http.ClientException) return true;
   final text = '$error';
   return text.contains('SocketException') || text.contains('Failed host lookup');
@@ -87,7 +100,7 @@ String _english(Object error) {
   }
   if (error is FirebaseRestException) return error.friendly;
   if (error is DropValidationException) return error.message;
-  if (_isNetwork(error)) return 'Network error. Check your connection and try again.';
+  if (isNetworkError(error)) return 'Network error. Check your connection and try again.';
   return '$error';
 }
 

@@ -48,30 +48,32 @@ class SplashScreen extends StatelessWidget {
 
 /// The app's flame mark with the ember gradient used by the launcher icons.
 class BurnerFlame extends StatelessWidget {
-  const BurnerFlame({super.key, this.size = 48});
+  const BurnerFlame({super.key, this.size = 48, this.gradient = true});
 
   final double size;
+  final bool gradient;
 
   @override
   Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          Colors.yellowAccent,
-          BurnerTheme.flameBottom,
-          BurnerTheme.seed,
-          // BurnerTheme.flamePallet4,
-          BurnerTheme.flamePallet4.withAlpha(150),
-          // BurnerTheme.seed,
-          // Colors.purple,
-          // Colors.red,
-          // BurnerTheme.flamePallet4,
-        ],
-      ).createShader(bounds),
-      child: Icon(Icons.local_fire_department, size: size),
-    );
+    return gradient
+        ? ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Colors.yellowAccent,
+                BurnerTheme.flameBottom,
+                BurnerTheme.seed,
+                BurnerTheme.flamePallet4.withAlpha(150),
+              ],
+            ).createShader(bounds),
+            child: Icon(Icons.local_fire_department, size: size),
+          )
+        : Icon(
+            Icons.local_fire_department,
+            size: size,
+            color: BurnerTheme.flameBottom,
+          );
   }
 }

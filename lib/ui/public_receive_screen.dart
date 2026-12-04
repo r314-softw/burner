@@ -12,6 +12,7 @@ import 'locale_controller.dart';
 import 'theme.dart';
 import 'widgets/drop_contents.dart';
 import 'widgets/ui_kit.dart';
+import '../telemetry/telemetry.dart';
 
 /// Opens a public-link drop (`?p=<token>`) without signing in.
 ///
@@ -38,6 +39,12 @@ class _PublicReceiveScreenState extends State<PublicReceiveScreen> {
   Drop? _drop;
   String? _error;
   final _progress = <String, double>{};
+
+  @override
+  void initState() {
+    super.initState();
+    Telemetry.instance.screen('public_link');
+  }
   final _saved = <String>{};
 
   @override
