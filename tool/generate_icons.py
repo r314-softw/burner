@@ -1,116 +1,101 @@
 #!/usr/bin/env python3
-"""Generate Peteca's app icons and splash images for Android, web and Linux.
+"""Generate Peteca's app icons, in-app mark and splash images.
 
-The artwork is the Material `local_fire_department` glyph (the flame used in
-the app UI) rendered from Flutter's bundled MaterialIcons font, filled with an
-ember gradient on a dark background.
+The artwork is the shuttlecock icon in assets/branding/icon-source.png (the
+designed squircle). The shuttlecock itself is cut out of it by colour, so
+every platform gets the same drawing: launcher icons, adaptive foregrounds,
+the transparent in-app mark, the tray icon and the white notification
+silhouette.
 
 Usage (from the repo root):
-    python3 tool/generate_icons.py [path/to/MaterialIcons-Regular.otf]
-
-Without an argument the font is located through the `flutter` on PATH.
+    python3 tool/generate_icons.py
 Requires Pillow.
 """
 
 import os
-import shutil
-import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SOURCE = os.path.join(ROOT, "assets", "branding", "icon-source.png")
 
-FLAME_CODEPOINT = 0xE392  # Icons.local_fire_department
-BACKGROUND = (0x20, 0x1A, 0x17)  # keep in sync with BurnerTheme.splashBackground
-FLAME_TOP = (0xE8, 0x59, 0x0C)  # BurnerTheme.seed
-FLAME_BOTTOM = (0xFF, 0xB0, 0x4D)
-
-
-def find_font():
-    if len(sys.argv) > 1:
-        return sys.argv[1]
-    flutter = shutil.which("flutter")
-    if not flutter:
-        sys.exit("flutter not on PATH; pass the MaterialIcons-Regular.otf path")
-    sdk = os.path.dirname(os.path.dirname(os.path.realpath(flutter)))
-    path = os.path.join(sdk, "bin", "cache", "artifacts", "material_fonts",
-                        "MaterialIcons-Regular.otf")
-    if not os.path.exists(path):
-        sys.exit(f"font not found at {path}; run `flutter precache` or pass a path")
-    return path
+# Keep in sync with BurnerTheme (lib/ui/theme.dart),
+# android/app/src/main/res/values/colors.xml, web/index.html and
+# linux/runner/my_application.cc.
+OLIVE_TOP = (0x45, 0x3A, 0x0C)  # BurnerTheme.brandOlive
+OLIVE_BOTTOM = (0x7A, 0x64, 0x18)  # BurnerTheme.brandOliveLight
+GOLD = (0xFF, 0xCC, 0x00)  # BurnerTheme.brandGold
 
 
-def flame_mask(font_path, size):
-    """Alpha mask of the flame glyph, tightly cropped, `size` px tall."""
-    font = ImageFont.truetype(font_path, 2048)
-    glyph = chr(FLAME_CODEPOINT)
-    # Draw on a generous canvas and crop to the inked pixels: the font's
-    # reported bbox can clip the glyph.
-    mask = Image.new("L", (4096, 4096), 0)
-    ImageDraw.Draw(mask).text((1024, 1024), glyph, font=font, fill=255)
-    mask = mask.crop(mask.getbbox())
-    width = max(1, round(mask.width * size / mask.height))
-    return mask.resize((width, size), Image.LANCZOS)
+def shuttle(source):
+    """The shuttlecock on transparent, tightly cropped to its ink.
+
+    Background pixels are olive (red > green, max channel <= ~0x80). Ink is
+    gold/lime/coral (bright) or teal (green well above red). Soft edges come
+    from how bright a pixel is between the two, and take the outline's gold
+    so no olive fringe is left.
+    """
+    src = source.convert("RGBA")
+    out = Image.new("RGBA", src.size, (0, 0, 0, 0))
+    sp, op = src.load(), out.load()
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = sp[x, y]
+            if a == 0:
+                continue
+            if g > r + 30:  # teal feather
+                op[x, y] = (r, g, b, a)
+                continue
+            m = max(r, g, b)
+            t = (m - 128) / (196 - 128)
+            if t >= 1:
+                op[x, y] = (r, g, b, a)
+            elif t > 0:
+                op[x, y] = GOLD + (round(a * t),)
+    return out.crop(out.getbbox())
 
 
-def gradient(width, height):
-    img = Image.new("RGB", (width, height))
-    draw = ImageDraw.Draw(img)
-    for y in range(height):
-        t = y / max(1, height - 1)
-        color = tuple(round(a + (b - a) * t) for a, b in zip(FLAME_TOP, FLAME_BOTTOM))
-        draw.line([(0, y), (width, y)], fill=color)
-    return img
-
-
-def flame_on(canvas, font_path, scale):
-    """Paste the gradient flame centered on `canvas`, `scale` of its height."""
-    mask = flame_mask(font_path, round(canvas.height * scale))
-    flame = gradient(mask.width, mask.height)
-    x = (canvas.width - mask.width) // 2
-    y = (canvas.height - mask.height) // 2
-    canvas.paste(flame, (x, y), mask)
+def fit(mark, size, scale):
+    """`mark` centred on a transparent `size` square, `scale` of its side."""
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    side = round(size * scale)
+    w, h = mark.size
+    f = side / max(w, h)
+    m = mark.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    canvas.alpha_composite(m, ((size - m.width) // 2, (size - m.height) // 2))
     return canvas
 
 
-def rounded_icon(font_path, size, radius=0.22, scale=0.62):
-    """Dark rounded square with the flame: launcher/favicon/desktop icon."""
-    big = size * 4
-    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    ImageDraw.Draw(canvas).rounded_rectangle(
-        [0, 0, big - 1, big - 1], radius=round(big * radius), fill=BACKGROUND + (255,))
-    flame_on(canvas, font_path, scale)
-    return canvas.resize((size, size), Image.LANCZOS)
+def olive(size):
+    """The icon's olive diagonal gradient, full bleed."""
+    img = Image.new("RGBA", (size, size))
+    draw = ImageDraw.Draw(img)
+    for i in range(2 * size):
+        t = i / max(1, 2 * size - 1)
+        c = tuple(round(a + (b - a) * t) for a, b in zip(OLIVE_TOP, OLIVE_BOTTOM))
+        draw.line([(i, 0), (0, i)], fill=c + (255,), width=2)
+    return img
 
 
-def full_bleed_icon(font_path, size, scale=0.5):
-    """Square background to the edges (web maskable icons)."""
-    big = size * 4
-    canvas = Image.new("RGBA", (big, big), BACKGROUND + (255,))
-    flame_on(canvas, font_path, scale)
-    return canvas.resize((size, size), Image.LANCZOS)
+def rounded_icon(source, size):
+    """The designed squircle (launcher, favicon, desktop)."""
+    return source.resize((size, size), Image.LANCZOS)
 
 
-def transparent_flame(font_path, size, scale):
-    """Flame on transparent background (adaptive foreground, splash)."""
-    big = size * 4
-    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    flame_on(canvas, font_path, scale)
-    return canvas.resize((size, size), Image.LANCZOS)
+def full_bleed_icon(mark, size, scale=0.6):
+    """Olive square to the edges with the mark in the safe zone (maskable)."""
+    img = olive(size)
+    img.alpha_composite(fit(mark, size, scale))
+    return img
 
 
-def notification_icon(font_path, size, scale=0.84):
-    """Android status-bar icon: the flame in plain white on transparent.
+def notification_icon(mark, size, scale=0.9):
+    """Android status-bar icon: the shuttlecock as a white silhouette.
 
-    Android draws notification icons from their alpha channel only, so a
-    colored launcher icon shows up as a solid blob; this is the silhouette.
+    Android only uses the alpha channel, so the holes between the feathers
+    are what keeps it readable.
     """
-    big = size * 4
-    canvas = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    mask = flame_mask(font_path, round(big * scale))
-    white = Image.new("RGBA", mask.size, (255, 255, 255, 255))
-    canvas.paste(white, ((big - mask.width) // 2, (big - mask.height) // 2), mask)
-    alpha = canvas.getchannel("A").resize((size, size), Image.LANCZOS)
+    alpha = fit(mark, size * 4, scale).getchannel("A").resize((size, size), Image.LANCZOS)
     icon = Image.new("RGBA", (size, size), (255, 255, 255, 0))
     icon.putalpha(alpha)
     return icon
@@ -124,45 +109,45 @@ def save(img, *parts):
 
 
 def main():
-    font = find_font()
+    source = Image.open(SOURCE).convert("RGBA")
+    mark = shuttle(source)
 
-    # Source artwork (kept in the repo for reuse, e.g. store listings).
-    save(rounded_icon(font, 1024), "assets", "branding", "icon.png")
-    save(transparent_flame(font, 1024, 0.8), "assets", "branding", "flame.png")
+    # Reusable artwork (store listings, README) and the in-app mark, which
+    # PetecaMark loads as a Flutter asset (2x/3x for sharp rendering).
+    save(rounded_icon(source, 1024), "assets", "branding", "icon.png")
+    save(fit(mark, 1024, 1.0), "assets", "branding", "mark.png")
+    save(fit(mark, 128, 1.0), "assets", "branding", "mark_small.png")
 
     # Web: favicon, PWA icons, splash image.
-    save(rounded_icon(font, 64), "web", "favicon.png")
+    save(rounded_icon(source, 64), "web", "favicon.png")
     for size in (192, 512):
-        save(rounded_icon(font, size), "web", "icons", f"Icon-{size}.png")
-        save(full_bleed_icon(font, size), "web", "icons", f"Icon-maskable-{size}.png")
-    save(transparent_flame(font, 256, 0.9), "web", "splash", "flame.png")
+        save(rounded_icon(source, size), "web", "icons", f"Icon-{size}.png")
+        save(full_bleed_icon(mark, size), "web", "icons", f"Icon-maskable-{size}.png")
+    save(fit(mark, 256, 0.92), "web", "splash", "flame.png")
 
     # Android: legacy launcher icons (48dp), adaptive foregrounds (108dp, art
-    # inside the 66dp safe zone) and pre-Android-12 splash image (96dp).
+    # inside the 66dp safe zone), pre-Android-12 splash (96dp) and the
+    # notification icon (24dp).
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
     res = ("android", "app", "src", "main", "res")
     for name, factor in densities.items():
-        save(rounded_icon(font, round(48 * factor)), *res, f"mipmap-{name}", "ic_launcher.png")
-        save(transparent_flame(font, round(108 * factor), 0.42),
+        save(rounded_icon(source, round(48 * factor)), *res, f"mipmap-{name}", "ic_launcher.png")
+        save(fit(mark, round(108 * factor), 0.5),
              *res, f"drawable-{name}", "ic_launcher_foreground.png")
-        save(transparent_flame(font, round(96 * factor), 0.9),
-             *res, f"drawable-{name}", "splash.png")
-        # Notification (status bar) icon: 24dp, white silhouette.
-        save(notification_icon(font, round(24 * factor)),
+        save(fit(mark, round(96 * factor), 0.9), *res, f"drawable-{name}", "splash.png")
+        save(notification_icon(mark, round(24 * factor)),
              *res, f"drawable-{name}", "ic_stat_peteca.png")
 
     # Windows: app/installer icon (multi-size .ico).
-    ico = rounded_icon(font, 256)
+    ico = rounded_icon(source, 256)
     path = os.path.join(ROOT, "windows", "runner", "resources", "app_icon.ico")
     ico.save(path, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     print("wrote", os.path.relpath(path, ROOT))
 
-    # Linux: window/desktop icon.
-    save(rounded_icon(font, 512), "linux", "icons", "burner.png")
-
-    # Linux top-bar (AppIndicator) icon: the flame alone, bundled as a Flutter
-    # asset because tray_manager loads it from data/flutter_assets.
-    save(transparent_flame(font, 64, 0.92), "assets", "tray", "burner_tray.png")
+    # Linux: window/desktop icon, and the top-bar (AppIndicator) icon, which
+    # tray_manager loads from data/flutter_assets.
+    save(rounded_icon(source, 512), "linux", "icons", "burner.png")
+    save(fit(mark, 64, 0.94), "assets", "tray", "burner_tray.png")
 
 
 if __name__ == "__main__":

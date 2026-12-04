@@ -107,7 +107,7 @@ class AppNotifications(private val context: Context, messenger: BinaryMessenger)
         val tap = tapIntent(id, payload)
         val builder = NotificationCompat.Builder(context, if (urgent) RequestNotification.CHANNEL_ID else CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_peteca)
-            .setColor(0xFFE8590C.toInt()) // BurnerTheme.seed
+            .setColor(0xFF7A5F00.toInt()) // BurnerColors.light.accent (gold, readable on the shade)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(style)
