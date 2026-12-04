@@ -6,22 +6,21 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-04
+
 ### Added
-- **Peteca Premium:** pay once (PIX or card, or Google Play on Android) for
-  3, 6 or 12 months of bigger drops, 80, 150 or 250 MB at a time, plus
-  Dropmail and up to 2 GB a day. It doesn't renew by itself; buying again
-  adds the time. Plans opens a new sheet that waits for the payment and
-  switches Premium on by itself.
-- **Dropmail (Premium):** send files and notes to your own devices instead
-  of making a code. Every device signed in to your account gets them, even
-  one that was off, with a "new" badge and a notification. They wait up to
-  7 days.
-- **Try without an account:** three free sends before signing up. Creating
-  the account afterwards keeps what you sent.
 - **Drafts are kept:** what you type on Send, the options you picked and
   (on Ubuntu and Android) the files you chose are still there after you
   leave the app or reload the page. They're kept only on this device, per
   account, and cleared once sent.
+- **Ready for Peteca Premium** (not on sale yet): pay once (PIX or card, or
+  Google Play on Android) for 3, 6 or 12 months of bigger drops, 80, 150 or
+  250 MB at a time, plus up to 2 GB a day. It won't renew by itself.
+- **Dropmail** (comes with Premium): send files and notes to your own
+  devices instead of making a code. Every device signed in to your account
+  gets them, even one that was off, for up to 7 days.
+- **Ready for trying Peteca without an account** (not switched on yet):
+  three free sends before signing up, keeping what you sent.
 
 ### Changed
 - **Limits are per drop:** the free plan sends up to 25 MB per drop (all
