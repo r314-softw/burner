@@ -426,9 +426,16 @@ is the template. Without it the app shows `SetupRequiredApp`.
   in Portuguese it is feminine: "a Peteca"). Code identifiers (`BurnerTheme`,
   `BurnerColors`, `BurnerApp`…), l10n keys and storage keys keep the old name. The package, binary
   and folder names stay `burner`.
-- The icon is the Material `local_fire_department` glyph with an ember
-  gradient on `#201A17`. `tool/generate_icons.py` renders every platform's
-  icons and splash images from it. Re-run the script rather than editing PNGs.
+- The icon is a shuttlecock ("peteca"): gold outline, teal feather, lime
+  band and coral tip on an olive squircle. The designed source is
+  `assets/branding/icon-source.png`; `tool/generate_icons.py` cuts the
+  shuttlecock out of it and renders every platform's icons, splash images,
+  the tray icon and the in-app mark (`assets/branding/mark*.png`, shown by
+  `PetecaMark`). Re-run the script rather than editing PNGs.
+- Colour roles come from the icon: gold = primary (`brandGradient`, text on
+  it `onGold`), teal = secondary and Nearby (`tealGradient`, `onTeal`),
+  lime = success/premium, coral = danger/burn, olive = backgrounds. Light
+  mode uses darker variants (gold `#7A5F00`, teal `#00796B`) for 4.5:1.
 - Splash: Android uses `drawable*/launch_background.xml` (API ≤30) and
   `values*-v31/styles.xml` (API 31+). Web uses the `#splash` div in
   `web/index.html`, removed on `flutter-first-frame`. All platforms then show
@@ -441,9 +448,10 @@ is the template. Without it the app shows `SetupRequiredApp`.
   …)` (zero when the OS asks for reduced motion). Build screens from
   `ui_kit.dart` components; add new shared pieces there.
 - Brand colours are duplicated in `BurnerTheme`, `generate_icons.py`,
-  `android/.../values/colors.xml`, `web/index.html` and
-  `linux/runner/my_application.cc`. Change them together.
-- Android notification icon: `drawable-*/ic_stat_peteca.png`, a white flame on
+  `android/.../values/colors.xml`, `web/index.html`, `web/share.html`,
+  `web/manifest.json`, `linux/runner/my_application.cc` and the Kotlin
+  notifications' `setColor`. Change them together.
+- Android notification icon: `drawable-*/ic_stat_peteca.png`, a white shuttlecock on
   transparent (Android only uses its alpha), also from `generate_icons.py`.
   Never pass the launcher mipmap to `setSmallIcon`.
 - Linux window icon: `linux/icons/burner.png` is installed to `data/` by

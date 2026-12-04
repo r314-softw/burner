@@ -291,7 +291,7 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: BurnerFlame(size: size, gradient: true));
+    return Center(child: PetecaMark(size: size));
   }
 }
 
@@ -372,7 +372,7 @@ class _BrandPanel extends StatelessWidget {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: BurnerTheme.seed.withValues(alpha: 0.18),
+                                color: BurnerTheme.brandGold.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(icon, color: ink, size: 20),
@@ -385,7 +385,7 @@ class _BrandPanel extends StatelessWidget {
                                   Text(
                                     title,
                                     style: t.titleSmall?.copyWith(
-                                      color: BurnerTheme.flameBottom,
+                                      color: BurnerTheme.brandGold,
                                     ),
                                   ),
                                   Text(

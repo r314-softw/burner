@@ -80,6 +80,8 @@ flutter:
 
   assets:
     - assets/tray/burner_tray.png
+    - assets/branding/mark.png
+    - assets/branding/mark_small.png
 
   # Bundled so the UI looks the same on Ubuntu, Android and web (SIL OFL,
   # licences in assets/fonts/).

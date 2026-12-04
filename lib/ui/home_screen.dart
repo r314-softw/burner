@@ -344,12 +344,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   labelType: NavigationRailLabelType.all,
                   minWidth: 60,
                   selectedIconTheme: const IconThemeData(
-                    color: BurnerTheme.flameBottom,
+                    color: BurnerTheme.brandGold,
                   ),
                   selectedLabelTextStyle: Theme.of(context)
                       .textTheme
                       .labelMedium
-                      ?.copyWith(color: BurnerTheme.flameBottom),
+                      ?.copyWith(color: BurnerTheme.brandGold),
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
                     child: PopIn(child: _BrandMark()),
@@ -422,7 +422,7 @@ class _BrandMark extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       label: context.l10n.appTitle,
-      child: const Center(child: BurnerFlame(size: 20, gradient: false)),
+      child: const Center(child: PetecaMark(size: 22)),
     );
   }
 }
@@ -451,13 +451,13 @@ class _AccountMenu extends StatelessWidget {
           alignment: Alignment.center,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            gradient: BurnerColors.emberGradient,
+            gradient: BurnerColors.brandGradient,
           ),
           child: Text(
             email.isEmpty ? '?' : email[0].toUpperCase(),
             style: const TextStyle(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1C0F06),
+              color: BurnerColors.onGold,
               fontSize: 13,
             ),
           ),

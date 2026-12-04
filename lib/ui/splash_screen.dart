@@ -1,4 +1,3 @@
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
@@ -20,7 +19,7 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            BurnerFlame(size: 96),
+            PetecaMark(size: 96),
             SizedBox(height: 16),
             Text(
               'Peteca',
@@ -36,7 +35,7 @@ class SplashScreen extends StatelessWidget {
               dimension: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: BurnerTheme.flameBottom,
+                color: BurnerTheme.brandGold,
               ),
             ),
           ],
@@ -46,34 +45,38 @@ class SplashScreen extends StatelessWidget {
   }
 }
 
-/// The app's flame mark with the ember gradient used by the launcher icons.
-class BurnerFlame extends StatelessWidget {
-  const BurnerFlame({super.key, this.size = 48, this.gradient = true});
+/// The app's mark: the shuttlecock from the launcher icon, on transparent.
+///
+/// [monochrome] paints the silhouette in one colour (gold unless [color] is
+/// given), for small chrome like the navigation rail.
+class PetecaMark extends StatelessWidget {
+  const PetecaMark({
+    super.key,
+    this.size = 48,
+    this.monochrome = false,
+    this.color,
+  });
 
   final double size;
-  final bool gradient;
+  final bool monochrome;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    return gradient
-        ? ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (bounds) => LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.yellowAccent,
-                BurnerTheme.flameBottom,
-                BurnerTheme.seed,
-                BurnerTheme.flamePallet4.withAlpha(150),
-              ],
-            ).createShader(bounds),
-            child: Icon(Icons.local_fire_department, size: size),
-          )
-        : Icon(
-            Icons.local_fire_department,
-            size: size,
-            color: BurnerTheme.flameBottom,
-          );
+    final image = Image.asset(
+      size <= 64 ? 'assets/branding/mark_small.png' : 'assets/branding/mark.png',
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+      excludeFromSemantics: true,
+    );
+    if (!monochrome) return image;
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(
+        color ?? BurnerTheme.brandGold,
+        BlendMode.srcIn,
+      ),
+      child: image,
+    );
   }
 }

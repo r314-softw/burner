@@ -530,7 +530,7 @@ class _DropZone extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            gradient: BurnerColors.emberGradient,
+            gradient: BurnerColors.brandGradient,
             borderRadius: BorderRadius.circular(20),
           ),
           child: AnimatedSwitcher(
@@ -541,7 +541,7 @@ class _DropZone extends StatelessWidget {
               dragging ? Icons.download_rounded : Icons.upload_rounded,
               key: ValueKey(dragging),
               size: 32,
-              color: const Color(0xFF1C0F06),
+              color: BurnerColors.onGold,
             ),
           ),
         ),

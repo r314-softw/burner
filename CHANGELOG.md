@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **New look:** Peteca has a new icon, a shuttlecock ("peteca"), on every
+  platform. The app follows it: gold buttons and highlights, teal for
+  Nearby, and warm olive-tinted backgrounds in dark and light mode.
+
 ## [1.11.1] - 2026-12-04
 
 ### Changed

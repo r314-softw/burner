@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Peteca's design system: ember brand on warm neutrals, Material 3,
+/// Peteca's design system: the shuttlecock's gold, teal, lime and coral on
+/// olive-tinted neutrals, Material 3,
 /// light + dark, Inter for UI text and JetBrains Mono for codes.
 ///
 /// Components read colours from [Theme.of] / [BurnerColors.of], never from
@@ -8,22 +9,24 @@ import 'package:flutter/material.dart';
 class BurnerTheme {
   const BurnerTheme._();
 
-  static const seed = Color(0xFFE8590C);
-
-  /// Splash/icon colours. Keep in sync with tool/generate_icons.py,
-  /// android/app/src/main/res/values/colors.xml, web/index.html and
+  /// Brand colours, taken from the shuttlecock icon
+  /// (assets/branding/icon-source.png). Keep in sync with
+  /// tool/generate_icons.py, android/app/src/main/res/values/colors.xml,
+  /// web/index.html, web/share.html, web/manifest.json and
   /// linux/runner/my_application.cc.
-  static const splashBackground = Color.fromARGB(255, 5, 5, 5);
-  static const flameBottom = Color(0xFFFFB04D);
+  static const brandGold = Color(0xFFFFCC00); // outline: primary
+  static const brandTeal = Color(0xFF00BFA8); // feather: secondary, Nearby
+  static const brandTealDeep = Color(0xFF006058);
+  static const brandLime = Color(0xFFC5CF13); // band: success, premium
+  static const brandCoral = Color(0xFFFF393C); // tip: danger, burn
+  static const brandOlive = Color(0xFF453A0C); // icon background
+  static const brandOliveLight = Color(0xFF7A6418);
 
-  static const flamePallet0 = Color.fromARGB(255, 37, 68, 141);
-  static const flamePallet1 = Color(0xFF8E1523);
-  static const flamePallet2 = Color(0xFF86396E);
-  static const flamePallet3 = Color(0xFFC23E73);
-  static const flamePallet4 = Color(0xFFCE4F2F);
+  static const seed = brandGold;
+  static const splashBackground = Color(0xFF12100A);
 
   /// Accent for Bluetooth / Nearby actions.
-  static const nearby = Colors.blueAccent;
+  static const nearby = brandTeal;
 
   static const fontFamily = 'Inter';
   static const monoFamily = 'JetBrainsMono';
@@ -37,15 +40,15 @@ class BurnerTheme {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: tokens.accent,
-      onPrimary: dark ? const Color(0xFF1C0F06) : Colors.white,
+      onPrimary: dark ? BurnerColors.onGold : Colors.white,
       primaryContainer: tokens.accentSoft,
       onPrimaryContainer: tokens.accentStrong,
-      secondary: tokens.accentStrong,
-      onSecondary: dark ? const Color(0xFF1C0F06) : Colors.white,
+      secondary: tokens.secondary,
+      onSecondary: dark ? const Color(0xFF04201C) : Colors.white,
       secondaryContainer: tokens.surfaceRaised,
       onSecondaryContainer: tokens.text,
       tertiary: tokens.success,
-      onTertiary: Colors.white,
+      onTertiary: dark ? BurnerColors.onGold : Colors.white,
       error: tokens.danger,
       onError: Colors.white,
       errorContainer: tokens.dangerSoft,
@@ -411,6 +414,8 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
     required this.successSoft,
     required this.danger,
     required this.dangerSoft,
+    required this.secondary,
+    required this.secondarySoft,
   });
 
   final Color background;
@@ -429,67 +434,86 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
   final Color successSoft;
   final Color danger;
   final Color dangerSoft;
+  final Color secondary;
+  final Color secondarySoft;
 
-  /// The brand ember gradient (flame, primary actions, highlights).
-  static const emberGradient = LinearGradient(
+  /// Text and icons on [brandGradient] / gold surfaces.
+  static const onGold = Color(0xFF1F1A05);
+
+  /// The shuttlecock's gold (primary actions, avatar, highlights). Text on
+  /// it uses [onGold].
+  static const brandGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Colors.yellowAccent,
-      BurnerTheme.flameBottom,
-      BurnerTheme.seed,
-      // BurnerTheme.flamePallet4,
-      // BurnerTheme.flamePallet4.withAlpha(150),
-    ],
+    colors: [Color(0xFFFFE45C), BurnerTheme.brandGold, Color(0xFFF2B300)],
   );
 
-  /// Dark ember backdrop of the sign-in screen.
+  /// The teal feather (Nearby, secondary highlights), kept to its light
+  /// half so [onTeal] text stays readable. Text on it uses [onTeal].
+  static const tealGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFF2BD4BE), Color(0xFF00A796)],
+  );
+
+  /// Text and icons on [tealGradient].
+  static const onTeal = Color(0xFF04201C);
+
+  /// Dark olive backdrop of the sign-in screen (the icon's background,
+  /// darkened for text).
   static const nightGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFF2A1A11),
+      Color(0xFF3A300C),
       BurnerTheme.splashBackground,
-      Color(0xFF14100E),
+      Color(0xFF1C180C),
     ],
   );
 
+  // Contrast (WCAG): text on background 16.8:1 dark / 15.7:1 light; every
+  // accent, success, danger and secondary colour is >= 4.5:1 on its
+  // surface in both modes.
   static const dark = BurnerColors(
-    background: Color(0xFF14100E),
-    surface: Color(0xFF1C1714),
-    surfaceRaised: Color(0xFF27201C),
-    surfaceSunken: Color(0xFF110D0B),
-    border: Color(0xFF2E2622),
-    borderStrong: Color(0xFF4A3E37),
-    text: Color(0xFFF7F1EC),
-    textMuted: Color(0xFFB9ABA1),
-    textFaint: Color(0xFF7D6F66),
-    accent: Color(0xFFFF8A3D),
-    accentStrong: Color(0xFFFFB27A),
-    accentSoft: Color(0xFF3A2416),
-    success: Color(0xFF4ADE80),
-    successSoft: Color(0xFF163322),
-    danger: Color(0xFFF87171),
-    dangerSoft: Color(0xFF3B1A1A),
+    background: Color(0xFF12100A),
+    surface: Color(0xFF1B1810),
+    surfaceRaised: Color(0xFF252114),
+    surfaceSunken: Color(0xFF0D0B07),
+    border: Color(0xFF2E2915),
+    borderStrong: Color(0xFF4A4222),
+    text: Color(0xFFF6F1DE),
+    textMuted: Color(0xFFC2B994),
+    textFaint: Color(0xFF8C8463),
+    accent: BurnerTheme.brandGold,
+    accentStrong: Color(0xFFFFE066),
+    accentSoft: Color(0xFF3A3008),
+    success: BurnerTheme.brandLime,
+    successSoft: Color(0xFF2A2C08),
+    danger: Color(0xFFFF6B6E),
+    dangerSoft: Color(0xFF3D1617),
+    secondary: Color(0xFF2BD4BE),
+    secondarySoft: Color(0xFF0B2C28),
   );
 
   static const light = BurnerColors(
-    background: Color(0xFFFAF6F3),
+    background: Color(0xFFFBF8EE),
     surface: Color(0xFFFFFFFF),
-    surfaceRaised: Color(0xFFF3ECE6),
-    surfaceSunken: Color(0xFFF6F0EB),
-    border: Color(0xFFEADFD6),
-    borderStrong: Color(0xFFD4C4B8),
-    text: Color(0xFF1F1915),
-    textMuted: Color(0xFF6B5D53),
-    textFaint: Color(0xFF9A8B80),
-    accent: Color(0xFFC2410C),
-    accentStrong: Color(0xFFA2360A),
-    accentSoft: Color(0xFFFFE8D9),
-    success: Color(0xFF15803D),
-    successSoft: Color(0xFFDCFCE7),
-    danger: Color(0xFFB91C1C),
-    dangerSoft: Color(0xFFFEE2E2),
+    surfaceRaised: Color(0xFFF3EEDC),
+    surfaceSunken: Color(0xFFF6F2E4),
+    border: Color(0xFFE8E0C6),
+    borderStrong: Color(0xFFD2C69E),
+    text: Color(0xFF231E0C),
+    textMuted: Color(0xFF6B6342),
+    textFaint: Color(0xFF978E6A),
+    accent: Color(0xFF7A5F00),
+    accentStrong: Color(0xFF5E4900),
+    accentSoft: Color(0xFFFFF3C2),
+    success: Color(0xFF5B6B00),
+    successSoft: Color(0xFFF1F5C8),
+    danger: Color(0xFFC62828),
+    dangerSoft: Color(0xFFFDE3E3),
+    secondary: Color(0xFF00796B),
+    secondarySoft: Color(0xFFD5F3EE),
   );
 
   static BurnerColors of(BuildContext context) =>
@@ -518,6 +542,8 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
       success: l(success, other.success),
       successSoft: l(successSoft, other.successSoft),
       danger: l(danger, other.danger),
+      secondary: l(secondary, other.secondary),
+      secondarySoft: l(secondarySoft, other.secondarySoft),
       dangerSoft: l(dangerSoft, other.dangerSoft),
     );
   }
