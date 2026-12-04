@@ -44,6 +44,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get signedInAs => 'Conectado como';
 
   @override
+  String get tierDev => 'Dev';
+
+  @override
+  String get tierFree => 'Grátis';
+
+  @override
+  String get tierPremium => 'Premium';
+
+  @override
+  String accountWithTier(String tier) {
+    return 'Conta · $tier';
+  }
+
+  @override
   String get signOut => 'Sair';
 
   @override

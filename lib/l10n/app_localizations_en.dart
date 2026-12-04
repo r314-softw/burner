@@ -44,6 +44,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedInAs => 'Signed in as';
 
   @override
+  String get tierDev => 'Dev';
+
+  @override
+  String get tierFree => 'Free';
+
+  @override
+  String get tierPremium => 'Premium';
+
+  @override
+  String accountWithTier(String tier) {
+    return 'Account · $tier';
+  }
+
+  @override
   String get signOut => 'Sign out';
 
   @override

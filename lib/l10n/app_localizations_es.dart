@@ -44,6 +44,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get signedInAs => 'Sesión iniciada como';
 
   @override
+  String get tierDev => 'Dev';
+
+  @override
+  String get tierFree => 'Gratis';
+
+  @override
+  String get tierPremium => 'Premium';
+
+  @override
+  String accountWithTier(String tier) {
+    return 'Cuenta · $tier';
+  }
+
+  @override
   String get signOut => 'Cerrar sesión';
 
   @override

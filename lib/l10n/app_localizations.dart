@@ -166,6 +166,30 @@ abstract class AppLocalizations {
   /// **'Signed in as'**
   String get signedInAs;
 
+  /// No description provided for @tierDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Dev'**
+  String get tierDev;
+
+  /// No description provided for @tierFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get tierFree;
+
+  /// No description provided for @tierPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get tierPremium;
+
+  /// No description provided for @accountWithTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Account · {tier}'**
+  String accountWithTier(String tier);
+
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:

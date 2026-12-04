@@ -11,6 +11,17 @@
   "navMyDrops": "My drops",
   "account": "Account",
   "signedInAs": "Signed in as",
+  "tierDev": "Dev",
+  "tierFree": "Free",
+  "tierPremium": "Premium",
+  "accountWithTier": "Account · {tier}",
+  "@accountWithTier": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      }
+    }
+  },
   "signOut": "Sign out",
   "language": "Language",
   "languageSystem": "System default",
