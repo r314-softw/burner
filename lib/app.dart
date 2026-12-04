@@ -14,6 +14,8 @@ import 'notifications/background_host.dart';
 import 'nearby/nearby_service.dart';
 import 'push/push_service.dart';
 import 'support/support_service.dart';
+import 'telemetry/telemetry.dart';
+import 'ui/cookie_banner.dart';
 import 'updates/update_controller.dart';
 import 'services/account_service.dart';
 import 'services/app_config_service.dart';
@@ -163,7 +165,11 @@ class _BurnerAppState extends State<BurnerApp> {
           themeMode: _theme.mode,
           locale: _locale.locale,
           builder: (context, child) => buildWindowFrame(
-            kIsWeb ? BetaRibbon(child: child!) : child!,
+            kIsWeb
+                ? BetaRibbon(
+                    child: CookieBanner(telemetry: Telemetry.instance, child: child!),
+                  )
+                : child!,
             enabled: widget.desktop?.customFrame ?? false,
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,

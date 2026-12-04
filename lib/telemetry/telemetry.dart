@@ -45,16 +45,38 @@ class Telemetry extends ChangeNotifier {
   static const _clientIdKey = 'telemetry.clientId';
 
   bool _enabled = true;
+  bool _undecided = false;
+  bool _bound = false;
 
-  /// Whether this device shares usage and crash reports (on by default).
+  /// Whether this device shares usage and crash reports (on by default in
+  /// the apps; on the web only once the visitor accepts, see [undecided]).
   bool get enabled => _enabled;
+
+  /// The web's cookie choice hasn't been made yet: nothing is sent and no
+  /// analytics id is stored until [setEnabled] records it.
+  bool get undecided => _undecided;
 
   /// Whether there is anything to switch off (a configured build).
   bool get available => analytics != null || errors != null;
 
-  Future<void> load() async {
+  /// Reads the saved choice. With [askFirst] (the web, where analytics
+  /// storage needs consent) it starts off and [undecided] until the
+  /// visitor picks; the apps start on and can be switched off.
+  Future<void> load({bool askFirst = false}) async {
     final prefs = await SharedPreferences.getInstance();
-    _enabled = prefs.getBool(_enabledKey) ?? true;
+    final saved = prefs.getBool(_enabledKey);
+    _enabled = saved ?? !askFirst;
+    _undecided = saved == null && askFirst && available;
+    if (_enabled) await _bind(prefs);
+    analytics?.setUserProperty('platform', platform);
+    analytics?.setUserProperty('app_version', version);
+    if (!_enabled) analytics?.discard();
+    notifyListeners();
+  }
+
+  /// The analytics client id, created on first use (only once sharing is on).
+  Future<void> _bind(SharedPreferences prefs) async {
+    if (_bound) return;
     var id = prefs.getString(_clientIdKey);
     if (id == null) {
       final r = Random.secure();
@@ -63,21 +85,31 @@ class Telemetry extends ChangeNotifier {
       await prefs.setString(_clientIdKey, id);
     }
     analytics?.bind(id);
-    analytics?.setUserProperty('platform', platform);
-    analytics?.setUserProperty('app_version', version);
-    if (!_enabled) analytics?.discard();
-    notifyListeners();
+    _bound = true;
   }
 
   Future<void> setEnabled(bool value) async {
-    if (value == _enabled) return;
-    if (!value) event('telemetry_off');
-    await analytics?.flush();
-    _enabled = value;
-    if (!value) analytics?.discard();
-    notifyListeners();
+    if (value == _enabled && !_undecided) return;
+    final wasUndecided = _undecided;
+    _undecided = false;
+    if (value != _enabled) {
+      if (!value) event('telemetry_off');
+      await analytics?.flush();
+      _enabled = value;
+      if (!value) analytics?.discard();
+    }
     final prefs = await SharedPreferences.getInstance();
+    if (value) {
+      await _bind(prefs);
+    } else {
+      // Switched off: forget the analytics id too (a new one if it's
+      // switched back on).
+      await prefs.remove(_clientIdKey);
+      _bound = false;
+    }
+    notifyListeners();
     await prefs.setBool(_enabledKey, value);
+    if (wasUndecided) event('cookie_choice', {'analytics': value});
   }
 
   /// Records an analytics event. Names and parameters follow GA4's rules:

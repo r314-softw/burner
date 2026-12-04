@@ -184,6 +184,54 @@ packages/burner/ui/send_page.dart 168:7  _send''');
       expect(ids.single, matches(RegExp(r'^\d+\.\d+$')));
     });
 
+    test('web: nothing sent or stored until the cookie choice, then it follows it', () async {
+      final t = telemetry();
+      await t.load(askFirst: true);
+      expect(t.undecided, isTrue);
+      expect(t.enabled, isFalse);
+      t.event('before');
+      t.error(StateError('x'), null);
+      await t.flush();
+      expect(sent, isEmpty);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('telemetry.clientId'), isNull, reason: 'no analytics id before consent');
+
+      await t.setEnabled(true);
+      expect(t.undecided, isFalse);
+      t.event('after');
+      await t.flush();
+      expect(eventNames(), ['cookie_choice', 'after']);
+      expect(prefs.getString('telemetry.clientId'), isNotNull);
+
+      final again = telemetry();
+      await again.load(askFirst: true);
+      expect(again.undecided, isFalse);
+      expect(again.enabled, isTrue);
+    });
+
+    test('web: "essential only" is remembered and sends nothing', () async {
+      final t = telemetry();
+      await t.load(askFirst: true);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('telemetry.clientId', '1.2'); // from an older version
+      await t.setEnabled(false);
+      expect(t.undecided, isFalse);
+      expect(prefs.getString('telemetry.clientId'), isNull);
+      t.event('x');
+      await t.flush();
+      expect(sent, isEmpty);
+      final again = telemetry();
+      await again.load(askFirst: true);
+      expect(again.undecided, isFalse);
+      expect(again.enabled, isFalse);
+    });
+
+    test('a build without analytics never asks', () async {
+      final t = Telemetry();
+      await t.load(askFirst: true);
+      expect(t.undecided, isFalse);
+    });
+
     test('turned off, it stops sending and remembers', () async {
       final t = telemetry();
       await t.load();

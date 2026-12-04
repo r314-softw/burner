@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -56,7 +57,8 @@ Future<void> main(List<String> args) async {
   final version = (await PackageInfo.fromPlatform()).version;
   final telemetry = Telemetry.instance = createTelemetry(config, version);
   telemetry.installCrashHandlers();
-  await telemetry.load();
+  // On the web, analytics waits for the cookie choice (CookieBanner).
+  await telemetry.load(askFirst: kIsWeb);
 
   // Ubuntu/Windows: one fixed window size.
   await DesktopWindow.lockSize();
