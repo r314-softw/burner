@@ -458,6 +458,8 @@ Flow (`lib/billing/`, `PremiumSheet` in `ui/paywall_sheet.dart`):
   can pay (`testers_only`), so a sandbox build can't hand out free Premium.
   Keys are Secret Manager secrets `ABACATEPAY_KEY_SANDBOX` (`abc_dev_…`),
   `ABACATEPAY_KEY_PRODUCTION` (`abc_prod_…`), `ABACATEPAY_WEBHOOK_SECRET`.
+  Non-secret parameters (`PLAY_PACKAGE_NAME`) are in `functions/.env`; a
+  non-interactive deploy fails without them.
 - Refunds/disputes (`checkout.refunded|disputed`) take the months back.
   Play refunds aren't handled yet (needs Real-time developer notifications).
 
