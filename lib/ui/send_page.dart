@@ -13,6 +13,7 @@ import '../services/share_intake.dart';
 import '../util/format.dart';
 import '../config/features.dart';
 import 'errors.dart';
+import 'files_consent.dart';
 import 'paywall_sheet.dart';
 import 'trial.dart';
 import 'nearby/send_sheet.dart';
@@ -228,6 +229,7 @@ class _SendPageState extends State<SendPage> {
   }
 
   Future<void> _send() async {
+    if (!await ensureFilesConsent(context) || !mounted) return;
     setState(() {
       _sending = true;
       _progress = _files.isEmpty ? null : 0;
@@ -275,6 +277,7 @@ class _SendPageState extends State<SendPage> {
       if (Features.paywallEnabled) showPaywall(context, reason: 'dropmail');
       return;
     }
+    if (!await ensureFilesConsent(context) || !mounted) return;
     final s = ServicesScope.of(context);
     setState(() {
       _sending = true;
@@ -315,6 +318,7 @@ class _SendPageState extends State<SendPage> {
   }
 
   Future<void> _sendNearby() async {
+    if (!await ensureFilesConsent(context) || !mounted) return;
     final delivered = await showNearbySendSheet(
       context,
       _request(),

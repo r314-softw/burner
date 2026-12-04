@@ -366,6 +366,7 @@ service cloud.firestore {
       function profileKeys() {
         return counters().concat(['lastActiveAt', 'tier', 'planMb', 'planUntil',
                                   'termsVersion', 'termsAcceptedAt',
+                                  'filesConsentVersion', 'filesConsentAt',
                                   'windowStartedAt', 'windowBytes']);
       }
 
@@ -397,11 +398,21 @@ service cloud.firestore {
         return d.get('termsVersion', 0) == 1 && d.get('termsAcceptedAt', null) == request.time;
       }
 
+      // Agreeing to how sent files are handled (before the first send)
+      // records version 1 and the server time. Keep in sync with
+      // FilesConsentLimits in lib/services/account_service.dart.
+      function acceptsFilesConsent() {
+        let d = request.resource.data;
+        return d.get('filesConsentVersion', 0) == 1 && d.get('filesConsentAt', null) == request.time;
+      }
+
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid && validProfile()
         && !request.resource.data.keys().hasAny(['tier', 'planMb', 'planUntil'])
         && (!request.resource.data.keys().hasAny(['termsVersion', 'termsAcceptedAt'])
-            || acceptsTerms());
+            || acceptsTerms())
+        && (!request.resource.data.keys().hasAny(['filesConsentVersion', 'filesConsentAt'])
+            || acceptsFilesConsent());
       // Account deletion removes the profile.
       allow delete: if signedIn() && request.auth.uid == uid;
       allow update: if signedIn() && request.auth.uid == uid
@@ -412,7 +423,11 @@ service cloud.firestore {
         && ((request.resource.data.get('termsVersion', 0) == resource.data.get('termsVersion', 0)
              && request.resource.data.get('termsAcceptedAt', null)
                   == resource.data.get('termsAcceptedAt', null))
-            || acceptsTerms());
+            || acceptsTerms())
+        && ((request.resource.data.get('filesConsentVersion', 0) == resource.data.get('filesConsentVersion', 0)
+             && request.resource.data.get('filesConsentAt', null)
+                  == resource.data.get('filesConsentAt', null))
+            || acceptsFilesConsent());
     }
 
     // tickets/{id}: support requests. A user creates their own and reads their

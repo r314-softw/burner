@@ -78,6 +78,13 @@ class TermsLimits {
   static const current = 1;
 }
 
+/// Version of the "how your files are handled" consent asked before the
+/// first send. `firestore.rules` mirrors it (`acceptsFilesConsent`).
+class FilesConsentLimits {
+  const FilesConsentLimits._();
+  static const current = 1;
+}
+
 /// The signed-in user's `users/{uid}` document, as far as limits and terms
 /// are concerned.
 class AccountProfile {
@@ -87,6 +94,8 @@ class AccountProfile {
     this.planUntil,
     this.termsVersion = 0,
     this.termsAcceptedAt,
+    this.filesConsentVersion = 0,
+    this.filesConsentAt,
     this.windowStartedAt,
     this.windowBytes = 0,
   });
@@ -107,6 +116,12 @@ class AccountProfile {
   final int windowBytes;
 
   bool get acceptedTerms => termsVersion >= TermsLimits.current;
+
+  /// Agreed to how sent files are handled, and when (server time).
+  final int filesConsentVersion;
+  final DateTime? filesConsentAt;
+
+  bool get acceptedFilesConsent => filesConsentVersion >= FilesConsentLimits.current;
 
   /// Premium is active at [now].
   bool premiumAt(DateTime now) =>
@@ -129,6 +144,8 @@ class AccountProfile {
     planUntil: map['planUntil'] as DateTime?,
     termsVersion: (map['termsVersion'] as num?)?.toInt() ?? 0,
     termsAcceptedAt: map['termsAcceptedAt'] as DateTime?,
+    filesConsentVersion: (map['filesConsentVersion'] as num?)?.toInt() ?? 0,
+    filesConsentAt: map['filesConsentAt'] as DateTime?,
     windowStartedAt: map['windowStartedAt'] as DateTime?,
     windowBytes: (map['windowBytes'] as num?)?.toInt() ?? 0,
   );
@@ -158,6 +175,8 @@ class AccountProfile {
     planUntil: planUntil,
     termsVersion: termsVersion ?? this.termsVersion,
     termsAcceptedAt: termsAcceptedAt ?? this.termsAcceptedAt,
+    filesConsentVersion: filesConsentVersion,
+    filesConsentAt: filesConsentAt,
     windowStartedAt: windowStartedAt ?? this.windowStartedAt,
     windowBytes: windowBytes ?? this.windowBytes,
   );
@@ -211,6 +230,18 @@ class AccountService extends ChangeNotifier {
     ]);
     final profile = await load(refresh: true);
     return profile;
+  }
+
+  /// Records that the user agreed to how sent files are handled.
+  Future<AccountProfile> acceptFilesConsent() async {
+    await _firestore.commit([
+      FirestoreWrite.merge(
+        _firestore.documentName('users/$_uid'),
+        data: {'filesConsentVersion': FilesConsentLimits.current},
+        serverTimestamps: const ['filesConsentAt', 'lastActiveAt'],
+      ),
+    ]);
+    return load(refresh: true);
   }
 
   /// Remembers a finished send in the local cache (the commit already wrote

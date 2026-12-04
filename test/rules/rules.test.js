@@ -118,6 +118,20 @@ test('users cannot write their own plan', async () => {
   await assertSucceeds(setDoc(doc(db, 'users/u7'), {dropsCreated: increment(1)}, {merge: true}));
 });
 
+test('consent to how files are handled: version 1 at server time, then fixed', async () => {
+  await profile('c1');
+  const db = user('c1').firestore();
+  await assertFails(setDoc(doc(db, 'users/c1'), {filesConsentVersion: 1, filesConsentAt: Timestamp.now()}, {merge: true}));
+  await assertFails(setDoc(doc(db, 'users/c1'), {filesConsentVersion: 2, filesConsentAt: serverTimestamp()}, {merge: true}));
+  await assertSucceeds(setDoc(doc(db, 'users/c1'), {filesConsentVersion: 1, filesConsentAt: serverTimestamp()}, {merge: true}));
+  // Counters still update without touching it; it can't be rewritten to another time.
+  await assertSucceeds(setDoc(doc(db, 'users/c1'), {dropsCreated: increment(1)}, {merge: true}));
+  await assertFails(setDoc(doc(db, 'users/c1'), {filesConsentAt: Timestamp.fromMillis(0)}, {merge: true}));
+  // A new profile may start with it.
+  await assertSucceeds(setDoc(doc(user('c2').firestore(), 'users/c2'),
+      {filesConsentVersion: 1, filesConsentAt: serverTimestamp()}));
+});
+
 // ---- Dropmail -----------------------------------------------------------
 
 test('dropmail: premium only, owner only', async () => {
