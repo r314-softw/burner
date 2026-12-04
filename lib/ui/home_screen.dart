@@ -87,10 +87,11 @@ class _HomeScreenState extends State<HomeScreen> {
       receiver.addListener(_updateTray);
       _lifecycle = AppLifecycleListener(onStateChange: _onLifecycle);
       final now = WidgetsBinding.instance.lifecycleState;
-      if (now != null)
+      if (now != null) {
         receiver.setForeground(
           now == AppLifecycleState.resumed || now == AppLifecycleState.inactive,
         );
+      }
       _inbox = NearbyInbox(
         receiver: receiver,
         settings: s.nearbySettings ?? NearbySettings(),
@@ -113,8 +114,9 @@ class _HomeScreenState extends State<HomeScreen> {
       final ready = push == null
           ? Future<void>.value()
           : push.register().catchError((_) {});
-      if (s.nearbySettings?.stayVisible ?? false)
+      if (s.nearbySettings?.stayVisible ?? false) {
         ready.whenComplete(receiver.start);
+      }
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
@@ -341,9 +343,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: Colors.black26,
                   labelType: NavigationRailLabelType.all,
                   minWidth: 60,
+                  selectedIconTheme: const IconThemeData(
+                    color: BurnerTheme.flameBottom,
+                  ),
+                  selectedLabelTextStyle: Theme.of(context)
+                      .textTheme
+                      .labelMedium
+                      ?.copyWith(color: BurnerTheme.flameBottom),
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
-                    child: PopIn(child: _BrandMark(compact: true)),
+                    child: PopIn(child: _BrandMark()),
                   ),
                   trailing: const Expanded(
                     child: Align(
@@ -357,20 +366,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   destinations: [
                     for (final d in destinations)
                       NavigationRailDestination(
-                        selectedIcon: Icon(
-                          d.icon,
-                          color: BurnerTheme.flameBottom,
-                        ),
                         icon: Icon(d.icon),
-                        label: Text(
-                          d.label,
-                          style: ((destinations.indexOf(d) == _index)
-                              ? TextStyle(
-                                  color: BurnerTheme.flameBottom,
-                                  fontSize: 8,
-                                )
-                              : null),
-                        ),
+                        label: Text(d.label),
                       ),
                   ],
                 ),
@@ -389,7 +386,6 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         titleSpacing: Space.lg,
-        // title: const _BrandMark(),
         actions: const [
           _AccountMenu(),
           SizedBox(width: Space.sm),
@@ -398,7 +394,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         top: false,
         // The app bar floats over the pages: start them below it.
-        child: body,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top + kToolbarHeight,
+          ),
+          child: body,
+        ),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -413,16 +414,16 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-/// Flame + wordmark.
+/// The flame at the top of the navigation rail.
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({this.compact = false});
-
-  final bool compact;
+  const _BrandMark();
 
   @override
   Widget build(BuildContext context) {
-    final mark = const Center(child: BurnerFlame(size: 20, gradient: false));
-    return Semantics(label: context.l10n.appTitle, child: mark);
+    return Semantics(
+      label: context.l10n.appTitle,
+      child: const Center(child: BurnerFlame(size: 20, gradient: false)),
+    );
   }
 }
 
