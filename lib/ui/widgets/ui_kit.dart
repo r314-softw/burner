@@ -77,7 +77,7 @@ class GradientButton extends StatelessWidget {
           opacity: enabled || busy ? 1 : 0.45,
           child: Material(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(Radii.button),
             ),
             clipBehavior: Clip.antiAlias,
             child: Ink(
@@ -111,21 +111,14 @@ class GradientButton extends StatelessWidget {
                                 ),
                           )
                         : Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 30),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.xl,
+                            ),
                             child: Row(
-                              mainAxisSize: MainAxisSize.max,
-                              // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
+                                Icon(icon, size: 25, color: onGradient),
+                                const SizedBox(width: Space.sm),
                                 Expanded(
-                                  flex: 2,
-                                  child: Icon(
-                                    icon,
-                                    size: 25,
-                                    color: onGradient,
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 10,
                                   child: Text(
                                     label,
                                     overflow: TextOverflow.ellipsis,
@@ -140,6 +133,8 @@ class GradientButton extends StatelessWidget {
                                         ),
                                   ),
                                 ),
+                                // Balances the icon so the label stays centred.
+                                const SizedBox(width: 25 + Space.sm),
                               ],
                             ),
                           ),
