@@ -571,6 +571,12 @@ STRINGS = {
         "Já existe uma conta com este e-mail.",
     ),
     "errInvalidEmail": ("That email address is not valid.", "Ese correo no es válido.", "Esse e-mail não é válido."),
+    "continueWithGoogle": ("Continue with Google", "Continuar con Google", "Continuar com o Google"),
+    "errGoogleNoAccount": ("There's no Peteca account for this Google account yet.", "Todavía no hay una cuenta de Peteca para esta cuenta de Google.", "Ainda não há uma conta da Peteca para esta conta do Google."),
+    "errGoogleOtherAccount": ("Choose the Google account you signed in with.", "Elige la cuenta de Google con la que iniciaste sesión.", "Escolha a conta do Google com que você entrou."),
+    "errGoogleFailed": ("Signing in with Google didn't work. Try again.", "No se pudo iniciar sesión con Google. Inténtalo de nuevo.", "Não deu para entrar com o Google. Tente de novo."),
+    "deleteConfirmWithGoogle": ("Confirm with Google", "Confirmar con Google", "Confirmar com o Google"),
+    "deleteGoogleHint": ("To confirm it's you, sign in with Google again.", "Para confirmar que eres tú, vuelve a iniciar sesión con Google.", "Para confirmar que é você, entre com o Google de novo."),
     "errSignInDisabled": (
         "Email/password sign-in is disabled in the Firebase console.",
         "El inicio de sesión con correo y contraseña está desactivado en la consola de Firebase.",

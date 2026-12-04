@@ -71,6 +71,35 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  /// Google's account picker (or popup / browser), then Firebase.
+  Future<void> _google() async {
+    final s = ServicesScope.of(context);
+    final l = context.l10n;
+    setState(() => _error = null);
+    final String? token;
+    try {
+      token = await s.google!.signIn();
+    } catch (_) {
+      if (mounted) setState(() => _error = l.errGoogleFailed);
+      return;
+    }
+    if (token == null || !mounted) return; // closed the picker
+    setState(() => _busy = true);
+    try {
+      final fromTrial = s.auth.isTrial;
+      await s.auth.signInWithGoogle(token, allowNew: Features.signUpEnabled);
+      Telemetry.instance.event('login', {'method': 'google', 'from_trial': fromTrial});
+      if (widget.upgrade && mounted) {
+        Navigator.of(context).pop(true);
+        return;
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = describeError(e, l));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _startTrial() async {
     setState(() {
       _busy = true;
@@ -297,6 +326,16 @@ class _AuthScreenState extends State<AuthScreen> {
               icon: Icons.login,
               onPressed: _submit,
             ),
+            if (ServicesScope.of(context).google != null) ...[
+              const SizedBox(height: Space.md),
+              OutlinedButton.icon(
+                // Never disabled while Google's page is open: on the web a
+                // closed popup can't be detected, so tapping again restarts.
+                onPressed: _busy ? null : _google,
+                icon: const Icon(Icons.account_circle_outlined),
+                label: Text(l.continueWithGoogle),
+              ),
+            ],
             if (Features.trialEnabled && !widget.upgrade) ...[
               const SizedBox(height: Space.md),
               OutlinedButton.icon(

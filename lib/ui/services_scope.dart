@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../auth/google_sign_in.dart';
 import '../config/firebase_config.dart';
 import '../desktop/desktop_integration.dart';
 import 'paywall_sheet.dart';
@@ -44,6 +45,7 @@ class ServicesScope extends InheritedWidget {
     this.updates,
     this.support,
     this.push,
+    this.google,
     this.premium,
     required super.child,
   });
@@ -86,6 +88,9 @@ class ServicesScope extends InheritedWidget {
 
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
+
+  /// Google ID tokens for sign-in; null when Google sign-in is off here.
+  final GoogleSignInSource? google;
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
@@ -161,6 +166,7 @@ class ServicesScope extends InheritedWidget {
       updates != oldWidget.updates ||
       support != oldWidget.support ||
       push != oldWidget.push ||
+      google != oldWidget.google ||
       premium != oldWidget.premium ||
       appConfig != oldWidget.appConfig;
 }

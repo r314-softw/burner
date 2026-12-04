@@ -21,6 +21,14 @@ class Features {
   /// Needs the Anonymous provider on in Firebase Authentication and
   /// [signUpEnabled] (the trial ends by creating an account). Turn on with
   /// `"BURNER_TRIAL_ENABLED": "true"`.
+  /// Shows "Continue with Google" on the sign-in screen, on the platforms
+  /// whose Google client id is set (`PETECA_GOOGLE_*_CLIENT_ID`, see
+  /// [GoogleClients]). Off until the Google provider and its OAuth clients
+  /// are set up. New Google users get an account only when [signUpEnabled];
+  /// otherwise only existing accounts (same email) can use it. Turn on with
+  /// `"BURNER_GOOGLE_SIGNIN_ENABLED": "true"`.
+  static const googleSignInEnabled = bool.fromEnvironment('BURNER_GOOGLE_SIGNIN_ENABLED');
+
   static const trialEnabled =
       bool.fromEnvironment('BURNER_TRIAL_ENABLED') && signUpEnabled;
 }

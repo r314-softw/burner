@@ -23,8 +23,15 @@ class AccountDeletion {
   final DropService drops;
   final FirestoreClient firestore;
 
-  Future<void> run(String password) async {
-    await auth.reauthenticate(password);
+  /// Confirms with the password (email accounts).
+  Future<void> run(String password) => _run(() => auth.reauthenticate(password));
+
+  /// Confirms with a fresh Google sign-in (Google accounts).
+  Future<void> runWithGoogle(String googleIdToken) =>
+      _run(() => auth.reauthenticateWithGoogle(googleIdToken));
+
+  Future<void> _run(Future<void> Function() reauthenticate) async {
+    await reauthenticate();
     final uid = auth.user!.uid;
 
     // myDrops returns up to 100 at a time; keep going until none are left.

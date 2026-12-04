@@ -68,6 +68,11 @@ String describeError(Object error, [AppLocalizations? l]) {
         return l.errNotFound;
       case 'NOT_SIGNED_IN':
         return l.errNotSignedIn;
+      case 'GOOGLE_NO_ACCOUNT':
+      case 'ADMIN_ONLY_OPERATION': // sign-ups closed in the Firebase console
+        return l.errGoogleNoAccount;
+      case 'GOOGLE_OTHER_ACCOUNT':
+        return l.errGoogleOtherAccount;
     }
     if (error.code.startsWith('WEAK_PASSWORD')) return l.errWeakPassword;
     if (error.code.contains('RECAPTCHA')) return l.errBotCheck;

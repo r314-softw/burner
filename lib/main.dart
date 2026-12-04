@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'app.dart';
 import 'auth/bot_check.dart';
 import 'auth/captcha_solver.dart';
+import 'auth/google_sign_in.dart';
 import 'config/firebase_config.dart';
 import 'desktop/desktop_integration.dart';
 import 'desktop/window_frame.dart';
@@ -143,6 +144,9 @@ Future<void> main(List<String> args) async {
         platform: identity.platform,
         appVersion: () async => version,
       ),
+      google: Features.googleSignInEnabled
+          ? createGoogleSignIn(config, GoogleClients.fromEnvironment)
+          : null,
       push: PushService(
         auth: auth,
         firestore: FirestoreClient(config, auth.idToken),

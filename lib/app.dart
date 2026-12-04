@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'auth/google_sign_in.dart';
 import 'config/firebase_config.dart';
 import 'desktop/window_frame.dart';
 import 'desktop/desktop_integration.dart';
@@ -55,6 +56,7 @@ class BurnerApp extends StatefulWidget {
     this.updates,
     this.support,
     this.push,
+    this.google,
     this.premium,
     this.initialCheckout,
     this.webLocked = false,
@@ -94,6 +96,9 @@ class BurnerApp extends StatefulWidget {
 
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
+
+  /// "Continue with Google"; null hides it (off, or not set up here).
+  final GoogleSignInSource? google;
 
   /// Peteca Premium purchases; null hides buying.
   final Premium? premium;
@@ -146,6 +151,7 @@ class _BurnerAppState extends State<BurnerApp> {
       updates: widget.updates,
       support: widget.support,
       push: widget.push,
+      google: widget.google,
       premium: widget.premium,
       child: ListenableBuilder(
         listenable: Listenable.merge([_locale, _theme]),

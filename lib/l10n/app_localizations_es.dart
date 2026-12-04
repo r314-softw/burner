@@ -899,6 +899,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errInvalidEmail => 'Ese correo no es válido.';
 
   @override
+  String get continueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get errGoogleNoAccount =>
+      'Todavía no hay una cuenta de Peteca para esta cuenta de Google.';
+
+  @override
+  String get errGoogleOtherAccount =>
+      'Elige la cuenta de Google con la que iniciaste sesión.';
+
+  @override
+  String get errGoogleFailed =>
+      'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
+
+  @override
+  String get deleteConfirmWithGoogle => 'Confirmar con Google';
+
+  @override
+  String get deleteGoogleHint =>
+      'Para confirmar que eres tú, vuelve a iniciar sesión con Google.';
+
+  @override
   String get errSignInDisabled =>
       'El inicio de sesión con correo y contraseña está desactivado en la consola de Firebase.';
 

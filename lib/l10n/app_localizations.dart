@@ -1492,6 +1492,42 @@ abstract class AppLocalizations {
   /// **'That email address is not valid.'**
   String get errInvalidEmail;
 
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @errGoogleNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no Peteca account for this Google account yet.'**
+  String get errGoogleNoAccount;
+
+  /// No description provided for @errGoogleOtherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the Google account you signed in with.'**
+  String get errGoogleOtherAccount;
+
+  /// No description provided for @errGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in with Google didn\'t work. Try again.'**
+  String get errGoogleFailed;
+
+  /// No description provided for @deleteConfirmWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with Google'**
+  String get deleteConfirmWithGoogle;
+
+  /// No description provided for @deleteGoogleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To confirm it\'s you, sign in with Google again.'**
+  String get deleteGoogleHint;
+
   /// No description provided for @errSignInDisabled.
   ///
   /// In en, this message translates to:

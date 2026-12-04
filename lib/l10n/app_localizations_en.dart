@@ -894,6 +894,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInvalidEmail => 'That email address is not valid.';
 
   @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get errGoogleNoAccount =>
+      'There\'s no Peteca account for this Google account yet.';
+
+  @override
+  String get errGoogleOtherAccount =>
+      'Choose the Google account you signed in with.';
+
+  @override
+  String get errGoogleFailed =>
+      'Signing in with Google didn\'t work. Try again.';
+
+  @override
+  String get deleteConfirmWithGoogle => 'Confirm with Google';
+
+  @override
+  String get deleteGoogleHint =>
+      'To confirm it\'s you, sign in with Google again.';
+
+  @override
   String get errSignInDisabled =>
       'Email/password sign-in is disabled in the Firebase console.';
 
