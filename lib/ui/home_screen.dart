@@ -34,6 +34,7 @@ import 'splash_screen.dart';
 import 'trial.dart';
 import 'update_banner.dart';
 import 'theme.dart';
+import 'widgets/tier_badge.dart';
 import 'widgets/ui_kit.dart';
 import '../telemetry/telemetry.dart';
 
@@ -528,6 +529,21 @@ class _AccountMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final account = ServicesScope.of(context).account;
+    if (account == null) return _menu(context, null);
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) => _menu(context, _tierOf(context, account)),
+    );
+  }
+
+  /// The tier to show, once the profile has loaded (none during a trial).
+  Tier? _tierOf(BuildContext context, AccountService account) {
+    if (ServicesScope.of(context).auth.isTrial) return null;
+    return account.cached?.tierAt(account.now);
+  }
+
+  Widget _menu(BuildContext context, Tier? tier) {
     final s = ServicesScope.of(context);
     final auth = s.auth;
     final email = auth.user?.email ?? '';
@@ -539,24 +555,43 @@ class _AccountMenu extends StatelessWidget {
     return MenuAnchor(
       alignmentOffset: const Offset(0, 4),
       builder: (context, controller, _) => IconButton(
-        tooltip: l.account,
+        tooltip: tier == null
+            ? l.account
+            : l.accountWithTier(tierLabel(context, tier)),
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
-        icon: Container(
-          width: 34,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: BurnerColors.of(context).accentGradient,
-          ),
-          child: Text(
-            email.isEmpty ? '?' : email[0].toUpperCase(),
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: BurnerColors.of(context).onAccent,
-              fontSize: 13,
-            ),
+        icon: SizedBox(
+          width: 40,
+          height: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: BurnerColors.of(context).accentGradient,
+                ),
+                child: Text(
+                  email.isEmpty ? '?' : email[0].toUpperCase(),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: BurnerColors.of(context).onAccent,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              if (tier != null)
+                Positioned(
+                  bottom: -2,
+                  child: ExcludeSemantics(
+                    child: TierBadge(tier: tier, compact: true),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
@@ -571,12 +606,22 @@ class _AccountMenu extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                l.signedInAs,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l.signedInAs,
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: c.textFaint),
+                  ),
+                  if (tier != null) ...[
+                    const SizedBox(width: Space.sm),
+                    TierBadge(tier: tier),
+                  ],
+                ],
               ),
+              const SizedBox(height: 2),
               Text(
                 auth.isTrial ? l.trialAccount : email,
                 style: Theme.of(context).textTheme.bodyMedium,
