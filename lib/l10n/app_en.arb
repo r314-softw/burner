@@ -3,6 +3,7 @@
   "appTitle": "Peteca",
   "navSend": "Send",
   "navReceive": "Receive",
+  "navDropmail": "Dropmail",
   "navMyDrops": "My drops",
   "account": "Account",
   "signedInAs": "Signed in as",
@@ -562,6 +563,7 @@
       }
     }
   },
+  "errDropmailPremium": "Dropmail is part of Premium.",
   "errTierQuota": "You have reached your sending limit ({mb} MB per day). Try again later.",
   "@errTierQuota": {
     "placeholders": {
@@ -761,6 +763,44 @@
   "premiumActivated": "Premium is on. Enjoy!",
   "premiumUnavailable": "Purchases aren't available on this device right now.",
   "premiumTestersOnly": "Test payments are only open to testers.",
+  "dropmailSubtitle": "Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.",
+  "dropmailEmpty": "Nothing here yet",
+  "dropmailEmptyHint": "On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.",
+  "dropmailLockedTitle": "Dropmail is part of Premium",
+  "dropmailLockedBody": "Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.",
+  "seePlans": "See plans",
+  "sendToDropmail": "To my Dropmail",
+  "sentToDropmail": "In your Dropmail. Your other devices get it when Peteca opens.",
+  "dropmailFrom": "From {name} · {when}",
+  "@dropmailFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "dropmailNew": "New",
+  "dropmailRemove": "Remove from Dropmail",
+  "dropmailRemoved": "Removed from all your devices.",
+  "notifDropmailTitle": "{count, plural, =1{New in Dropmail} other{{count} new in Dropmail}}",
+  "@notifDropmailTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifDropmailBody": "From {name}",
+  "@notifDropmailBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
   "checkoutFailed": "Could not open the payment page.",
   "help": "Help & support",

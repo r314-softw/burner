@@ -18,6 +18,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navReceive => 'Receive';
 
   @override
+  String get navDropmail => 'Dropmail';
+
+  @override
   String get navMyDrops => 'My drops';
 
   @override
@@ -875,6 +878,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get errDropmailPremium => 'Dropmail is part of Premium.';
+
+  @override
   String errTierQuota(int mb) {
     return 'You have reached your sending limit ($mb MB per day). Try again later.';
   }
@@ -1145,6 +1151,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumTestersOnly => 'Test payments are only open to testers.';
+
+  @override
+  String get dropmailSubtitle =>
+      'Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.';
+
+  @override
+  String get dropmailEmpty => 'Nothing here yet';
+
+  @override
+  String get dropmailEmptyHint =>
+      'On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.';
+
+  @override
+  String get dropmailLockedTitle => 'Dropmail is part of Premium';
+
+  @override
+  String get dropmailLockedBody =>
+      'Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.';
+
+  @override
+  String get seePlans => 'See plans';
+
+  @override
+  String get sendToDropmail => 'To my Dropmail';
+
+  @override
+  String get sentToDropmail =>
+      'In your Dropmail. Your other devices get it when Peteca opens.';
+
+  @override
+  String dropmailFrom(String name, String when) {
+    return 'From $name · $when';
+  }
+
+  @override
+  String get dropmailNew => 'New';
+
+  @override
+  String get dropmailRemove => 'Remove from Dropmail';
+
+  @override
+  String get dropmailRemoved => 'Removed from all your devices.';
+
+  @override
+  String notifDropmailTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new in Dropmail',
+      one: 'New in Dropmail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifDropmailBody(String name) {
+    return 'From $name';
+  }
 
   @override
   String get checkoutOpened =>

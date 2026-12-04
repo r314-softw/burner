@@ -44,6 +44,8 @@ class Drop {
     this.burned = false,
     this.burnedAt,
     this.downloads = 0,
+    this.mailbox = false,
+    this.fromDevice,
   });
 
   final String code;
@@ -62,6 +64,13 @@ class Drop {
   final bool burned;
   final DateTime? burnedAt;
   final int downloads;
+
+  /// Sent to the owner's own Dropmail (Premium): only the owner can open
+  /// it, on any of their devices. Older documents lack it (false).
+  final bool mailbox;
+
+  /// Name of the device a Dropmail item was sent from ("Ana's laptop").
+  final String? fromDevice;
 
   bool get hasText => text.isNotEmpty;
   bool get hasFiles => files.isNotEmpty;
@@ -82,6 +91,8 @@ class Drop {
         'public': isPublic,
         'burned': false,
         'downloads': 0,
+        if (mailbox) 'mailbox': true,
+        if (mailbox) 'fromDevice': fromDevice ?? '',
       };
 
   factory Drop.fromMap(String code, Map<String, dynamic> map) => Drop(
@@ -99,6 +110,8 @@ class Drop {
         burned: map['burned'] as bool? ?? false,
         burnedAt: map['burnedAt'] as DateTime?,
         downloads: (map['downloads'] as num?)?.toInt() ?? 0,
+        mailbox: map['mailbox'] as bool? ?? false,
+        fromDevice: map['fromDevice'] as String?,
       );
 }
 

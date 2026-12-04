@@ -13,6 +13,9 @@ import '../nearby/nearby_inbox.dart';
 import '../nearby/nearby_settings.dart';
 import '../notifications/app_notifier.dart';
 import '../notifications/background_host.dart';
+import '../models/drop.dart';
+import '../services/account_service.dart';
+import '../services/dropmail_inbox.dart';
 import '../services/file_revealer.dart';
 import '../services/file_saver.dart';
 import '../services/share_intake.dart';
@@ -24,6 +27,7 @@ import 'receive_page.dart';
 import 'send_page.dart';
 import 'services_scope.dart';
 import 'delete_account_dialog.dart';
+import 'dropmail_page.dart';
 import 'help_page.dart';
 import 'paywall_sheet.dart';
 import 'splash_screen.dart';
@@ -59,6 +63,8 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _started = false;
   NearbyReceiver? _receiver;
   NearbyInbox? _inbox;
+  DropmailInbox? _dropmail;
+  AccountService? _account;
   AppLifecycleListener? _lifecycle;
 
   /// Web: visibility paused while the tab is hidden, to resume when shown.
@@ -125,6 +131,20 @@ class _HomeScreenState extends State<HomeScreen> {
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
 
+      // Dropmail: on for Premium/dev accounts, following the profile.
+      final dropmail = _dropmail = DropmailInbox(drops: s.drops, uid: s.auth.user!.uid)
+        ..onArrived = _onDropmailArrived
+        ..addListener(_onDropmailChanged);
+      _account = s.account?..addListener(_syncDropmail);
+      _syncDropmail();
+      s.account?.load().catchError((_) => const AccountProfile());
+      _subs.add((s.notifier ?? NoNotifier()).events.listen((e) {
+        if (e.id != 'dropmail' || !mounted) return;
+        _desktop?.showWindow();
+        _select(3);
+      }));
+      dropmail.setForeground(true);
+
       final checkout = widget.initialCheckout;
       if (checkout != null && s.premium != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -164,6 +184,9 @@ class _HomeScreenState extends State<HomeScreen> {
       sub.cancel();
     }
     _receiver?.removeListener(_updateTray);
+    _account?.removeListener(_syncDropmail);
+    _dropmail?.removeListener(_onDropmailChanged);
+    _dropmail?.dispose();
     _inbox?.dispose();
     _receiver?.dispose();
     _intake?.removeListener(_onShared);
@@ -233,6 +256,37 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Polls for Nearby requests quickly only while Peteca is on screen (cost:
   /// every check is a billed read; see docs/COSTS.md). A browser tab can't
   /// receive in the background at all, so it stops being visible while hidden.
+  /// Turns Dropmail on or off when the plan changes (bought, expired).
+  void _syncDropmail() {
+    final account = _account;
+    final profile = account?.cached;
+    if (account == null || profile == null) return;
+    _dropmail?.setEnabled(profile.policyAt(account.now).dropmail);
+  }
+
+  void _onDropmailChanged() {
+    if (!mounted) return;
+    // The tab appears with Premium; don't leave the index past the end.
+    if (_index == 3 && !_showDropmail) _index = 0;
+    setState(() {});
+  }
+
+  bool get _showDropmail =>
+      Features.paywallEnabled || (_dropmail?.enabled ?? false);
+
+  /// New Dropmail from another device: a notification when Peteca isn't in
+  /// front (in front, the tab's badge says it).
+  Future<void> _onDropmailArrived(List<Drop> arrived) async {
+    if (!mounted || _inForeground()) return;
+    final l = context.l10n;
+    final from = arrived.first.fromDevice;
+    await ServicesScope.of(context).notifier?.show(AppNotification(
+          id: 'dropmail',
+          title: l.notifDropmailTitle(arrived.length),
+          body: l.notifDropmailBody((from ?? '').isEmpty ? l.appTitle : from!),
+        ));
+  }
+
   void _onLifecycle(AppLifecycleState state) {
     final receiver = _receiver;
     if (receiver == null) return;
@@ -240,6 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
         state == AppLifecycleState.resumed ||
         state == AppLifecycleState.inactive;
     receiver.setForeground(onScreen);
+    _dropmail?.setForeground(onScreen);
     if (!kIsWeb) return;
     if (!onScreen && receiver.state == VisibilityState.visible) {
       _pausedInBackground = true;
@@ -298,12 +353,13 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  static const _screenNames = ['send', 'receive', 'my_drops'];
+  static const _screenNames = ['send', 'receive', 'my_drops', 'dropmail'];
 
   void _select(int index) {
     if (index != _index) Telemetry.instance.screen(_screenNames[index]);
     setState(() => _index = index);
     if (index == 2) _historyKey.currentState?.refresh();
+    if (index == 3) _dropmail?.refresh();
   }
 
   @override
@@ -315,13 +371,20 @@ class _HomeScreenState extends State<HomeScreen> {
       (icon: Icons.send, label: l.navSend),
       (icon: Icons.download_sharp, label: l.navReceive),
       (icon: Icons.history_rounded, label: l.navMyDrops),
+      if (_showDropmail) (icon: Icons.markunread_mailbox_outlined, label: l.navDropmail),
     ];
+    final unseen = _dropmail?.unseen ?? 0;
+    // Dropmail's icon carries the number of items new on this device.
+    Widget navIcon(int i, IconData icon) => i == 3 && unseen > 0
+        ? Badge(label: Text('$unseen'), child: Icon(icon))
+        : Icon(icon);
     final pages = AnimatedTabStack(
       index: _index,
       children: [
         SendPage(
           dropEnabled: _index == 0,
           ownBeaconId: () => receiver.beaconId,
+          dropmail: _dropmail,
         ),
         ReceivePage(
           initialCode: widget.initialCode,
@@ -329,6 +392,7 @@ class _HomeScreenState extends State<HomeScreen> {
           openCode: _openCode,
         ),
         HistoryPage(key: _historyKey),
+        if (_showDropmail) DropmailPage(inbox: _dropmail!),
       ],
     );
 
@@ -376,7 +440,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   destinations: [
                     for (final d in destinations)
                       NavigationRailDestination(
-                        icon: Icon(d.icon),
+                        icon: navIcon(destinations.indexOf(d), d.icon),
                         label: Text(d.label),
                       ),
                   ],
@@ -417,7 +481,10 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         destinations: [
           for (final d in destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
+            NavigationDestination(
+              icon: navIcon(destinations.indexOf(d), d.icon),
+              label: d.label,
+            ),
         ],
       ),
     );

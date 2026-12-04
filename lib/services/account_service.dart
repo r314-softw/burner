@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'auth_service.dart';
 import 'firestore_client.dart';
 import '../telemetry/telemetry.dart';
@@ -161,8 +163,9 @@ class AccountProfile {
   );
 }
 
-/// Reads and updates the current user's profile (`users/{uid}`).
-class AccountService {
+/// Reads and updates the current user's profile (`users/{uid}`). Notifies
+/// listeners whenever a newly read profile replaces the cached one.
+class AccountService extends ChangeNotifier {
   AccountService({
     required this._auth,
     required this._firestore,
@@ -192,6 +195,7 @@ class AccountService {
         ? const AccountProfile()
         : AccountProfile.fromMap(doc.data);
     Telemetry.instance.setUserProperty('tier', profile.tierAt(now).name);
+    notifyListeners();
     return profile;
   }
 

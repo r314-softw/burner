@@ -39,6 +39,7 @@ String describeError(Object error, [AppLocalizations? l]) {
         l.errDropTooLarge(DropLimits.maxDropBytes ~/ (1024 * 1024)),
       DropProblem.tierDropTooLarge =>
         l.errTierDropTooLarge((error.limitBytes ?? 0) ~/ (1024 * 1024)),
+      DropProblem.dropmailNeedsPremium => l.errDropmailPremium,
       DropProblem.tierQuotaExceeded =>
         l.errTierQuota((error.limitBytes ?? 0) ~/ (1024 * 1024)),
     };

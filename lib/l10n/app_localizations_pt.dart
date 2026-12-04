@@ -18,6 +18,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navReceive => 'Receber';
 
   @override
+  String get navDropmail => 'Dropmail';
+
+  @override
   String get navMyDrops => 'Meus envios';
 
   @override
@@ -877,6 +880,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get errDropmailPremium => 'O Dropmail faz parte do Premium.';
+
+  @override
   String errTierQuota(int mb) {
     return 'Você atingiu seu limite de envio ($mb MB por dia). Tente mais tarde.';
   }
@@ -1148,6 +1154,64 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get premiumTestersOnly =>
       'Pagamentos de teste são só para testadores.';
+
+  @override
+  String get dropmailSubtitle =>
+      'Arquivos e notas que você envia para si. Todo dispositivo com a sua conta recebe, mesmo se estava desligado.';
+
+  @override
+  String get dropmailEmpty => 'Nada por aqui ainda';
+
+  @override
+  String get dropmailEmptyHint =>
+      'Em Enviar, escolha Para o meu Dropmail. Seus outros dispositivos recebem na próxima vez que a Peteca abrir.';
+
+  @override
+  String get dropmailLockedTitle => 'O Dropmail faz parte do Premium';
+
+  @override
+  String get dropmailLockedBody =>
+      'Envie arquivos para seus próprios dispositivos como uma caixa de correio. Eles esperam até 7 dias, mesmo com o dispositivo desligado.';
+
+  @override
+  String get seePlans => 'Ver planos';
+
+  @override
+  String get sendToDropmail => 'Para o meu Dropmail';
+
+  @override
+  String get sentToDropmail =>
+      'No seu Dropmail. Seus outros dispositivos recebem quando a Peteca abrir.';
+
+  @override
+  String dropmailFrom(String name, String when) {
+    return 'De $name · $when';
+  }
+
+  @override
+  String get dropmailNew => 'Novo';
+
+  @override
+  String get dropmailRemove => 'Tirar do Dropmail';
+
+  @override
+  String get dropmailRemoved => 'Removido de todos os seus dispositivos.';
+
+  @override
+  String notifDropmailTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novos no Dropmail',
+      one: 'Novo no Dropmail',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notifDropmailBody(String name) {
+    return 'De $name';
+  }
 
   @override
   String get checkoutOpened =>

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../models/drop.dart';
 import '../services/account_service.dart';
 import '../services/drop_service.dart';
+import '../services/dropmail_inbox.dart';
 import '../services/send_draft.dart';
 import '../services/share_intake.dart';
 import '../util/format.dart';
@@ -24,7 +25,7 @@ import 'widgets/ui_kit.dart';
 /// app), add text, choose expiry, then get a code/link or send it to a
 /// nearby device.
 class SendPage extends StatefulWidget {
-  const SendPage({super.key, this.dropEnabled = true, this.ownBeaconId});
+  const SendPage({super.key, this.dropEnabled = true, this.ownBeaconId, this.dropmail});
 
   /// Disable the drop target while another page is in front (desktop_drop
   /// keeps receiving events for hidden targets otherwise).
@@ -32,6 +33,9 @@ class SendPage extends StatefulWidget {
 
   /// This device's Nearby beacon, so the nearby scan can skip it.
   final String? Function()? ownBeaconId;
+
+  /// This device's Dropmail inbox; null hides "To my Dropmail".
+  final DropmailInbox? dropmail;
 
   @override
   State<SendPage> createState() => _SendPageState();
@@ -238,6 +242,49 @@ class _SendPageState extends State<SendPage> {
             e.problem.isTierLimit) {
           showPaywall(context, reason: e.problem.name);
         }
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _sending = false;
+          _progress = null;
+        });
+      }
+    }
+  }
+
+  /// Sends to the user's own Dropmail (Premium) instead of making a code.
+  Future<void> _sendToDropmail(DropmailInbox inbox) async {
+    if (!inbox.enabled) {
+      if (Features.paywallEnabled) showPaywall(context, reason: 'dropmail');
+      return;
+    }
+    final s = ServicesScope.of(context);
+    setState(() {
+      _sending = true;
+      _progress = _files.isEmpty ? null : 0;
+    });
+    try {
+      final drop = await s.drops.create(
+        DropRequest(
+          text: _text.text,
+          files: _files.map((f) => f.file).toList(),
+          mailbox: true,
+          fromDevice: s.identity.name,
+        ),
+        onProgress: (sent, total) {
+          if (mounted && total > 0) setState(() => _progress = sent / total);
+        },
+      );
+      inbox.noteSent(drop);
+      if (!mounted) return;
+      _clear();
+      showMessage(context, context.l10n.sentToDropmail);
+    } catch (e) {
+      if (!mounted) return;
+      showMessage(context, describeError(e, context.l10n), error: true);
+      if (Features.paywallEnabled && e is DropValidationException && e.problem.isTierLimit) {
+        showPaywall(context, reason: e.problem.name);
       }
     } finally {
       if (mounted) {
@@ -498,6 +545,23 @@ class _SendPageState extends State<SendPage> {
                   ),
                   label: Text(l.sendNearby),
                 ),
+                if (widget.dropmail case final inbox?
+                    when Features.paywallEnabled || inbox.enabled) ...[
+                  const SizedBox(height: Space.sm),
+                  OutlinedButton.icon(
+                    onPressed: _canSend && !_public ? () => _sendToDropmail(inbox) : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: Icon(
+                      inbox.enabled
+                          ? Icons.markunread_mailbox_rounded
+                          : Icons.workspace_premium_rounded,
+                      color: c.success,
+                    ),
+                    label: Text(l.sendToDropmail),
+                  ),
+                ],
                 if (_public)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.sm),

@@ -29,6 +29,12 @@ class DropLimits {
     Duration(days: 7),
   ];
   static const defaultTtl = Duration(hours: 1);
+
+  /// Dropmail items wait this long for the owner's devices.
+  static const mailboxTtl = Duration(days: 7);
+
+  /// Longest sending-device name on a Dropmail item (as NearbyLimits).
+  static const maxDeviceName = 40;
 }
 
 /// What the user wants to send.
@@ -39,6 +45,8 @@ class DropRequest {
     this.ttl = DropLimits.defaultTtl,
     this.burnAfterRead = false,
     this.isPublic = false,
+    this.mailbox = false,
+    this.fromDevice,
   });
 
   final String text;
@@ -48,6 +56,13 @@ class DropRequest {
 
   /// Opened from a link without signing in. Always burns on first open.
   final bool isPublic;
+
+  /// To the sender's own Dropmail (Premium) instead of a code: kept for
+  /// [DropLimits.mailboxTtl], never public, never burned.
+  final bool mailbox;
+
+  /// This device's name, shown on the Dropmail item.
+  final String? fromDevice;
 
   bool get isEmpty => text.trim().isEmpty && files.isEmpty;
 }
@@ -66,10 +81,14 @@ enum DropProblem {
   tierDropTooLarge,
 
   /// The user's plan has no room left in its sending window.
-  tierQuotaExceeded;
+  tierQuotaExceeded,
+
+  /// Dropmail is a Premium feature.
+  dropmailNeedsPremium;
 
   /// Limits that a bigger plan would lift (so the UI can offer the paywall).
-  bool get isTierLimit => this == tierDropTooLarge || this == tierQuotaExceeded;
+  bool get isTierLimit =>
+      this == tierDropTooLarge || this == tierQuotaExceeded || this == dropmailNeedsPremium;
 }
 
 /// Thrown for input that the rules would reject anyway. The UI turns
@@ -168,12 +187,19 @@ class DropService {
         limitBytes: DropLimits.maxDropBytes,
       );
     }
-    final window = await _checkTier(total);
+    final window = await _checkTier(total, mailbox: request.mailbox);
+    final ttl = request.mailbox ? DropLimits.mailboxTtl : request.ttl;
+    final burn = !request.mailbox && (request.isPublic || request.burnAfterRead);
+    final isPublic = !request.mailbox && request.isPublic;
+    var device = (request.fromDevice ?? '').trim();
+    if (device.length > DropLimits.maxDeviceName) {
+      device = device.substring(0, DropLimits.maxDeviceName);
+    }
     final watch = Stopwatch()..start();
 
     // Public drops use their token as both document id and Storage folder,
     // so storage.rules can look the drop up for token-less downloads.
-    final publicToken = request.isPublic ? DropCodes.publicToken() : null;
+    final publicToken = isPublic ? DropCodes.publicToken() : null;
     final folder = 'drops/$uid/${publicToken ?? DropCodes.storageId()}';
     final uploaded = <DropFile>[];
     var done = 0;
@@ -206,9 +232,11 @@ class DropService {
           text: text,
           files: uploaded,
           createdAt: now,
-          expiresAt: now.add(request.ttl),
-          burnAfterRead: request.isPublic || request.burnAfterRead,
-          isPublic: request.isPublic,
+          expiresAt: now.add(ttl),
+          burnAfterRead: burn,
+          isPublic: isPublic,
+          mailbox: request.mailbox,
+          fromDevice: request.mailbox ? device : null,
         );
         try {
           await _firestore.commit([
@@ -234,7 +262,8 @@ class DropService {
             'has_text': text.isNotEmpty,
             'public': drop.isPublic,
             'burn': drop.burnAfterRead,
-            'ttl_hours': request.ttl.inHours,
+            'ttl_hours': ttl.inHours,
+            'dropmail': request.mailbox,
             'duration_ms': watch.elapsedMilliseconds,
           });
           return drop;
@@ -258,12 +287,18 @@ class DropService {
 
   /// Applies the user's tier limits. Returns the sending window to store
   /// after this send, or null when tiers are not in use.
-  Future<({DateTime start, int bytes})?> _checkTier(int total) async {
+  Future<({DateTime start, int bytes})?> _checkTier(int total, {bool mailbox = false}) async {
     final account = _account;
     if (account == null) return null;
     final profile = await account.load();
     final now = account.now;
     final policy = profile.policyAt(now);
+    if (mailbox && !policy.dropmail) {
+      throw const DropValidationException(
+        DropProblem.dropmailNeedsPremium,
+        'Dropmail is part of Premium.',
+      );
+    }
     if (total > policy.maxDropBytes) {
       throw DropValidationException(
         DropProblem.tierDropTooLarge,
@@ -402,6 +437,11 @@ class DropService {
     }
     return bytes;
   }
+
+  /// The current user's Dropmail: items they sent to their own devices that
+  /// haven't expired, newest first.
+  Future<List<Drop>> dropmail() async =>
+      [for (final d in await myDrops()) if (d.mailbox && !d.isExpired()) d];
 
   /// The current user's drops, newest first.
   Future<List<Drop>> myDrops() async {

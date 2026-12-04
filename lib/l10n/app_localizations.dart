@@ -118,6 +118,12 @@ abstract class AppLocalizations {
   /// **'Receive'**
   String get navReceive;
 
+  /// No description provided for @navDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail'**
+  String get navDropmail;
+
   /// No description provided for @navMyDrops.
   ///
   /// In en, this message translates to:
@@ -1468,6 +1474,12 @@ abstract class AppLocalizations {
   /// **'This drop is over your plan\'s limit of {mb} MB per drop.'**
   String errTierDropTooLarge(int mb);
 
+  /// No description provided for @errDropmailPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail is part of Premium.'**
+  String get errDropmailPremium;
+
   /// No description provided for @errTierQuota.
   ///
   /// In en, this message translates to:
@@ -1869,6 +1881,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test payments are only open to testers.'**
   String get premiumTestersOnly;
+
+  /// No description provided for @dropmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files and notes you send to yourself. Every device signed in to your account gets them, even one that was off.'**
+  String get dropmailSubtitle;
+
+  /// No description provided for @dropmailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get dropmailEmpty;
+
+  /// No description provided for @dropmailEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On Send, choose To my Dropmail. Your other devices pick it up the next time Peteca opens.'**
+  String get dropmailEmptyHint;
+
+  /// No description provided for @dropmailLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail is part of Premium'**
+  String get dropmailLockedTitle;
+
+  /// No description provided for @dropmailLockedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send files to your own devices like a mailbox. They wait up to 7 days, even if the device is off.'**
+  String get dropmailLockedBody;
+
+  /// No description provided for @seePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'See plans'**
+  String get seePlans;
+
+  /// No description provided for @sendToDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'To my Dropmail'**
+  String get sendToDropmail;
+
+  /// No description provided for @sentToDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'In your Dropmail. Your other devices get it when Peteca opens.'**
+  String get sentToDropmail;
+
+  /// No description provided for @dropmailFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name} · {when}'**
+  String dropmailFrom(String name, String when);
+
+  /// No description provided for @dropmailNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get dropmailNew;
+
+  /// No description provided for @dropmailRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Dropmail'**
+  String get dropmailRemove;
+
+  /// No description provided for @dropmailRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from all your devices.'**
+  String get dropmailRemoved;
+
+  /// No description provided for @notifDropmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{New in Dropmail} other{{count} new in Dropmail}}'**
+  String notifDropmailTitle(int count);
+
+  /// No description provided for @notifDropmailBody.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String notifDropmailBody(String name);
 
   /// No description provided for @checkoutOpened.
   ///

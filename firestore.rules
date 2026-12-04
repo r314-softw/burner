@@ -35,15 +35,27 @@ service cloud.firestore {
     // future or absent) its planMb; everyone else 25 MB. Mirrors
     // AccountProfile.policyAt in lib/services/account_service.dart and
     // maxFileBytes() in storage.rules.
-    function dropCapBytes() {
+    function myProfile() {
       let path = /databases/$(database)/documents/users/$(request.auth.uid);
-      let prof = exists(path) ? get(path).data : {};
-      let tier = prof.get('tier', 'clientFree');
-      return tier == 'dev' ? 250 * 1048576
-        : (tier == 'clientPaid'
-           && (!('planUntil' in prof) || prof.planUntil > request.time))
-          ? prof.get('planMb', 250) * 1048576
-          : 25 * 1048576;
+      return exists(path) ? get(path).data : {};
+    }
+
+    function premiumActive(prof) {
+      return prof.get('tier', 'clientFree') == 'clientPaid'
+        && (!('planUntil' in prof) || prof.planUntil > request.time);
+    }
+
+    function dropCapBytes() {
+      let prof = myProfile();
+      return prof.get('tier', 'clientFree') == 'dev' ? 250 * 1048576
+        : premiumActive(prof) ? prof.get('planMb', 250) * 1048576
+        : 25 * 1048576;
+    }
+
+    // Dropmail (sending to your own devices) is for Premium and dev.
+    function hasDropmail() {
+      let prof = myProfile();
+      return prof.get('tier', 'clientFree') == 'dev' || premiumActive(prof);
     }
 
     // Size of the i-th file of a drop's files list, 0 past its end.
@@ -78,14 +90,37 @@ service cloud.firestore {
           && resource.data.burned != true;
       }
 
+      // Dropmail items are only for their owner's own devices.
+      function isMailbox() {
+        return resource.data.get('mailbox', false) == true;
+      }
+
       // Signed-in users, or anyone for a public drop.
       function canOpen() {
-        return isLive() && (signedIn() || isPublic());
+        return isLive() && !isMailbox() && (signedIn() || isPublic());
       }
 
       function dropFields() {
         return ['ownerUid', 'text', 'files', 'createdAt', 'expiresAt',
                 'burnAfterRead', 'public', 'burned', 'downloads'];
+      }
+
+      // Optional fields: only Dropmail items carry them. Keep in sync with
+      // Drop.toCreateMap in lib/models/drop.dart.
+      function optionalFields() {
+        return ['mailbox', 'fromDevice'];
+      }
+
+      function validMailbox() {
+        let d = request.resource.data;
+        return !('mailbox' in d)
+          ? !('fromDevice' in d)
+          : d.mailbox == true
+            && d.public == false
+            && d.burnAfterRead == false
+            && d.fromDevice is string
+            && d.fromDevice.size() <= 40
+            && hasDropmail();
       }
 
       function validId() {
@@ -120,8 +155,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && !inMaintenance()
         && acceptedTerms()
-        && request.resource.data.keys().hasOnly(dropFields())
+        && request.resource.data.keys().hasOnly(dropFields().concat(optionalFields()))
         && request.resource.data.keys().hasAll(dropFields())
+        && validMailbox()
         && request.resource.data.public is bool
         && validId()
         && request.resource.data.ownerUid == request.auth.uid
