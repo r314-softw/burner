@@ -426,7 +426,7 @@ needs its paid licence. `connect()` declares `License.nonprofit`.
 
 ## Closed beta on the website
 
-Web builds show a gold "BETA · in development" strip on top (`BetaRibbon`,
+Web builds show a "BETA · in development" strip in the accent colour on top (`BetaRibbon`,
 `ui/beta.dart`, added in `BurnerApp.builder` when `kIsWeb`). While
 `PETECA_WEB_ACCESS_KEY` (in `config/firebase.env.json`) is set, the
 *deployed* site shows `ClosedBetaPage` instead of the app unless the visit
@@ -513,16 +513,21 @@ is the template. Without it the app shows `SetupRequiredApp`.
   in Portuguese it is feminine: "a Peteca"). Code identifiers (`BurnerTheme`,
   `BurnerColors`, `BurnerApp`…), l10n keys and storage keys keep the old name. The package, binary
   and folder names stay `burner`.
-- The icon is a shuttlecock ("peteca"): gold outline, teal feather, lime
-  band and coral tip on an olive squircle. The designed source is
-  `assets/branding/icon-source.png`; `tool/generate_icons.py` cuts the
-  shuttlecock out of it and renders every platform's icons, splash images,
-  the tray icon and the in-app mark (`assets/branding/mark*.png`, shown by
-  `PetecaMark`). Re-run the script rather than editing PNGs.
-- Colour roles come from the icon: gold = primary (`brandGradient`, text on
-  it `onGold`), teal = secondary and Nearby (`tealGradient`, `onTeal`),
-  lime = success/premium, coral = danger/burn, olive = backgrounds. Light
-  mode uses darker variants (gold `#7A5F00`, teal `#00796B`) for 4.5:1.
+- The icon is a shuttlecock ("peteca") drawn as an outline: mist
+  (`#DFF4FF`) on an ink (`#000C12`) squircle. The designed sources are in
+  `assets/branding/source/` (dark/light, squircle/round, and the outline
+  alone in ink and white); `tool/generate_icons.py` renders every
+  platform's icons, splash images, the tray icon and the in-app mark
+  (`assets/branding/mark*.png`, which `PetecaMark` tints: the theme's text
+  colour, or `brandMist` on the always-dark screens). Re-run the script
+  rather than editing PNGs.
+- The palette is monochrome, one hue (~200°) from `brandInk` to
+  `brandMist`: dark mode is mist on ink, light mode ink on mist. The accent
+  flips with the mode, so gradients and the text on them are per-mode
+  tokens (`accentGradient` + `onAccent`, `secondaryGradient` +
+  `onSecondary` for Nearby, `brandBlue` at mid strength). Red (`danger`) is
+  the only other colour, for errors and burn. Sign-in, splash and the
+  closed-beta page are always ink (`nightGradient`).
 - Splash: Android uses `drawable*/launch_background.xml` (API ≤30) and
   `values*-v31/styles.xml` (API 31+). Web uses the `#splash` div in
   `web/index.html`, removed on `flutter-first-frame`. All platforms then show

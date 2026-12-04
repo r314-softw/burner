@@ -11,6 +11,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
   is a closed beta for now: visitors see a "closed beta" page unless they
   were given the access link. Public share links still open.
 
+### Changed
+- **New look:** a new outline shuttlecock icon and a calmer, single-colour
+  palette, deep ink in dark mode and pale mist in light mode, on every
+  platform (app icons, splash, tray and notifications).
+
+### Fixed
+- In light mode, the sign-in screen, the closed-beta page and the desktop
+  layout no longer show dark text on a dark background.
+
 ## [1.12.0] - 2026-12-04
 
 ### Added
