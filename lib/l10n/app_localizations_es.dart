@@ -257,12 +257,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String dropZoneHintMobile(int mb) {
-    return 'Hasta $mb MB cada uno · o Compartir → Peteca desde cualquier app';
+    return 'Hasta $mb MB por envío · o Compartir → Peteca desde cualquier app';
   }
 
   @override
   String dropZoneHintDesktop(int mb) {
-    return 'o busca · hasta $mb MB cada uno';
+    return 'o busca · hasta $mb MB por envío';
   }
 
   @override
@@ -870,13 +870,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errTtlTooLong => 'La caducidad puede ser de 7 días como máximo.';
 
   @override
-  String errFileTooLarge(String name, int mb) {
-    return '«$name» supera los $mb MB.';
+  String errDropTooLarge(int mb) {
+    return 'Un envío puede tener como máximo $mb MB.';
   }
 
   @override
-  String errTierFileTooLarge(String name, int mb) {
-    return '«$name» supera el límite de tu plan de $mb MB por archivo.';
+  String errTierDropTooLarge(int mb) {
+    return 'Este envío supera el límite de tu plan de $mb MB por envío.';
   }
 
   @override
@@ -913,13 +913,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get termsLoadError =>
       'No se pudo cargar tu cuenta. Comprueba tu conexión.';
-
-  @override
-  String get paywallTitle => 'Peteca Pro llegará pronto';
-
-  @override
-  String get paywallBody =>
-      'Los archivos más grandes y límites de envío más altos estarán disponibles con un plan de pago. Todavía no hay nada que comprar.';
 
   @override
   String get trayOpen => 'Abrir Peteca';
@@ -1067,17 +1060,96 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plans => 'Planes';
 
   @override
-  String pricePerMonth(String price) {
-    return '$price / mes';
+  String get premiumTitle => 'Peteca Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Envíos más grandes y tu propio Dropmail. Pagas una vez, sin suscripción.';
+
+  @override
+  String get premiumFeatureDrops => 'Envíos de hasta 80, 150 o 250 MB';
+
+  @override
+  String get premiumFeatureDropmail =>
+      'Dropmail: envía a tus propios dispositivos, aunque estén apagados';
+
+  @override
+  String get premiumFeatureDaily => 'Hasta 2 GB al día';
+
+  @override
+  String get premiumFeatureOnce =>
+      'Pagas una vez con PIX o tarjeta. No se renueva solo.';
+
+  @override
+  String get premiumFeatureOncePlay =>
+      'Pagas una vez con Google Play. No se renueva solo.';
+
+  @override
+  String get premiumSizeLabel => 'Tamaño por envío';
+
+  @override
+  String get premiumDurationLabel => 'Por cuánto tiempo';
+
+  @override
+  String premiumMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+    );
+    return '$_temp0';
   }
 
   @override
-  String pricePerYear(String price) {
-    return '$price / año';
+  String get premiumYear => '1 año';
+
+  @override
+  String premiumPerMonth(String price) {
+    return '$price/mes';
   }
 
   @override
-  String get paywallSoon => 'Los pagos llegarán pronto.';
+  String premiumSave(int percent) {
+    return 'Ahorra $percent%';
+  }
+
+  @override
+  String premiumPay(String price) {
+    return 'Pagar $price';
+  }
+
+  @override
+  String premiumActive(int mb, String date) {
+    return 'Premium $mb MB hasta el $date';
+  }
+
+  @override
+  String get premiumExtend =>
+      'Si compras de nuevo, el tiempo se suma a tu plan.';
+
+  @override
+  String get premiumSandbox => 'Modo de prueba: no se cobra nada de verdad.';
+
+  @override
+  String get premiumWaiting => 'Esperando la confirmación del pago…';
+
+  @override
+  String get premiumWaitingHint =>
+      'Termina el pago en la página que se abrió. Esto se actualiza solo.';
+
+  @override
+  String get premiumCheckAgain => 'Ya pagué, comprobar de nuevo';
+
+  @override
+  String get premiumActivated => 'Premium activado. ¡Disfrútalo!';
+
+  @override
+  String get premiumUnavailable =>
+      'Las compras no están disponibles en este dispositivo ahora.';
+
+  @override
+  String get premiumTestersOnly => 'Los pagos de prueba son solo para testers.';
 
   @override
   String get checkoutOpened =>
@@ -1117,8 +1189,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get faqLimitsQ => '¿Cuáles son los límites?';
 
   @override
-  String faqLimitsA(int fileMb, int dayMb) {
-    return 'En el plan gratuito: hasta $fileMb MB por archivo y $dayMb MB al día, 20 archivos por envío.';
+  String faqLimitsA(int dropMb, int dayMb) {
+    return 'En el plan gratuito: hasta $dropMb MB por envío y $dayMb MB al día, 20 archivos por envío. Premium sube un envío a 80, 150 o 250 MB y suma Dropmail.';
   }
 
   @override

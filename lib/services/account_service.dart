@@ -2,18 +2,19 @@ import 'auth_service.dart';
 import 'firestore_client.dart';
 import '../telemetry/telemetry.dart';
 
-/// Who is using Peteca, for limits and (later) billing.
+/// Who is using Peteca, for limits and billing.
 ///
-/// There is no backend, so a user can't change their own tier: the owner sets
-/// `users/{uid}.tier` in the Firebase console (see `firestore.rules`).
+/// A user can't change their own tier or plan: the payment functions
+/// (functions/index.js) or the owner (Firebase console) set
+/// `users/{uid}.tier`, `planMb` and `planUntil` (see `firestore.rules`).
 enum Tier {
-  /// Owner / developer: no usage limits beyond the hard storage limits.
+  /// Owner / developer: the biggest drops, no sending window.
   dev,
 
-  /// Default for everyone: limited size per file and per rolling window.
+  /// Default for everyone: small drops and a daily sending window.
   clientFree,
 
-  /// Placeholder for a future paid plan.
+  /// Peteca Premium, while `planUntil` is in the future.
   clientPaid;
 
   static Tier parse(Object? value) => switch (value) {
@@ -24,41 +25,48 @@ enum Tier {
 
   /// Name stored in Firestore.
   String get id => name;
-
-  TierPolicy get policy => switch (this) {
-    Tier.dev => TierPolicy.dev,
-    Tier.clientFree => TierPolicy.clientFree,
-    Tier.clientPaid => TierPolicy.clientPaid,
-  };
 }
 
-/// Usage limits of a [Tier]. `storage.rules` mirrors [maxFileBytes].
+/// Usage limits. `storage.rules` and `firestore.rules` mirror
+/// [maxDropBytes] (per file and per drop).
 class TierPolicy {
   const TierPolicy({
-    required this.maxFileBytes,
+    required this.maxDropBytes,
     this.windowBytes,
     this.window = const Duration(hours: 24),
+    this.dropmail = false,
   });
 
-  /// Largest single file.
-  final int maxFileBytes;
+  /// Largest total size of one drop (all its files together).
+  final int maxDropBytes;
 
   /// Total bytes that may be sent per [window]; null means unlimited.
   final int? windowBytes;
   final Duration window;
 
+  /// Can send to their own Dropmail.
+  final bool dropmail;
+
+  int get maxDropMb => maxDropBytes ~/ _mb;
+
   static const _mb = 1024 * 1024;
 
-  static const dev = TierPolicy(maxFileBytes: 100 * _mb);
+  static const dev = TierPolicy(maxDropBytes: 250 * _mb, dropmail: true);
   static const clientFree = TierPolicy(
-    maxFileBytes: 25 * _mb,
+    maxDropBytes: 25 * _mb,
     windowBytes: 100 * _mb,
   );
-  // Scratch values until paid plans are designed.
-  static const clientPaid = TierPolicy(
-    maxFileBytes: 100 * _mb,
+
+  /// Peteca Premium with drops up to [dropMb]. The daily window only guards
+  /// the running costs (docs/COSTS.md).
+  static TierPolicy premium(int dropMb) => TierPolicy(
+    maxDropBytes: dropMb * _mb,
     windowBytes: 2048 * _mb,
+    dropmail: true,
   );
+
+  /// A paid tier set by hand in the console, without `planMb`.
+  static const defaultPlanMb = 250;
 }
 
 /// Version of the terms of use. Bump it to ask everybody to accept again.
@@ -73,6 +81,8 @@ class TermsLimits {
 class AccountProfile {
   const AccountProfile({
     this.tier = Tier.clientFree,
+    this.planMb,
+    this.planUntil,
     this.termsVersion = 0,
     this.termsAcceptedAt,
     this.windowStartedAt,
@@ -80,6 +90,13 @@ class AccountProfile {
   });
 
   final Tier tier;
+
+  /// The bought plan's drop size (MB) and when it ends. Only meaningful for
+  /// [Tier.clientPaid]; a paid tier without [planUntil] never ends (set by
+  /// hand in the console).
+  final int? planMb;
+  final DateTime? planUntil;
+
   final int termsVersion;
   final DateTime? termsAcceptedAt;
 
@@ -89,8 +106,25 @@ class AccountProfile {
 
   bool get acceptedTerms => termsVersion >= TermsLimits.current;
 
+  /// Premium is active at [now].
+  bool premiumAt(DateTime now) =>
+      tier == Tier.clientPaid && (planUntil == null || planUntil!.isAfter(now));
+
+  /// The tier in effect at [now]: an expired plan is the free tier.
+  Tier tierAt(DateTime now) =>
+      tier == Tier.clientPaid && !premiumAt(now) ? Tier.clientFree : tier;
+
+  /// The limits in effect at [now].
+  TierPolicy policyAt(DateTime now) => switch (tierAt(now)) {
+    Tier.dev => TierPolicy.dev,
+    Tier.clientFree => TierPolicy.clientFree,
+    Tier.clientPaid => TierPolicy.premium(planMb ?? TierPolicy.defaultPlanMb),
+  };
+
   factory AccountProfile.fromMap(Map<String, dynamic> map) => AccountProfile(
     tier: Tier.parse(map['tier']),
+    planMb: (map['planMb'] as num?)?.toInt(),
+    planUntil: map['planUntil'] as DateTime?,
     termsVersion: (map['termsVersion'] as num?)?.toInt() ?? 0,
     termsAcceptedAt: map['termsAcceptedAt'] as DateTime?,
     windowStartedAt: map['windowStartedAt'] as DateTime?,
@@ -99,7 +133,7 @@ class AccountProfile {
 
   bool _windowOpen(DateTime now) {
     final start = windowStartedAt;
-    return start != null && now.difference(start) < tier.policy.window;
+    return start != null && now.difference(start) < policyAt(now).window;
   }
 
   /// Bytes already sent in the current window (0 once it has elapsed).
@@ -118,6 +152,8 @@ class AccountProfile {
     int? windowBytes,
   }) => AccountProfile(
     tier: tier,
+    planMb: planMb,
+    planUntil: planUntil,
     termsVersion: termsVersion ?? this.termsVersion,
     termsAcceptedAt: termsAcceptedAt ?? this.termsAcceptedAt,
     windowStartedAt: windowStartedAt ?? this.windowStartedAt,
@@ -155,7 +191,7 @@ class AccountService {
     final profile = _cached = doc == null
         ? const AccountProfile()
         : AccountProfile.fromMap(doc.data);
-    Telemetry.instance.setUserProperty('tier', profile.tier.name);
+    Telemetry.instance.setUserProperty('tier', profile.tierAt(now).name);
     return profile;
   }
 

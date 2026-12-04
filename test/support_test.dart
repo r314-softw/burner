@@ -120,13 +120,13 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('How do I send files?'), findsOneWidget);
-    expect(find.textContaining('25 MB per file'), findsNothing, reason: 'collapsed');
+    expect(find.textContaining('25 MB per drop'), findsNothing, reason: 'collapsed');
 
     await tester.tap(find.text('What are the limits?'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
-    expect(find.textContaining('25 MB per file'), findsOneWidget);
+    expect(find.textContaining('25 MB per drop'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Open a ticket'));
     await tester.pump();

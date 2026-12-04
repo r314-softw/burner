@@ -125,7 +125,7 @@
   "dropZoneRelease": "Release to add",
   "dropZoneMobile": "Choose files to send",
   "dropZoneDesktop": "Drag files here",
-  "dropZoneHintMobile": "Up to {mb} MB each · or Share → Peteca from any app",
+  "dropZoneHintMobile": "Up to {mb} MB per drop · or Share → Peteca from any app",
   "@dropZoneHintMobile": {
     "placeholders": {
       "mb": {
@@ -133,7 +133,7 @@
       }
     }
   },
-  "dropZoneHintDesktop": "or browse · up to {mb} MB each",
+  "dropZoneHintDesktop": "or browse · up to {mb} MB per drop",
   "@dropZoneHintDesktop": {
     "placeholders": {
       "mb": {
@@ -546,23 +546,17 @@
     }
   },
   "errTtlTooLong": "Expiry can be at most 7 days.",
-  "errFileTooLarge": "\"{name}\" is larger than {mb} MB.",
-  "@errFileTooLarge": {
+  "errDropTooLarge": "A drop can be at most {mb} MB.",
+  "@errDropTooLarge": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "mb": {
         "type": "int"
       }
     }
   },
-  "errTierFileTooLarge": "\"{name}\" is over your plan's limit of {mb} MB per file.",
-  "@errTierFileTooLarge": {
+  "errTierDropTooLarge": "This drop is over your plan's limit of {mb} MB per drop.",
+  "@errTierDropTooLarge": {
     "placeholders": {
-      "name": {
-        "type": "String"
-      },
       "mb": {
         "type": "int"
       }
@@ -585,8 +579,6 @@
   "termsAccept": "I accept",
   "termsDecline": "Decline and sign out",
   "termsLoadError": "Could not load your account. Check your connection.",
-  "paywallTitle": "Peteca Pro is coming soon",
-  "paywallBody": "Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.",
   "trayOpen": "Open Peteca",
   "traySendFiles": "Send files…",
   "trayReceive": "Receive a code",
@@ -708,23 +700,67 @@
   "shareDiagnostics": "Share usage and crash reports",
   "checkForUpdates": "Check for updates",
   "plans": "Plans",
-  "pricePerMonth": "{price} / month",
-  "@pricePerMonth": {
+  "premiumTitle": "Peteca Premium",
+  "premiumSubtitle": "Bigger drops and your own Dropmail. Pay once, no subscription.",
+  "premiumFeatureDrops": "Drops up to 80, 150 or 250 MB",
+  "premiumFeatureDropmail": "Dropmail: send to your own devices, even when they're off",
+  "premiumFeatureDaily": "Up to 2 GB per day",
+  "premiumFeatureOnce": "Pay once with PIX or card. It doesn't renew by itself.",
+  "premiumFeatureOncePlay": "Pay once with Google Play. It doesn't renew by itself.",
+  "premiumSizeLabel": "Drop size",
+  "premiumDurationLabel": "For how long",
+  "premiumMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@premiumMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumYear": "1 year",
+  "premiumPerMonth": "{price}/month",
+  "@premiumPerMonth": {
     "placeholders": {
       "price": {
         "type": "String"
       }
     }
   },
-  "pricePerYear": "{price} / year",
-  "@pricePerYear": {
+  "premiumSave": "Save {percent}%",
+  "@premiumSave": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "premiumPay": "Pay {price}",
+  "@premiumPay": {
     "placeholders": {
       "price": {
         "type": "String"
       }
     }
   },
-  "paywallSoon": "Payments are coming soon.",
+  "premiumActive": "Premium {mb} MB until {date}",
+  "@premiumActive": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premiumExtend": "Buying again adds the time to your plan.",
+  "premiumSandbox": "Test mode: nothing is really charged.",
+  "premiumWaiting": "Waiting for the payment to be confirmed…",
+  "premiumWaitingHint": "Finish paying on the page that opened. This updates by itself.",
+  "premiumCheckAgain": "I've paid, check again",
+  "premiumActivated": "Premium is on. Enjoy!",
+  "premiumUnavailable": "Purchases aren't available on this device right now.",
+  "premiumTestersOnly": "Test payments are only open to testers.",
   "checkoutOpened": "Finish the payment in your browser. Your plan is activated once the payment is confirmed.",
   "checkoutFailed": "Could not open the payment page.",
   "help": "Help & support",
@@ -736,10 +772,10 @@
   "faqNearbyQ": "Why can't I see my other device nearby?",
   "faqNearbyA": "Both devices need to be signed in, and the receiving one must be visible (Receive → Be visible). Your own devices always find each other; people nearby need Bluetooth on. A browser only sees your own devices.",
   "faqLimitsQ": "What are the limits?",
-  "faqLimitsA": "On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.",
+  "faqLimitsA": "On the free plan: up to {dropMb} MB per drop and {dayMb} MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.",
   "@faqLimitsA": {
     "placeholders": {
-      "fileMb": {
+      "dropMb": {
         "type": "int"
       },
       "dayMb": {

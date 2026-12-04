@@ -35,10 +35,10 @@ String describeError(Object error, [AppLocalizations? l]) {
       DropProblem.textTooLong => l.errTextTooLong(DropLimits.maxTextChars),
       DropProblem.tooManyFiles => l.errTooManyFiles(DropLimits.maxFiles),
       DropProblem.ttlTooLong => l.errTtlTooLong,
-      DropProblem.fileTooLarge =>
-        l.errFileTooLarge(error.fileName ?? '', DropLimits.maxFileBytes ~/ (1024 * 1024)),
-      DropProblem.tierFileTooLarge => l.errTierFileTooLarge(
-          error.fileName ?? '', (error.limitBytes ?? 0) ~/ (1024 * 1024)),
+      DropProblem.dropTooLarge =>
+        l.errDropTooLarge(DropLimits.maxDropBytes ~/ (1024 * 1024)),
+      DropProblem.tierDropTooLarge =>
+        l.errTierDropTooLarge((error.limitBytes ?? 0) ~/ (1024 * 1024)),
       DropProblem.tierQuotaExceeded =>
         l.errTierQuota((error.limitBytes ?? 0) ~/ (1024 * 1024)),
     };

@@ -30,6 +30,36 @@ service cloud.firestore {
       return exists(profile) && get(profile).data.get('termsVersion', 0) >= 1;
     }
 
+    // Largest total size of one drop for the signed-in user, from
+    // users/{uid}: dev 250 MB; Premium (tier clientPaid, planUntil in the
+    // future or absent) its planMb; everyone else 25 MB. Mirrors
+    // AccountProfile.policyAt in lib/services/account_service.dart and
+    // maxFileBytes() in storage.rules.
+    function dropCapBytes() {
+      let path = /databases/$(database)/documents/users/$(request.auth.uid);
+      let prof = exists(path) ? get(path).data : {};
+      let tier = prof.get('tier', 'clientFree');
+      return tier == 'dev' ? 250 * 1048576
+        : (tier == 'clientPaid'
+           && (!('planUntil' in prof) || prof.planUntil > request.time))
+          ? prof.get('planMb', 250) * 1048576
+          : 25 * 1048576;
+    }
+
+    // Size of the i-th file of a drop's files list, 0 past its end.
+    function fileBytes(f, i) {
+      return f.size() > i ? f[i].get('size', 0) : 0;
+    }
+
+    // Total declared size of a drop's files (at most 20, see maxFiles).
+    function filesBytes(f) {
+      return fileBytes(f, 0) + fileBytes(f, 1) + fileBytes(f, 2) + fileBytes(f, 3)
+        + fileBytes(f, 4) + fileBytes(f, 5) + fileBytes(f, 6) + fileBytes(f, 7)
+        + fileBytes(f, 8) + fileBytes(f, 9) + fileBytes(f, 10) + fileBytes(f, 11)
+        + fileBytes(f, 12) + fileBytes(f, 13) + fileBytes(f, 14) + fileBytes(f, 15)
+        + fileBytes(f, 16) + fileBytes(f, 17) + fileBytes(f, 18) + fileBytes(f, 19);
+    }
+
     // drops/{id}: one document per drop.
     //  - private drops: id is the 6-char code; signed-in users only.
     //  - public drops: id is a 24-char secret token from the share link;
@@ -99,6 +129,7 @@ service cloud.firestore {
         && request.resource.data.text.size() <= 100000
         && request.resource.data.files is list
         && request.resource.data.files.size() <= 20
+        && filesBytes(request.resource.data.files) <= dropCapBytes()
         && (request.resource.data.text.size() > 0
             || request.resource.data.files.size() > 0)
         && request.resource.data.createdAt == request.time
@@ -258,9 +289,10 @@ service cloud.firestore {
     }
 
     // users/{uid}: self-reported usage counters, the terms-of-use acceptance
-    // and the sending window. Counters can only grow. `tier` (dev |
-    // clientFree | clientPaid) is set by the owner in the console and can
-    // never be changed by the user; a missing tier means clientFree.
+    // and the sending window. Counters can only grow. The plan — `tier` (dev
+    // | clientFree | clientPaid), `planMb` and `planUntil` — is written by the
+    // payment functions (functions/index.js) or the owner in the console and
+    // can never be changed by the user; a missing tier means clientFree.
     // Keep in sync with AccountService in lib/services/account_service.dart.
     match /users/{uid} {
       function counters() {
@@ -268,8 +300,9 @@ service cloud.firestore {
       }
 
       function profileKeys() {
-        return counters().concat(['lastActiveAt', 'tier', 'termsVersion',
-                                  'termsAcceptedAt', 'windowStartedAt', 'windowBytes']);
+        return counters().concat(['lastActiveAt', 'tier', 'planMb', 'planUntil',
+                                  'termsVersion', 'termsAcceptedAt',
+                                  'windowStartedAt', 'windowBytes']);
       }
 
       function validProfile() {
@@ -302,7 +335,7 @@ service cloud.firestore {
 
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid && validProfile()
-        && !request.resource.data.keys().hasAny(['tier'])
+        && !request.resource.data.keys().hasAny(['tier', 'planMb', 'planUntil'])
         && (!request.resource.data.keys().hasAny(['termsVersion', 'termsAcceptedAt'])
             || acceptsTerms());
       // Account deletion removes the profile.
@@ -310,6 +343,8 @@ service cloud.firestore {
       allow update: if signedIn() && request.auth.uid == uid
         && validProfile() && nonDecreasing()
         && request.resource.data.get('tier', '') == resource.data.get('tier', '')
+        && request.resource.data.get('planMb', 0) == resource.data.get('planMb', 0)
+        && request.resource.data.get('planUntil', null) == resource.data.get('planUntil', null)
         && ((request.resource.data.get('termsVersion', 0) == resource.data.get('termsVersion', 0)
              && request.resource.data.get('termsAcceptedAt', null)
                   == resource.data.get('termsAcceptedAt', null))
@@ -349,6 +384,14 @@ service cloud.firestore {
         && request.resource.data.appVersion.size() <= 32
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt == request.time;
+    }
+
+    // orders/{id}: Premium purchases, written only by the payment functions
+    // (functions/billing.js). The buyer can read their own, which is how the
+    // app learns that a checkout was paid. billing/settings (sandbox testers)
+    // stays closed to clients.
+    match /orders/{id} {
+      allow get, list: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Everything else is closed.

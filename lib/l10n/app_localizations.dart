@@ -499,13 +499,13 @@ abstract class AppLocalizations {
   /// No description provided for @dropZoneHintMobile.
   ///
   /// In en, this message translates to:
-  /// **'Up to {mb} MB each · or Share → Peteca from any app'**
+  /// **'Up to {mb} MB per drop · or Share → Peteca from any app'**
   String dropZoneHintMobile(int mb);
 
   /// No description provided for @dropZoneHintDesktop.
   ///
   /// In en, this message translates to:
-  /// **'or browse · up to {mb} MB each'**
+  /// **'or browse · up to {mb} MB per drop'**
   String dropZoneHintDesktop(int mb);
 
   /// No description provided for @browseFiles.
@@ -1456,17 +1456,17 @@ abstract class AppLocalizations {
   /// **'Expiry can be at most 7 days.'**
   String get errTtlTooLong;
 
-  /// No description provided for @errFileTooLarge.
+  /// No description provided for @errDropTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is larger than {mb} MB.'**
-  String errFileTooLarge(String name, int mb);
+  /// **'A drop can be at most {mb} MB.'**
+  String errDropTooLarge(int mb);
 
-  /// No description provided for @errTierFileTooLarge.
+  /// No description provided for @errTierDropTooLarge.
   ///
   /// In en, this message translates to:
-  /// **'\"{name}\" is over your plan\'s limit of {mb} MB per file.'**
-  String errTierFileTooLarge(String name, int mb);
+  /// **'This drop is over your plan\'s limit of {mb} MB per drop.'**
+  String errTierDropTooLarge(int mb);
 
   /// No description provided for @errTierQuota.
   ///
@@ -1527,18 +1527,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load your account. Check your connection.'**
   String get termsLoadError;
-
-  /// No description provided for @paywallTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Peteca Pro is coming soon'**
-  String get paywallTitle;
-
-  /// No description provided for @paywallBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.'**
-  String get paywallBody;
 
   /// No description provided for @trayOpen.
   ///
@@ -1744,23 +1732,143 @@ abstract class AppLocalizations {
   /// **'Plans'**
   String get plans;
 
-  /// No description provided for @pricePerMonth.
+  /// No description provided for @premiumTitle.
   ///
   /// In en, this message translates to:
-  /// **'{price} / month'**
-  String pricePerMonth(String price);
+  /// **'Peteca Premium'**
+  String get premiumTitle;
 
-  /// No description provided for @pricePerYear.
+  /// No description provided for @premiumSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{price} / year'**
-  String pricePerYear(String price);
+  /// **'Bigger drops and your own Dropmail. Pay once, no subscription.'**
+  String get premiumSubtitle;
 
-  /// No description provided for @paywallSoon.
+  /// No description provided for @premiumFeatureDrops.
   ///
   /// In en, this message translates to:
-  /// **'Payments are coming soon.'**
-  String get paywallSoon;
+  /// **'Drops up to 80, 150 or 250 MB'**
+  String get premiumFeatureDrops;
+
+  /// No description provided for @premiumFeatureDropmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropmail: send to your own devices, even when they\'re off'**
+  String get premiumFeatureDropmail;
+
+  /// No description provided for @premiumFeatureDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 2 GB per day'**
+  String get premiumFeatureDaily;
+
+  /// No description provided for @premiumFeatureOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once with PIX or card. It doesn\'t renew by itself.'**
+  String get premiumFeatureOnce;
+
+  /// No description provided for @premiumFeatureOncePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once with Google Play. It doesn\'t renew by itself.'**
+  String get premiumFeatureOncePlay;
+
+  /// No description provided for @premiumSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop size'**
+  String get premiumSizeLabel;
+
+  /// No description provided for @premiumDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get premiumDurationLabel;
+
+  /// No description provided for @premiumMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String premiumMonths(int count);
+
+  /// No description provided for @premiumYear.
+  ///
+  /// In en, this message translates to:
+  /// **'1 year'**
+  String get premiumYear;
+
+  /// No description provided for @premiumPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price}/month'**
+  String premiumPerMonth(String price);
+
+  /// No description provided for @premiumSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String premiumSave(int percent);
+
+  /// No description provided for @premiumPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {price}'**
+  String premiumPay(String price);
+
+  /// No description provided for @premiumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium {mb} MB until {date}'**
+  String premiumActive(int mb, String date);
+
+  /// No description provided for @premiumExtend.
+  ///
+  /// In en, this message translates to:
+  /// **'Buying again adds the time to your plan.'**
+  String get premiumExtend;
+
+  /// No description provided for @premiumSandbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Test mode: nothing is really charged.'**
+  String get premiumSandbox;
+
+  /// No description provided for @premiumWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the payment to be confirmed…'**
+  String get premiumWaiting;
+
+  /// No description provided for @premiumWaitingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish paying on the page that opened. This updates by itself.'**
+  String get premiumWaitingHint;
+
+  /// No description provided for @premiumCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid, check again'**
+  String get premiumCheckAgain;
+
+  /// No description provided for @premiumActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is on. Enjoy!'**
+  String get premiumActivated;
+
+  /// No description provided for @premiumUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases aren\'t available on this device right now.'**
+  String get premiumUnavailable;
+
+  /// No description provided for @premiumTestersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Test payments are only open to testers.'**
+  String get premiumTestersOnly;
 
   /// No description provided for @checkoutOpened.
   ///
@@ -1831,8 +1939,8 @@ abstract class AppLocalizations {
   /// No description provided for @faqLimitsA.
   ///
   /// In en, this message translates to:
-  /// **'On the free plan: up to {fileMb} MB per file and {dayMb} MB per day, 20 files per drop.'**
-  String faqLimitsA(int fileMb, int dayMb);
+  /// **'On the free plan: up to {dropMb} MB per drop and {dayMb} MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.'**
+  String faqLimitsA(int dropMb, int dayMb);
 
   /// No description provided for @faqDownloadsQ.
   ///

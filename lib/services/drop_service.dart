@@ -15,7 +15,9 @@ import '../telemetry/telemetry.dart';
 class DropLimits {
   const DropLimits._();
 
-  static const maxFileBytes = 100 * 1024 * 1024; // 100 MB per file
+  /// Hard cap on one drop (all files together): the biggest plan. The
+  /// user's own cap is [TierPolicy.maxDropBytes].
+  static const maxDropBytes = 250 * 1024 * 1024;
   static const maxFiles = 20;
   static const maxTextChars = 100000;
   static const maxTtl = Duration(days: 7);
@@ -56,16 +58,18 @@ enum DropProblem {
   textTooLong,
   tooManyFiles,
   ttlTooLong,
-  fileTooLarge,
 
-  /// A file is over the size allowed for the user's [Tier].
-  tierFileTooLarge,
+  /// Over [DropLimits.maxDropBytes], which no plan allows.
+  dropTooLarge,
 
-  /// The user's [Tier] has no room left in its sending window.
+  /// The drop is over the total size allowed by the user's plan.
+  tierDropTooLarge,
+
+  /// The user's plan has no room left in its sending window.
   tierQuotaExceeded;
 
-  /// Limits that a paid plan would lift (so the UI can offer the paywall).
-  bool get isTierLimit => this == tierFileTooLarge || this == tierQuotaExceeded;
+  /// Limits that a bigger plan would lift (so the UI can offer the paywall).
+  bool get isTierLimit => this == tierDropTooLarge || this == tierQuotaExceeded;
 }
 
 /// Thrown for input that the rules would reject anyway. The UI turns
@@ -80,7 +84,7 @@ class DropValidationException implements Exception {
   final DropProblem problem;
   final String message;
 
-  /// The offending file for the file-size problems.
+  /// Unused for drop-size problems (kept for callers that show a file).
   final String? fileName;
 
   /// The size limit (bytes) that was exceeded, for tier problems.
@@ -155,20 +159,16 @@ class DropService {
       throw const DropValidationException(DropProblem.ttlTooLong, 'Expiry can be at most 7 days.');
     }
 
-    final sizes = <int>[];
-    for (final file in request.files) {
-      final size = await file.length();
-      if (size > DropLimits.maxFileBytes) {
-        throw DropValidationException(
-          DropProblem.fileTooLarge,
-          '"${file.name}" is larger than ${DropLimits.maxFileBytes ~/ (1024 * 1024)} MB.',
-          fileName: file.name,
-        );
-      }
-      sizes.add(size);
-    }
+    final sizes = [for (final file in request.files) await file.length()];
     final total = sizes.fold(0, (a, b) => a + b);
-    final window = await _checkTier(request.files, sizes, total);
+    if (total > DropLimits.maxDropBytes) {
+      throw const DropValidationException(
+        DropProblem.dropTooLarge,
+        'A drop can be at most ${DropLimits.maxDropBytes ~/ (1024 * 1024)} MB.',
+        limitBytes: DropLimits.maxDropBytes,
+      );
+    }
+    final window = await _checkTier(total);
     final watch = Stopwatch()..start();
 
     // Public drops use their token as both document id and Storage folder,
@@ -258,26 +258,19 @@ class DropService {
 
   /// Applies the user's tier limits. Returns the sending window to store
   /// after this send, or null when tiers are not in use.
-  Future<({DateTime start, int bytes})?> _checkTier(
-    List<XFile> files,
-    List<int> sizes,
-    int total,
-  ) async {
+  Future<({DateTime start, int bytes})?> _checkTier(int total) async {
     final account = _account;
     if (account == null) return null;
     final profile = await account.load();
-    final policy = profile.tier.policy;
-    for (var i = 0; i < files.length; i++) {
-      if (sizes[i] > policy.maxFileBytes) {
-        throw DropValidationException(
-          DropProblem.tierFileTooLarge,
-          '"${files[i].name}" is over your plan\'s file size limit.',
-          fileName: files[i].name,
-          limitBytes: policy.maxFileBytes,
-        );
-      }
-    }
     final now = account.now;
+    final policy = profile.policyAt(now);
+    if (total > policy.maxDropBytes) {
+      throw DropValidationException(
+        DropProblem.tierDropTooLarge,
+        'This drop is over your plan\'s size limit.',
+        limitBytes: policy.maxDropBytes,
+      );
+    }
     final cap = policy.windowBytes;
     if (cap != null && profile.usedInWindow(now) + total > cap) {
       throw DropValidationException(

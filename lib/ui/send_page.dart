@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/drop.dart';
+import '../services/account_service.dart';
 import '../services/drop_service.dart';
 import '../services/send_draft.dart';
 import '../services/share_intake.dart';
@@ -570,11 +571,11 @@ class _DropZone extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
     final l = context.l10n;
-    // The user's own per-file limit (free 25 MB, paid/dev 100 MB); the hard
-    // limit until the profile has loaded.
-    final tier = ServicesScope.of(context).account?.cached?.tier;
-    final maxBytes = tier?.policy.maxFileBytes ?? DropLimits.maxFileBytes;
-    final maxMb = maxBytes ~/ (1024 * 1024);
+    // The user's own per-drop limit (free 25 MB, Premium 80-250 MB); the
+    // free limit until the profile has loaded.
+    final account = ServicesScope.of(context).account;
+    final policy = account?.cached?.policyAt(account.now) ?? TierPolicy.clientFree;
+    final maxMb = policy.maxDropMb;
     final icon = AnimatedScale(
       duration: Motion.of(context, Motion.medium),
       curve: Curves.easeOutBack,

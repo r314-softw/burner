@@ -256,12 +256,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String dropZoneHintMobile(int mb) {
-    return 'Up to $mb MB each · or Share → Peteca from any app';
+    return 'Up to $mb MB per drop · or Share → Peteca from any app';
   }
 
   @override
   String dropZoneHintDesktop(int mb) {
-    return 'or browse · up to $mb MB each';
+    return 'or browse · up to $mb MB per drop';
   }
 
   @override
@@ -865,13 +865,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errTtlTooLong => 'Expiry can be at most 7 days.';
 
   @override
-  String errFileTooLarge(String name, int mb) {
-    return '\"$name\" is larger than $mb MB.';
+  String errDropTooLarge(int mb) {
+    return 'A drop can be at most $mb MB.';
   }
 
   @override
-  String errTierFileTooLarge(String name, int mb) {
-    return '\"$name\" is over your plan\'s limit of $mb MB per file.';
+  String errTierDropTooLarge(int mb) {
+    return 'This drop is over your plan\'s limit of $mb MB per drop.';
   }
 
   @override
@@ -909,13 +909,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get termsLoadError =>
       'Could not load your account. Check your connection.';
-
-  @override
-  String get paywallTitle => 'Peteca Pro is coming soon';
-
-  @override
-  String get paywallBody =>
-      'Bigger files and higher sending limits will be available with a paid plan. Nothing to buy yet.';
 
   @override
   String get trayOpen => 'Open Peteca';
@@ -1063,17 +1056,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plans => 'Plans';
 
   @override
-  String pricePerMonth(String price) {
-    return '$price / month';
+  String get premiumTitle => 'Peteca Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Bigger drops and your own Dropmail. Pay once, no subscription.';
+
+  @override
+  String get premiumFeatureDrops => 'Drops up to 80, 150 or 250 MB';
+
+  @override
+  String get premiumFeatureDropmail =>
+      'Dropmail: send to your own devices, even when they\'re off';
+
+  @override
+  String get premiumFeatureDaily => 'Up to 2 GB per day';
+
+  @override
+  String get premiumFeatureOnce =>
+      'Pay once with PIX or card. It doesn\'t renew by itself.';
+
+  @override
+  String get premiumFeatureOncePlay =>
+      'Pay once with Google Play. It doesn\'t renew by itself.';
+
+  @override
+  String get premiumSizeLabel => 'Drop size';
+
+  @override
+  String get premiumDurationLabel => 'For how long';
+
+  @override
+  String premiumMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
   }
 
   @override
-  String pricePerYear(String price) {
-    return '$price / year';
+  String get premiumYear => '1 year';
+
+  @override
+  String premiumPerMonth(String price) {
+    return '$price/month';
   }
 
   @override
-  String get paywallSoon => 'Payments are coming soon.';
+  String premiumSave(int percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String premiumPay(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String premiumActive(int mb, String date) {
+    return 'Premium $mb MB until $date';
+  }
+
+  @override
+  String get premiumExtend => 'Buying again adds the time to your plan.';
+
+  @override
+  String get premiumSandbox => 'Test mode: nothing is really charged.';
+
+  @override
+  String get premiumWaiting => 'Waiting for the payment to be confirmed…';
+
+  @override
+  String get premiumWaitingHint =>
+      'Finish paying on the page that opened. This updates by itself.';
+
+  @override
+  String get premiumCheckAgain => 'I\'ve paid, check again';
+
+  @override
+  String get premiumActivated => 'Premium is on. Enjoy!';
+
+  @override
+  String get premiumUnavailable =>
+      'Purchases aren\'t available on this device right now.';
+
+  @override
+  String get premiumTestersOnly => 'Test payments are only open to testers.';
 
   @override
   String get checkoutOpened =>
@@ -1113,8 +1184,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get faqLimitsQ => 'What are the limits?';
 
   @override
-  String faqLimitsA(int fileMb, int dayMb) {
-    return 'On the free plan: up to $fileMb MB per file and $dayMb MB per day, 20 files per drop.';
+  String faqLimitsA(int dropMb, int dayMb) {
+    return 'On the free plan: up to $dropMb MB per drop and $dayMb MB per day, 20 files per drop. Premium raises a drop to 80, 150 or 250 MB and adds Dropmail.';
   }
 
   @override
