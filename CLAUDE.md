@@ -393,6 +393,8 @@ generated `lib/l10n/*.dart` and `*.arb` are committed. Services never return
 English sentences: they throw/return typed values (`DropProblem`,
 `NearbyNotice`, `SavedFile`, `FirebaseRestException.code`) and
 `ui/errors.dart` translates them. `LocaleController` holds the user's choice.
+`ThemeController` (`ui/theme_controller.dart`) does the same for light /
+dark / system (account menu → Appearance).
 
 ## Motion
 

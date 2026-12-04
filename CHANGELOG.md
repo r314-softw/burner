@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Light or dark, your choice:** account menu → Appearance picks Light,
+  Dark or the system setting. It's remembered on each device.
+
 ## [1.13.0] - 2026-12-04
 
 ### Added
