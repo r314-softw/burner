@@ -76,3 +76,7 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
 - Dropmail on Android in the background: a push when an item arrives
   (reuse `pushTokens` + a function) instead of waiting for the app to open
 - Rules tests for Nearby (beacons, handshakes) and tickets in `test/rules/`
+- Google sign-in: put Google's official "G" mark on the "Continue with
+  Google" button (download it from Google's sign-in branding guidelines,
+  add it to `assets/branding/`, use it in `AuthScreen`), and offer "Sign in
+  with Google" on the trial's "create an account" screen copy

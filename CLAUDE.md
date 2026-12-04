@@ -285,6 +285,35 @@ rounded corners (`BurnerApp.builder`, only when `DesktopIntegration.customFrame`
 The title bar's close button goes through `windowManager.close()`, so the
 close-to-tray behaviour still applies.
 
+## Google sign-in
+
+Behind `BURNER_GOOGLE_SIGNIN_ENABLED` (off). `AuthService.signInWithGoogle`
+posts Google's ID token to `accounts:signInWithIdp` (no backend). Where the
+token comes from (`lib/auth/google_sign_in*.dart`, conditional import;
+`createGoogleSignIn` returns null on a platform whose client id is empty,
+which hides the button):
+
+- Android: the `google_sign_in` plugin (Credential Manager) with
+  `PETECA_GOOGLE_WEB_CLIENT_ID` as the server client id; the Android OAuth
+  client is matched by package name + signing-key SHA-1.
+- Ubuntu/Windows: `DesktopGoogleSignIn`, OAuth for installed apps: the
+  browser, a one-off `127.0.0.1` loopback, PKCE, then the code is exchanged
+  at `oauth2.googleapis.com/token` with the Desktop client
+  (`PETECA_GOOGLE_DESKTOP_CLIENT_ID` / `_SECRET`; Google doesn't treat that
+  secret as confidential). The browser ends on `web/google.html?done=1`.
+- Web: `WebGoogleSignIn`, a popup with `response_type=id_token` that lands
+  on `web/google.html`, which sends the token back over a BroadcastChannel
+  (Google's pages cut `window.opener`), checked against the nonce.
+
+A Google user Firebase hasn't seen gets an account only when
+`BURNER_SIGNUP_ENABLED`; otherwise it's deleted again (`GOOGLE_NO_ACCOUNT`).
+An existing email/password account with the same email becomes that
+account (Google is a trusted provider). During a trial, Google is linked to
+the trial account (same uid). `AuthUser.provider` (persisted) tells email
+and Google accounts apart; deleting a Google account re-authenticates with
+a fresh Google sign-in (`AccountDeletion.runWithGoogle`). The button uses a
+neutral icon until the official "G" mark is added (see TODO.md).
+
 ## Bot protection on auth
 
 Firebase Auth's reCAPTCHA Enterprise protection for email/password

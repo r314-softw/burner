@@ -76,7 +76,7 @@ once and at most 20 errors, so a crash loop can't flood it.
 | --- | --- | --- |
 | `app_start` | `startup_ms`, `signed_in`, `public_link`, `via_share` | `main.dart` |
 | `screen_view` | `screen_name` (`sign_in`, `send`, `receive`, `my_drops`, `public_link`) | pages |
-| `login` / `sign_up` | `method` | `AuthScreen` |
+| `login` / `sign_up` | `method` (`password`, `google`) | `AuthScreen` |
 | `password_reset` | | `AuthScreen` |
 | `drop_create` | `files`, `bytes`, `has_text`, `public`, `burn`, `ttl_hours`, `duration_ms` | `DropService.create` |
 | `drop_receive` | `files`, `bytes`, `has_text`, `burn` | `DropService.markReceived` |
