@@ -19,6 +19,7 @@ import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
 import 'locale_controller.dart';
 import 'theme.dart';
+import 'widgets/file_thumb.dart';
 import 'widgets/share_card.dart';
 import 'widgets/ui_kit.dart';
 
@@ -392,14 +393,10 @@ class _SendPageState extends State<SendPage> {
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: Space.lg,
                               ),
-                              leading: IconBadge(
-                                fileIcon(
-                                  f.file.name,
-                                  f.file.mimeType ??
-                                      guessContentType(f.file.name),
-                                ),
-                                size: 40,
-                                tone: PillTone.neutral,
+                              leading: FileThumb(
+                                key: ObjectKey(f),
+                                file: f.file,
+                                size: f.size,
                               ),
                               title: Text(
                                 f.file.name,
@@ -408,7 +405,10 @@ class _SendPageState extends State<SendPage> {
                                 style: t.titleSmall,
                               ),
                               subtitle: Text(
-                                formatBytes(f.size),
+                                [
+                                  fileTypeLabel(f.file.name),
+                                  formatBytes(f.size),
+                                ].where((p) => p.isNotEmpty).join(' · '),
                                 style: t.bodySmall?.copyWith(
                                   color: c.textMuted,
                                 ),
