@@ -1,4 +1,5 @@
-// The only server-side code in Peteca (see CLAUDE.md, "Push for Nearby").
+// Peteca's server-side code (see CLAUDE.md): this push for Nearby requests,
+// and the Premium payment functions in billing.js.
 //
 // Sending an FCM message needs a service-account credential, which can't ship
 // inside the app. This function runs when a Nearby send request is created
@@ -95,3 +96,9 @@ exports.pushNearbyRequest = onDocumentCreated(
     }
   },
 );
+
+// Peteca Premium payments (billing.js).
+const billing = require('./billing');
+exports.createCheckout = billing.createCheckout;
+exports.abacatepayWebhook = billing.abacatepayWebhook;
+exports.verifyPlayPurchase = billing.verifyPlayPurchase;
