@@ -894,6 +894,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInvalidEmail => 'That email address is not valid.';
 
   @override
+  String get filesConsentTitle => 'Before your first send';
+
+  @override
+  String get filesConsentIntro =>
+      'To send, Peteca has to handle what you share. Here\'s how:';
+
+  @override
+  String get filesConsentStored =>
+      'Your files and text are uploaded to Peteca\'s cloud storage (Google Cloud), encrypted in transit and at rest.';
+
+  @override
+  String get filesConsentDeleted =>
+      'They\'re deleted when the drop expires, or once it\'s opened if you pick burn after first open. You can delete them sooner in My drops.';
+
+  @override
+  String get filesConsentAccess =>
+      'Only someone with the code or link, or your own devices, can open them. Peteca doesn\'t use your content for anything else.';
+
+  @override
+  String get filesConsentRights =>
+      'Send only what you have the right to share.';
+
+  @override
+  String get filesConsentAgree => 'I agree';
+
+  @override
+  String get cookieTitle => 'Cookies and storage';
+
+  @override
+  String get cookieBody =>
+      'Peteca keeps what it needs on this browser to sign you in and stay secure. With your OK it also measures how the app is used (Google Analytics) and reports errors, to improve it. You can change this later in the account menu.';
+
+  @override
+  String get cookieAccept => 'Accept';
+
+  @override
+  String get cookieEssential => 'Essential only';
+
+  @override
   String get continueWithGoogle => 'Continue with Google';
 
   @override

@@ -1492,6 +1492,72 @@ abstract class AppLocalizations {
   /// **'That email address is not valid.'**
   String get errInvalidEmail;
 
+  /// No description provided for @filesConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before your first send'**
+  String get filesConsentTitle;
+
+  /// No description provided for @filesConsentIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'To send, Peteca has to handle what you share. Here\'s how:'**
+  String get filesConsentIntro;
+
+  /// No description provided for @filesConsentStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files and text are uploaded to Peteca\'s cloud storage (Google Cloud), encrypted in transit and at rest.'**
+  String get filesConsentStored;
+
+  /// No description provided for @filesConsentDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'They\'re deleted when the drop expires, or once it\'s opened if you pick burn after first open. You can delete them sooner in My drops.'**
+  String get filesConsentDeleted;
+
+  /// No description provided for @filesConsentAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Only someone with the code or link, or your own devices, can open them. Peteca doesn\'t use your content for anything else.'**
+  String get filesConsentAccess;
+
+  /// No description provided for @filesConsentRights.
+  ///
+  /// In en, this message translates to:
+  /// **'Send only what you have the right to share.'**
+  String get filesConsentRights;
+
+  /// No description provided for @filesConsentAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get filesConsentAgree;
+
+  /// No description provided for @cookieTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies and storage'**
+  String get cookieTitle;
+
+  /// No description provided for @cookieBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Peteca keeps what it needs on this browser to sign you in and stay secure. With your OK it also measures how the app is used (Google Analytics) and reports errors, to improve it. You can change this later in the account menu.'**
+  String get cookieBody;
+
+  /// No description provided for @cookieAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get cookieAccept;
+
+  /// No description provided for @cookieEssential.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential only'**
+  String get cookieEssential;
+
   /// No description provided for @continueWithGoogle.
   ///
   /// In en, this message translates to:
