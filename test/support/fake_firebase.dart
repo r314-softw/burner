@@ -6,7 +6,8 @@ import 'package:http/testing.dart';
 /// In-memory stand-in for the Firebase REST endpoints the app uses, enough to
 /// run multi-device flows in tests. It does NOT evaluate security rules.
 ///
-/// - Auth: `accounts:signInWithPassword` signs in as the client's account.
+/// - Auth: `accounts:signInWithPassword` / `signInWithIdp` sign in as the
+///   client's account.
 /// - Firestore: GET doc, DELETE doc, `:commit` (create / merge with mask /
 ///   increment + REQUEST_TIME transforms / delete), `:runQuery` (one EQUAL).
 /// - Storage: upload (POST ?name=) and download (?alt=media).
@@ -53,6 +54,17 @@ class FakeFirebase {
             'idToken': 'token2-$uid',
             'refreshToken': 'refresh2-$uid',
             'expiresIn': '3600',
+          });
+        }
+        if (url.contains('accounts:signInWithIdp')) {
+          // Google: signs in as the client's account (an existing one).
+          return _json({
+            'localId': uid,
+            'email': email,
+            'idToken': 'token-$uid',
+            'refreshToken': 'refresh-$uid',
+            'expiresIn': '3600',
+            'isNewUser': false,
           });
         }
         if (url.contains('accounts:delete')) {

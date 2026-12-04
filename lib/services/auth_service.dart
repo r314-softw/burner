@@ -9,21 +9,37 @@ import '../auth/bot_check.dart';
 import '../config/firebase_config.dart';
 import 'firebase_exception.dart';
 
+/// How the user signed in.
+enum AuthProvider {
+  password,
+  google,
+
+  /// Trying Peteca without an account ([AuthService.startTrial]).
+  anonymous,
+}
+
 /// The signed-in Firebase user.
 class AuthUser {
-  const AuthUser({required this.uid, required this.email, this.isAnonymous = false});
+  const AuthUser({
+    required this.uid,
+    required this.email,
+    this.provider = AuthProvider.password,
+  });
 
   final String uid;
 
   /// Empty for a trial (anonymous) user.
   final String email;
 
+  final AuthProvider provider;
+
   /// Trying Peteca without an account ([AuthService.startTrial]).
-  final bool isAnonymous;
+  bool get isAnonymous => provider == AuthProvider.anonymous;
 }
 
-/// Firebase Authentication (email + password) over the Identity Toolkit REST
-/// API, so the same code runs on Linux, web and Android.
+/// Firebase Authentication (email + password, Google, anonymous trial) over
+/// the Identity Toolkit REST API, so the same code runs on Linux, web and
+/// Android. Google's ID token comes from `lib/auth/google_sign_in.dart`.
 ///
 /// The refresh token is persisted with shared_preferences; the short-lived ID
 /// token is kept in memory and refreshed on demand by [idToken].
@@ -66,7 +82,9 @@ class AuthService extends ChangeNotifier {
       _user = AuthUser(
         uid: data['uid'] as String,
         email: data['email'] as String? ?? '',
-        isAnonymous: data['anonymous'] == true,
+        provider: data['anonymous'] == true
+            ? AuthProvider.anonymous
+            : AuthProvider.values.asNameMap()[data['provider']] ?? AuthProvider.password,
       );
       // Validate the refresh token now so a revoked session signs out early.
       await idToken();
@@ -102,7 +120,7 @@ class AuthService extends ChangeNotifier {
       Uri.parse('$_identityBase/accounts:signUp?key=${_config.apiKey}'),
       {'returnSecureToken': true},
     );
-    _setSession(data, email: '', anonymous: true);
+    _setSession(data, email: '', provider: AuthProvider.anonymous);
     await _persist();
     notifyListeners();
   }
@@ -118,16 +136,77 @@ class AuthService extends ChangeNotifier {
         'returnSecureToken': true,
       },
     );
-    _setSession(data, email: data['email'] as String? ?? email.trim(), anonymous: false);
+    _setSession(data, email: data['email'] as String? ?? email.trim());
     await _persist();
     notifyListeners();
   }
 
-  void _setSession(Map<String, dynamic> data, {required String email, required bool anonymous}) {
+  /// Signs in with a Google ID token (from [GoogleSignInSource]).
+  ///
+  /// Firebase creates an account for a Google user it hasn't seen; unless
+  /// [allowNew] (sign-up is open), that account is deleted again and
+  /// `GOOGLE_NO_ACCOUNT` is thrown. During a trial the Google account is
+  /// linked to the trial (same uid), like [signUp] does; if that Google
+  /// account already has a Peteca account, it signs in to that one instead.
+  Future<void> signInWithGoogle(String googleIdToken, {bool allowNew = false}) async {
+    final trialToken = isTrial ? await idToken() : null;
+    Map<String, dynamic> data;
+    try {
+      data = await _signInWithIdp(googleIdToken, linkTo: trialToken);
+    } on FirebaseRestException catch (e) {
+      if (trialToken == null || !e.code.startsWith('FEDERATED_USER_ID_ALREADY_LINKED')) rethrow;
+      data = await _signInWithIdp(googleIdToken);
+    }
+    if (data['isNewUser'] == true && !allowNew && trialToken == null) {
+      try {
+        await _postJson(
+          Uri.parse('$_identityBase/accounts:delete?key=${_config.apiKey}'),
+          {'idToken': data['idToken']},
+        );
+      } catch (_) {}
+      throw const FirebaseRestException('GOOGLE_NO_ACCOUNT', 'No Peteca account for this Google account.');
+    }
+    _setSession(data, email: data['email'] as String? ?? '', provider: AuthProvider.google);
+    await _persist();
+    notifyListeners();
+  }
+
+  /// Google's version of [reauthenticate]: a fresh sign-in, which must be
+  /// the account that's signed in now.
+  Future<void> reauthenticateWithGoogle(String googleIdToken) async {
+    final uid = _user?.uid;
+    if (uid == null) {
+      throw const FirebaseRestException('NOT_SIGNED_IN', 'You are not signed in.');
+    }
+    final data = await _signInWithIdp(googleIdToken);
+    if (data['localId'] != uid) {
+      throw const FirebaseRestException('GOOGLE_OTHER_ACCOUNT', 'That is another Google account.');
+    }
+    _setSession(data, email: data['email'] as String? ?? _user!.email, provider: AuthProvider.google);
+    await _persist();
+  }
+
+  Future<Map<String, dynamic>> _signInWithIdp(String googleIdToken, {String? linkTo}) =>
+      _postJson(
+        Uri.parse('$_identityBase/accounts:signInWithIdp?key=${_config.apiKey}'),
+        {
+          'postBody': 'id_token=${Uri.encodeQueryComponent(googleIdToken)}&providerId=google.com',
+          'requestUri': 'http://localhost',
+          'returnSecureToken': true,
+          'returnIdpCredential': true,
+          'idToken': ?linkTo,
+        },
+      );
+
+  void _setSession(
+    Map<String, dynamic> data, {
+    required String email,
+    AuthProvider provider = AuthProvider.password,
+  }) {
     _user = AuthUser(
       uid: data['localId'] as String,
       email: email,
-      isAnonymous: anonymous,
+      provider: provider,
     );
     _idToken = data['idToken'] as String;
     _refreshToken = data['refreshToken'] as String;
@@ -217,7 +296,7 @@ class AuthService extends ChangeNotifier {
         'returnSecureToken': true,
       },
     );
-    _setSession(data, email: data['email'] as String? ?? email.trim(), anonymous: false);
+    _setSession(data, email: data['email'] as String? ?? email.trim());
     await _persist();
     notifyListeners();
   }
@@ -259,6 +338,7 @@ class AuthService extends ChangeNotifier {
         'email': user.email,
         'refreshToken': _refreshToken,
         if (user.isAnonymous) 'anonymous': true,
+        if (user.provider == AuthProvider.google) 'provider': user.provider.name,
       }),
     );
   }
