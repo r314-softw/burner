@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../config/firebase_config.dart';
 import '../desktop/desktop_integration.dart';
+import 'paywall_sheet.dart';
 import '../desktop/desktop_integration_stub.dart';
 import '../models/drop.dart';
 import '../services/account_service.dart';
@@ -41,6 +42,7 @@ class ServicesScope extends InheritedWidget {
     this.updates,
     this.support,
     this.push,
+    this.premium,
     required super.child,
   });
 
@@ -76,6 +78,9 @@ class ServicesScope extends InheritedWidget {
 
   /// Support tickets; null hides them (tests).
   final SupportService? support;
+
+  /// Peteca Premium purchases; null hides buying (tests, no paywall).
+  final Premium? premium;
 
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
@@ -150,5 +155,6 @@ class ServicesScope extends InheritedWidget {
       updates != oldWidget.updates ||
       support != oldWidget.support ||
       push != oldWidget.push ||
+      premium != oldWidget.premium ||
       appConfig != oldWidget.appConfig;
 }

@@ -13,7 +13,8 @@ import 'dart:ui' as ui;
 
 import 'package:burner/app.dart';
 import 'package:burner/billing/plans_config.dart';
-import 'package:burner/billing/payment_gateway.dart';
+import 'package:burner/billing/premium_catalog.dart';
+import 'package:burner/billing/premium_store.dart';
 import 'package:burner/config/firebase_config.dart';
 import 'package:burner/models/drop.dart';
 import 'package:burner/nearby/device_identity.dart';
@@ -57,17 +58,16 @@ final _shotKey = GlobalKey();
 /// Logical sizes: a laptop window and a mid-size phone.
 const sizes = {'desktop': Size(1280, 800), 'mobile': Size(390, 844)};
 
-const plans = PlansConfig(
-  currency: 'BRL',
-  freeName: 'Free',
-  paidName: 'Peteca Plus',
-  paidFeatures: ['Files up to 2 GB', 'No daily sending limit', 'Priority support'],
-  prices: [
-    PriceOption(interval: BillingInterval.month, cents: 990, checkoutUrl: 'https://example.com/m'),
-    PriceOption(interval: BillingInterval.year, cents: 9900, checkoutUrl: 'https://example.com/y'),
-  ],
-  paymentProvider: 'abacatepay',
-);
+const plans = PlansConfig(env: PaymentEnv.production);
+
+/// Shows the sheet without opening a real checkout.
+class _ScreenshotStore extends PremiumStore {
+  @override
+  bool get usesPlay => false;
+
+  @override
+  Future<String> buy(PremiumPlan plan) async => 'screenshot0001';
+}
 
 /// A signed-in account on [fb] with its services.
 class Account {
@@ -165,6 +165,11 @@ class Scene {
         account: ana.account,
         appConfig: AppConfigService(FirestoreClient.anonymous(config, client: ana.client)),
         nearbySettings: NearbySettings(stayVisible: false),
+        premium: Premium(
+          store: _ScreenshotStore(),
+          orders: OrderStatusReader(ana.firestore),
+          plans: plans,
+        ),
         support: SupportService(
           auth: ana.auth,
           firestore: ana.firestore,
@@ -381,7 +386,7 @@ void main() {
       testWidgets('plans', (tester) async {
         final s = await start(tester);
         await s.pumpApp();
-        showPaywall(s.home, config: plans, gateway: gatewayFor(plans));
+        showPaywall(s.home);
         await s.settle(20);
         await s.shot('$form-13-plans');
         await s.close();

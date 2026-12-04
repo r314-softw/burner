@@ -39,9 +39,12 @@ import '../telemetry/telemetry.dart';
 /// were picked on. The shell also owns the Nearby receiver (incoming requests
 /// show up whichever tab is open) and, on Ubuntu, the top-bar icon.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.initialCode});
+  const HomeScreen({super.key, this.initialCode, this.initialCheckout});
 
   final String? initialCode;
+
+  /// An order to wait for (back from the AbacatePay page on the web).
+  final String? initialCheckout;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -121,6 +124,13 @@ class _HomeScreenState extends State<HomeScreen> {
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
+
+      final checkout = widget.initialCheckout;
+      if (checkout != null && s.premium != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) showPaywall(context, reason: 'checkout_return', watchOrder: checkout);
+        });
+      }
 
       _desktop = s.desktop;
       s.desktop
@@ -512,7 +522,7 @@ class _AccountMenu extends StatelessWidget {
           onPressed: () => HelpPage.open(context),
           child: Text(l.help),
         ),
-        if (Features.paywallEnabled)
+        if (Features.paywallEnabled && ServicesScope.of(context).premium != null)
           MenuItemButton(
             leadingIcon: const Icon(Icons.workspace_premium_rounded),
             onPressed: () => showPaywall(context),

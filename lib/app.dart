@@ -20,6 +20,7 @@ import 'services/drop_service.dart';
 import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
 import 'ui/home_screen.dart';
+import 'ui/paywall_sheet.dart';
 import 'ui/locale_controller.dart';
 import 'ui/maintenance_gate.dart';
 import 'ui/public_receive_screen.dart';
@@ -50,6 +51,8 @@ class BurnerApp extends StatefulWidget {
     this.updates,
     this.support,
     this.push,
+    this.premium,
+    this.initialCheckout,
   });
 
   final ShareIntake shareIntake;
@@ -83,6 +86,13 @@ class BurnerApp extends StatefulWidget {
 
   /// Pushed Nearby requests (Android FCM); null without push (tests).
   final PushService? push;
+
+  /// Peteca Premium purchases; null hides buying.
+  final Premium? premium;
+
+  /// Order id from `?checkout=` (back from the AbacatePay page on the web):
+  /// Home opens the Premium sheet waiting for it.
+  final String? initialCheckout;
 
   final FirebaseConfig config;
   final AuthService auth;
@@ -122,6 +132,7 @@ class _BurnerAppState extends State<BurnerApp> {
       updates: widget.updates,
       support: widget.support,
       push: widget.push,
+      premium: widget.premium,
       child: ListenableBuilder(
         listenable: _locale,
         builder: (context, _) => MaterialApp(
@@ -161,6 +172,7 @@ class _BurnerAppState extends State<BurnerApp> {
                         child: HomeScreen(
                           key: ValueKey(auth.user!.uid),
                           initialCode: widget.initialCode,
+                          initialCheckout: widget.initialCheckout,
                         ),
                       );
                     }
