@@ -24,6 +24,7 @@ import 'ui/beta.dart';
 import 'ui/home_screen.dart';
 import 'ui/paywall_sheet.dart';
 import 'ui/locale_controller.dart';
+import 'ui/theme_controller.dart';
 import 'ui/maintenance_gate.dart';
 import 'ui/public_receive_screen.dart';
 import 'ui/services_scope.dart';
@@ -45,6 +46,7 @@ class BurnerApp extends StatefulWidget {
     required this.identity,
     this.desktop,
     this.localeController,
+    this.themeController,
     this.account,
     this.appConfig,
     this.nearbySettings,
@@ -68,6 +70,9 @@ class BurnerApp extends StatefulWidget {
 
   /// App language; a fresh one (system default) when null.
   final LocaleController? localeController;
+
+  /// Light / dark / system; a fresh one (system, then the saved choice) when null.
+  final ThemeController? themeController;
 
   /// Tier limits and terms of use; null skips both (tests).
   final AccountService? account;
@@ -117,6 +122,7 @@ class BurnerApp extends StatefulWidget {
 class _BurnerAppState extends State<BurnerApp> {
   late String? _publicToken = widget.publicToken;
   late final LocaleController _locale = widget.localeController ?? (LocaleController()..load());
+  late final ThemeController _theme = widget.themeController ?? (ThemeController()..load());
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +136,7 @@ class _BurnerAppState extends State<BurnerApp> {
       radio: widget.radio,
       identity: widget.identity,
       localeController: _locale,
+      themeController: _theme,
       desktopIntegration: widget.desktop,
       account: widget.account,
       appConfig: widget.appConfig,
@@ -141,12 +148,13 @@ class _BurnerAppState extends State<BurnerApp> {
       push: widget.push,
       premium: widget.premium,
       child: ListenableBuilder(
-        listenable: _locale,
+        listenable: Listenable.merge([_locale, _theme]),
         builder: (context, _) => MaterialApp(
           onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
           theme: BurnerTheme.light(),
           darkTheme: BurnerTheme.dark(),
+          themeMode: _theme.mode,
           locale: _locale.locale,
           builder: (context, child) => buildWindowFrame(
             kIsWeb ? BetaRibbon(child: child!) : child!,

@@ -20,6 +20,7 @@ import '../push/push_service.dart';
 import '../support/support_service.dart';
 import '../updates/update_controller.dart';
 import 'locale_controller.dart';
+import 'theme_controller.dart';
 
 /// Makes the app services available to the widget tree.
 class ServicesScope extends InheritedWidget {
@@ -33,6 +34,7 @@ class ServicesScope extends InheritedWidget {
     required this.radio,
     required this.identity,
     this.localeController,
+    this.themeController,
     this.desktopIntegration,
     this.account,
     this.appConfig,
@@ -87,6 +89,9 @@ class ServicesScope extends InheritedWidget {
 
   /// App language (system / en / es / pt).
   final LocaleController? localeController;
+
+  /// Light / dark / system.
+  final ThemeController? themeController;
 
   /// Ubuntu top-bar icon and window handling; a no-op elsewhere.
   final DesktopIntegration? desktopIntegration;
@@ -147,6 +152,7 @@ class ServicesScope extends InheritedWidget {
       radio != oldWidget.radio ||
       identity != oldWidget.identity ||
       localeController != oldWidget.localeController ||
+      themeController != oldWidget.themeController ||
       desktopIntegration != oldWidget.desktopIntegration ||
       account != oldWidget.account ||
       nearbySettings != oldWidget.nearbySettings ||
