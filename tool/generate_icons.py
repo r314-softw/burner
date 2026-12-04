@@ -13,7 +13,10 @@ Usage (from the repo root):
 Requires Pillow.
 """
 
+import base64
+import io
 import os
+import re
 
 from PIL import Image
 
@@ -69,6 +72,23 @@ def notification_icon(mark, size, scale=0.92):
     return icon
 
 
+def inline_web_splash(mark):
+    """Writes the mark into web/index.html's splash (`--mark`) as a data URI,
+    so it shows with the page instead of popping in."""
+    buf = io.BytesIO()
+    mark.save(buf, "PNG", optimize=True)
+    uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    path = os.path.join(ROOT, "web", "index.html")
+    with open(path, encoding="utf-8") as f:
+        html = f.read()
+    html, n = re.subn(r'--mark: url\("data:image/png;base64,[^"]*"\)', f'--mark: url("{uri}")', html)
+    if n != 1:
+        raise SystemExit("web/index.html: no --mark data URI to replace")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html)
+    print("wrote web/index.html (splash mark)")
+
+
 def save(img, *parts):
     path = os.path.join(ROOT, *parts)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -92,7 +112,7 @@ def main():
     for size in (192, 512):
         save(resized(icon, size), "web", "icons", f"Icon-{size}.png")
         save(full_bleed_icon(mark, size), "web", "icons", f"Icon-maskable-{size}.png")
-    save(fit(mark, 256, 0.92), "web", "splash", "flame.png")
+    inline_web_splash(fit(mark, 192, 1.0))
 
     # Android: legacy launcher icons (48dp), adaptive foregrounds (108dp, art
     # inside the 66dp safe zone, on the ink background from colors.xml),
