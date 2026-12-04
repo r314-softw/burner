@@ -15,13 +15,14 @@ class BetaRibbon extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final narrow = MediaQuery.sizeOf(context).width < Breakpoints.wide;
+    final c = BurnerColors.of(context);
     return Column(
       children: [
         Semantics(
           container: true,
           liveRegion: false,
           child: Material(
-            color: BurnerTheme.brandGold,
+            color: c.accent,
             child: SizedBox(
               width: double.infinity,
               child: Padding(
@@ -29,14 +30,14 @@ class BetaRibbon extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.science_rounded, size: 16, color: BurnerColors.onGold),
+                    Icon(Icons.science_rounded, size: 16, color: c.onAccent),
                     const SizedBox(width: Space.sm),
                     Flexible(
                       child: Text(
                         narrow ? l.betaShort : l.betaRibbon,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: BurnerColors.onGold,
+                              color: c.onAccent,
                               fontWeight: FontWeight.w700,
                             ),
                       ),
@@ -62,7 +63,10 @@ class ClosedBetaPage extends StatelessWidget {
   final bool languageMenu;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      AlwaysDark(child: Builder(builder: _build));
+
+  Widget _build(BuildContext context) {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
     final c = BurnerColors.of(context);
@@ -80,7 +84,7 @@ class ClosedBetaPage extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const PetecaMark(size: 96),
+                        const PetecaMark(size: 96, color: BurnerTheme.brandMist),
                         const SizedBox(height: Space.xl),
                         Text(
                           l.closedBetaTitle,

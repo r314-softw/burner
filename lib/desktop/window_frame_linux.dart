@@ -127,7 +127,7 @@ class _TitleBar extends StatelessWidget {
     return SizedBox(
       height: _titleBarHeight,
       child: Material(
-        color: BurnerTheme.splashBackground,
+        color: c.background,
         child: Row(
           children: [
             Expanded(

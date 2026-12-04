@@ -1,32 +1,26 @@
 import 'package:flutter/material.dart';
 
-/// Peteca's design system: the shuttlecock's gold, teal, lime and coral on
-/// olive-tinted neutrals, Material 3,
-/// light + dark, Inter for UI text and JetBrains Mono for codes.
+/// Peteca's design system: one blue-black hue, from the shuttlecock icon's
+/// ink (#000C12) to its mist (#DFF4FF), Material 3, light + dark, Inter for
+/// UI text and JetBrains Mono for codes. Red is the only other colour, kept
+/// for errors and "burn".
 ///
 /// Components read colours from [Theme.of] / [BurnerColors.of], never from
 /// raw hex values, so both modes stay consistent.
 class BurnerTheme {
   const BurnerTheme._();
 
-  /// Brand colours, taken from the shuttlecock icon
-  /// (assets/branding/icon-source.png). Keep in sync with
-  /// tool/generate_icons.py, android/app/src/main/res/values/colors.xml,
-  /// web/index.html, web/share.html, web/manifest.json and
-  /// linux/runner/my_application.cc.
-  static const brandGold = Color(0xFFFFCC00); // outline: primary
-  static const brandTeal = Color(0xFF00BFA8); // feather: secondary, Nearby
-  static const brandTealDeep = Color(0xFF006058);
-  static const brandLime = Color(0xFFC5CF13); // band: success, premium
-  static const brandCoral = Color(0xFFFF393C); // tip: danger, burn
-  static const brandOlive = Color(0xFF453A0C); // icon background
-  static const brandOliveLight = Color(0xFF7A6418);
+  /// Brand colours, taken from the icon (assets/branding/icon-dark.png and
+  /// icon-light.png). Keep in sync with tool/generate_icons.py,
+  /// android/app/src/main/res/values/colors.xml, web/index.html,
+  /// web/share.html, web/manifest.json, linux/runner/my_application.cc and
+  /// the Kotlin notifications' setColor.
+  static const brandInk = Color(0xFF000C12); // dark background, light text
+  static const brandMist = Color(0xFFDFF4FF); // light background, dark text
+  static const brandBlue = Color(0xFF0A5A80); // the hue at mid strength
 
-  static const seed = brandGold;
-  static const splashBackground = Color(0xFF12100A);
-
-  /// Accent for Bluetooth / Nearby actions.
-  static const nearby = brandTeal;
+  static const seed = brandBlue;
+  static const splashBackground = brandInk;
 
   static const fontFamily = 'Inter';
   static const monoFamily = 'JetBrainsMono';
@@ -40,15 +34,15 @@ class BurnerTheme {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: tokens.accent,
-      onPrimary: dark ? BurnerColors.onGold : Colors.white,
+      onPrimary: tokens.onAccent,
       primaryContainer: tokens.accentSoft,
       onPrimaryContainer: tokens.accentStrong,
       secondary: tokens.secondary,
-      onSecondary: dark ? const Color(0xFF04201C) : Colors.white,
+      onSecondary: tokens.onSecondary,
       secondaryContainer: tokens.surfaceRaised,
       onSecondaryContainer: tokens.text,
       tertiary: tokens.success,
-      onTertiary: dark ? BurnerColors.onGold : Colors.white,
+      onTertiary: tokens.onAccent,
       error: tokens.danger,
       onError: Colors.white,
       errorContainer: tokens.dangerSoft,
@@ -67,7 +61,7 @@ class BurnerTheme {
       onInverseSurface: tokens.background,
       inversePrimary: tokens.accentStrong,
       shadow: Colors.black,
-      scrim: const Color.fromARGB(255, 14, 13, 13),
+      scrim: BurnerTheme.brandInk,
     );
 
     final base = ThemeData(
@@ -232,7 +226,7 @@ class BurnerTheme {
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? Colors.white
+              ? tokens.onAccent
               : tokens.textMuted,
         ),
         trackColor: WidgetStateProperty.resolveWith(
@@ -350,6 +344,19 @@ class BurnerTheme {
       );
 }
 
+/// Shows [child] in the dark theme whatever the system mode: for screens
+/// drawn on the ink backdrop ([BurnerColors.nightGradient]).
+class AlwaysDark extends StatelessWidget {
+  const AlwaysDark({super.key, required this.child});
+
+  final Widget child;
+
+  static final _theme = BurnerTheme.dark();
+
+  @override
+  Widget build(BuildContext context) => Theme(data: _theme, child: child);
+}
+
 /// New pages slide in from the side while fading in; the page underneath
 /// drifts the other way. Plain fade under reduced motion.
 class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
@@ -393,8 +400,12 @@ class SlideFadePageTransitionsBuilder extends PageTransitionsBuilder {
   }
 }
 
-/// Semantic colour tokens beyond [ColorScheme] (surface tiers, gradient,
+/// Semantic colour tokens beyond [ColorScheme] (surface tiers, gradients,
 /// status colours). Read with `BurnerColors.of(context)`.
+///
+/// The palette is monochrome: in dark mode the accent is the light mist on
+/// ink, in light mode it is the ink on mist, so gradients and the text on
+/// them ([onAccent], [onSecondary]) belong to each mode.
 @immutable
 class BurnerColors extends ThemeExtension<BurnerColors> {
   const BurnerColors({
@@ -410,12 +421,16 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
     required this.accent,
     required this.accentStrong,
     required this.accentSoft,
+    required this.onAccent,
+    required this.accentGradient,
     required this.success,
     required this.successSoft,
     required this.danger,
     required this.dangerSoft,
     required this.secondary,
     required this.secondarySoft,
+    required this.onSecondary,
+    required this.secondaryGradient,
   });
 
   final Color background;
@@ -430,90 +445,100 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
   final Color accent;
   final Color accentStrong;
   final Color accentSoft;
+
+  /// Text and icons on [accent] and [accentGradient].
+  final Color onAccent;
+
+  /// Primary actions, the avatar and the drop zone: the accent with a soft
+  /// sheen.
+  final LinearGradient accentGradient;
   final Color success;
   final Color successSoft;
   final Color danger;
   final Color dangerSoft;
+
+  /// Nearby and secondary highlights: the same hue at mid strength.
   final Color secondary;
   final Color secondarySoft;
 
-  /// Text and icons on [brandGradient] / gold surfaces.
-  static const onGold = Color(0xFF1F1A05);
+  /// Text and icons on [secondary] and [secondaryGradient].
+  final Color onSecondary;
+  final LinearGradient secondaryGradient;
 
-  /// The shuttlecock's gold (primary actions, avatar, highlights). Text on
-  /// it uses [onGold].
-  static const brandGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFE45C), BurnerTheme.brandGold, Color(0xFFF2B300)],
-  );
-
-  /// The teal feather (Nearby, secondary highlights), kept to its light
-  /// half so [onTeal] text stays readable. Text on it uses [onTeal].
-  static const tealGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF2BD4BE), Color(0xFF00A796)],
-  );
-
-  /// Text and icons on [tealGradient].
-  static const onTeal = Color(0xFF04201C);
-
-  /// Dark olive backdrop of the sign-in screen (the icon's background,
-  /// darkened for text).
+  /// Ink backdrop of the always-dark screens (sign-in, splash, closed beta).
   static const nightGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [
-      Color(0xFF3A300C),
-      BurnerTheme.splashBackground,
-      Color(0xFF1C180C),
-    ],
+    colors: [Color(0xFF06212F), BurnerTheme.brandInk, Color(0xFF001620)],
   );
 
-  // Contrast (WCAG): text on background 16.8:1 dark / 15.7:1 light; every
-  // accent, success, danger and secondary colour is >= 4.5:1 on its
-  // surface in both modes.
+  // Contrast (WCAG): text on background 17.4:1 in both modes; muted >= 7:1,
+  // faint >= 4:1; accent, secondary, success and danger >= 4.5:1 on every
+  // surface, and their "on" colours >= 4.5:1 on the gradients.
   static const dark = BurnerColors(
-    background: Color(0xFF12100A),
-    surface: Color(0xFF1B1810),
-    surfaceRaised: Color(0xFF252114),
-    surfaceSunken: Color(0xFF0D0B07),
-    border: Color(0xFF2E2915),
-    borderStrong: Color(0xFF4A4222),
-    text: Color(0xFFF6F1DE),
-    textMuted: Color(0xFFC2B994),
-    textFaint: Color(0xFF8C8463),
-    accent: BurnerTheme.brandGold,
-    accentStrong: Color(0xFFFFE066),
-    accentSoft: Color(0xFF3A3008),
-    success: BurnerTheme.brandLime,
-    successSoft: Color(0xFF2A2C08),
-    danger: Color(0xFFFF6B6E),
-    dangerSoft: Color(0xFF3D1617),
-    secondary: Color(0xFF2BD4BE),
-    secondarySoft: Color(0xFF0B2C28),
+    background: BurnerTheme.brandInk,
+    surface: Color(0xFF04151E),
+    surfaceRaised: Color(0xFF0A202C),
+    surfaceSunken: Color(0xFF00070B),
+    border: Color(0xFF12293A),
+    borderStrong: Color(0xFF22414F),
+    text: BurnerTheme.brandMist,
+    textMuted: Color(0xFF93AEBD),
+    textFaint: Color(0xFF66808E),
+    accent: BurnerTheme.brandMist,
+    accentStrong: Color(0xFFF4FBFF),
+    accentSoft: Color(0xFF16313F),
+    onAccent: BurnerTheme.brandInk,
+    accentGradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFFFFFFFF), BurnerTheme.brandMist, Color(0xFFC6E8FA)],
+    ),
+    success: Color(0xFF8FD2F2),
+    successSoft: Color(0xFF0D2A38),
+    danger: Color(0xFFFF8A80),
+    dangerSoft: Color(0xFF3A1517),
+    secondary: Color(0xFF8FD2F2),
+    secondarySoft: Color(0xFF0D2A38),
+    onSecondary: BurnerTheme.brandInk,
+    secondaryGradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFFB5E5FB), Color(0xFF7CC8EE)],
+    ),
   );
 
   static const light = BurnerColors(
-    background: Color(0xFFFBF8EE),
-    surface: Color(0xFFFFFFFF),
-    surfaceRaised: Color(0xFFF3EEDC),
-    surfaceSunken: Color(0xFFF6F2E4),
-    border: Color(0xFFE8E0C6),
-    borderStrong: Color(0xFFD2C69E),
-    text: Color(0xFF231E0C),
-    textMuted: Color(0xFF6B6342),
-    textFaint: Color(0xFF978E6A),
-    accent: Color(0xFF7A5F00),
-    accentStrong: Color(0xFF5E4900),
-    accentSoft: Color(0xFFFFF3C2),
-    success: Color(0xFF5B6B00),
-    successSoft: Color(0xFFF1F5C8),
-    danger: Color(0xFFC62828),
-    dangerSoft: Color(0xFFFDE3E3),
-    secondary: Color(0xFF00796B),
-    secondarySoft: Color(0xFFD5F3EE),
+    background: BurnerTheme.brandMist,
+    surface: Color(0xFFF3FAFF),
+    surfaceRaised: Color(0xFFCDE8F7),
+    surfaceSunken: Color(0xFFD3EDFA),
+    border: Color(0xFFBCD9E8),
+    borderStrong: Color(0xFF94B8CB),
+    text: BurnerTheme.brandInk,
+    textMuted: Color(0xFF33505F),
+    textFaint: Color(0xFF56717F),
+    accent: BurnerTheme.brandInk,
+    accentStrong: BurnerTheme.brandInk,
+    accentSoft: Color(0xFFC2E3F5),
+    onAccent: BurnerTheme.brandMist,
+    accentGradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF123444), BurnerTheme.brandInk],
+    ),
+    success: BurnerTheme.brandBlue,
+    successSoft: Color(0xFFC8E8FA),
+    danger: Color(0xFFB3261E),
+    dangerSoft: Color(0xFFFADDDB),
+    secondary: BurnerTheme.brandBlue,
+    secondarySoft: Color(0xFFC8E8FA),
+    onSecondary: Color(0xFFEAF7FF),
+    secondaryGradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: [Color(0xFF14729E), Color(0xFF0A5275)],
+    ),
   );
 
   static BurnerColors of(BuildContext context) =>
@@ -539,11 +564,16 @@ class BurnerColors extends ThemeExtension<BurnerColors> {
       accent: l(accent, other.accent),
       accentStrong: l(accentStrong, other.accentStrong),
       accentSoft: l(accentSoft, other.accentSoft),
+      onAccent: l(onAccent, other.onAccent),
+      accentGradient: LinearGradient.lerp(accentGradient, other.accentGradient, t)!,
       success: l(success, other.success),
       successSoft: l(successSoft, other.successSoft),
       danger: l(danger, other.danger),
       secondary: l(secondary, other.secondary),
       secondarySoft: l(secondarySoft, other.secondarySoft),
+      onSecondary: l(onSecondary, other.onSecondary),
+      secondaryGradient:
+          LinearGradient.lerp(secondaryGradient, other.secondaryGradient, t)!,
       dangerSoft: l(dangerSoft, other.dangerSoft),
     );
   }

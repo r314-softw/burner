@@ -560,9 +560,9 @@ class _SendPageState extends State<SendPage> {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.bluetooth_searching_rounded,
-                      color: BurnerTheme.nearby,
+                      color: BurnerColors.of(context).secondary,
                     ),
                     label: Text(l.sendNearby),
                   ),
@@ -674,7 +674,7 @@ class _DropZone extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            gradient: BurnerColors.brandGradient,
+            gradient: BurnerColors.of(context).accentGradient,
             borderRadius: BorderRadius.circular(20),
           ),
           child: AnimatedSwitcher(
@@ -685,7 +685,7 @@ class _DropZone extends StatelessWidget {
               dragging ? Icons.download_rounded : Icons.upload_rounded,
               key: ValueKey(dragging),
               size: 32,
-              color: BurnerColors.onGold,
+              color: BurnerColors.of(context).onAccent,
             ),
           ),
         ),

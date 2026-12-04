@@ -19,12 +19,12 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PetecaMark(size: 96),
+            PetecaMark(size: 96, color: BurnerTheme.brandMist),
             SizedBox(height: 16),
             Text(
               'Peteca',
               style: TextStyle(
-                color: Colors.white,
+                color: BurnerTheme.brandMist,
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.5,
@@ -35,7 +35,7 @@ class SplashScreen extends StatelessWidget {
               dimension: 20,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: BurnerTheme.brandGold,
+                color: BurnerTheme.brandMist,
               ),
             ),
           ],
@@ -45,38 +45,32 @@ class SplashScreen extends StatelessWidget {
   }
 }
 
-/// The app's mark: the shuttlecock from the launcher icon, on transparent.
-///
-/// [monochrome] paints the silhouette in one colour (gold unless [color] is
-/// given), for small chrome like the navigation rail.
+/// The app's mark: the shuttlecock outline from the launcher icon, on
+/// transparent, painted in one colour: the theme's text colour unless
+/// [color] is given (screens that are always dark pass
+/// [BurnerTheme.brandMist]).
 class PetecaMark extends StatelessWidget {
-  const PetecaMark({
-    super.key,
-    this.size = 48,
-    this.monochrome = false,
-    this.color,
-  });
+  const PetecaMark({super.key, this.size = 48, this.color});
 
   final double size;
-  final bool monochrome;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      size <= 64 ? 'assets/branding/mark_small.png' : 'assets/branding/mark.png',
-      width: size,
-      height: size,
-      filterQuality: FilterQuality.medium,
-      excludeFromSemantics: true,
-    );
-    if (!monochrome) return image;
     return ColorFiltered(
       colorFilter: ColorFilter.mode(
-        color ?? BurnerTheme.brandGold,
+        color ?? BurnerColors.of(context).text,
         BlendMode.srcIn,
       ),
-      child: image,
+      child: Image.asset(
+        size <= 64
+            ? 'assets/branding/mark_small.png'
+            : 'assets/branding/mark.png',
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      ),
     );
   }
 }

@@ -177,8 +177,8 @@ class _Scanning extends StatelessWidget {
             child: Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.tealGradient),
-              child: const Icon(Icons.bluetooth_searching_rounded, color: BurnerColors.onTeal, size: 28),
+              decoration: BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.of(context).secondaryGradient),
+              child: Icon(Icons.bluetooth_searching_rounded, color: BurnerColors.of(context).onSecondary, size: 28),
             ),
           ),
         ),

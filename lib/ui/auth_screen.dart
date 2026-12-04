@@ -102,7 +102,12 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AlwaysDark(
+    // The ink backdrop is dark in both modes.
+    child: Builder(builder: _build),
+  );
+
+  Widget _build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final form = _buildForm(context);
     if (!wide) {
@@ -335,7 +340,9 @@ class _Logo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(child: PetecaMark(size: size));
+    return Center(
+      child: PetecaMark(size: size, color: BurnerTheme.brandMist),
+    );
   }
 }
 
@@ -347,8 +354,8 @@ class _BrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final l = context.l10n;
-    const ink = Color(0xFFF7F1EC);
-    const muted = Color(0xFFC9B9AE);
+    const ink = BurnerTheme.brandMist;
+    final muted = BurnerColors.dark.textMuted;
     return Container(
       decoration: const BoxDecoration(gradient: BurnerColors.nightGradient),
       child: Stack(
@@ -416,7 +423,7 @@ class _BrandPanel extends StatelessWidget {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: BurnerTheme.brandGold.withValues(alpha: 0.14),
+                                color: BurnerTheme.brandMist.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(icon, color: ink, size: 20),
@@ -429,7 +436,7 @@ class _BrandPanel extends StatelessWidget {
                                   Text(
                                     title,
                                     style: t.titleSmall?.copyWith(
-                                      color: BurnerTheme.brandGold,
+                                      color: BurnerTheme.brandMist,
                                     ),
                                   ),
                                   Text(

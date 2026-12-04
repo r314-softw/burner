@@ -73,7 +73,7 @@ static void my_application_activate(GApplication* application) {
   GdkRGBA background_color;
   // Transparent so the rounded corners show the desktop behind the window;
   // otherwise the brand splash colour.
-  gdk_rgba_parse(&background_color, transparent ? "#00000000" : "#12100A");
+  gdk_rgba_parse(&background_color, transparent ? "#00000000" : "#000C12");
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));

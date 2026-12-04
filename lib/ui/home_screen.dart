@@ -424,7 +424,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (wide) {
       return Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: BurnerColors.of(context).background,
         body: SafeArea(
           child: Row(
             children: [
@@ -433,16 +433,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: NavigationRail(
                   selectedIndex: _index,
                   onDestinationSelected: _select,
-                  backgroundColor: Colors.black26,
+                  backgroundColor: BurnerColors.of(context).surface,
                   labelType: NavigationRailLabelType.all,
                   minWidth: 60,
-                  selectedIconTheme: const IconThemeData(
-                    color: BurnerTheme.brandGold,
+                  selectedIconTheme: IconThemeData(
+                    color: BurnerColors.of(context).accentStrong,
                   ),
                   selectedLabelTextStyle: Theme.of(context)
                       .textTheme
                       .labelMedium
-                      ?.copyWith(color: BurnerTheme.brandGold),
+                      ?.copyWith(color: BurnerColors.of(context).accentStrong),
                   leading: const Padding(
                     padding: EdgeInsets.only(top: Space.lg, bottom: Space.xl),
                     child: PopIn(child: _BrandMark()),
@@ -474,7 +474,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return Scaffold(
-      backgroundColor: BurnerTheme.splashBackground,
+      backgroundColor: BurnerColors.of(context).background,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -545,15 +545,15 @@ class _AccountMenu extends StatelessWidget {
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: BurnerColors.brandGradient,
+            gradient: BurnerColors.of(context).accentGradient,
           ),
           child: Text(
             email.isEmpty ? '?' : email[0].toUpperCase(),
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: BurnerColors.onGold,
+              color: BurnerColors.of(context).onAccent,
               fontSize: 13,
             ),
           ),

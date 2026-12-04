@@ -131,9 +131,9 @@ class _Visible extends StatelessWidget {
         child: Container(
           width: 52,
           height: 52,
-          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.tealGradient),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: BurnerColors.of(context).secondaryGradient),
           child: Icon(platformIcon(receiver.identity.platform),
-              color: BurnerColors.onTeal, size: 26),
+              color: BurnerColors.of(context).onSecondary, size: 26),
         ),
       );
       final info = Column(
