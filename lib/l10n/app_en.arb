@@ -1,6 +1,10 @@
 {
   "@@locale": "en",
   "appTitle": "Peteca",
+  "betaRibbon": "BETA · Peteca is still in development. Things may change or break.",
+  "betaShort": "BETA · in development",
+  "closedBetaTitle": "Peteca is in closed beta",
+  "closedBetaBody": "We're testing it with a small group before opening it to everyone. Come back soon!",
   "navSend": "Send",
   "navReceive": "Receive",
   "navDropmail": "Dropmail",

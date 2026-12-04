@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'config/firebase_config.dart';
@@ -19,6 +20,7 @@ import 'services/auth_service.dart';
 import 'services/drop_service.dart';
 import 'services/share_intake.dart';
 import 'ui/auth_screen.dart';
+import 'ui/beta.dart';
 import 'ui/home_screen.dart';
 import 'ui/paywall_sheet.dart';
 import 'ui/locale_controller.dart';
@@ -53,6 +55,7 @@ class BurnerApp extends StatefulWidget {
     this.push,
     this.premium,
     this.initialCheckout,
+    this.webLocked = false,
   });
 
   final ShareIntake shareIntake;
@@ -89,6 +92,10 @@ class BurnerApp extends StatefulWidget {
 
   /// Peteca Premium purchases; null hides buying.
   final Premium? premium;
+
+  /// The deployed website during the closed beta, opened without the access
+  /// key: only public links work, everything else shows [ClosedBetaPage].
+  final bool webLocked;
 
   /// Order id from `?checkout=` (back from the AbacatePay page on the web):
   /// Home opens the Premium sheet waiting for it.
@@ -142,7 +149,7 @@ class _BurnerAppState extends State<BurnerApp> {
           darkTheme: BurnerTheme.dark(),
           locale: _locale.locale,
           builder: (context, child) => buildWindowFrame(
-            child!,
+            kIsWeb ? BetaRibbon(child: child!) : child!,
             enabled: widget.desktop?.customFrame ?? false,
           ),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -156,6 +163,8 @@ class _BurnerAppState extends State<BurnerApp> {
                   token: _publicToken!,
                   onLeave: () => setState(() => _publicToken = null),
                 )
+              : widget.webLocked
+              ? const ClosedBetaPage()
               : ListenableBuilder(
                   listenable: auth,
                   builder: (context, _) {

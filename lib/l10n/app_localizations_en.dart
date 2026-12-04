@@ -12,6 +12,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Peteca';
 
   @override
+  String get betaRibbon =>
+      'BETA · Peteca is still in development. Things may change or break.';
+
+  @override
+  String get betaShort => 'BETA · in development';
+
+  @override
+  String get closedBetaTitle => 'Peteca is in closed beta';
+
+  @override
+  String get closedBetaBody =>
+      'We\'re testing it with a small group before opening it to everyone. Come back soon!';
+
+  @override
   String get navSend => 'Send';
 
   @override

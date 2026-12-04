@@ -27,6 +27,7 @@ import 'billing/billing_api.dart';
 import 'billing/plans_config.dart';
 import 'billing/premium_store.dart';
 import 'config/features.dart';
+import 'config/web_access.dart';
 import 'services/app_config_service.dart';
 import 'ui/paywall_sheet.dart';
 import 'services/auth_service.dart';
@@ -94,6 +95,9 @@ Future<void> main(List<String> args) async {
   );
 
   final installer = createUpdateInstaller();
+  // Closed beta on the deployed website (not localhost, desktop or Android).
+  final webLocked = !await WebAccess.allowed(Uri.base);
+
   // Back from the AbacatePay page: https://host/?checkout=<orderId>.
   final checkout = Uri.base.queryParameters['checkout'];
   final initialCheckout =
@@ -124,6 +128,7 @@ Future<void> main(List<String> args) async {
       drops: drops,
       initialCode: initialCode,
       initialCheckout: initialCheckout,
+      webLocked: webLocked,
       publicToken: publicToken,
       premium: Features.paywallEnabled ? premium : null,
       account: account,

@@ -21,6 +21,18 @@ I = "int"
 STRINGS = {
     # ---- General ----------------------------------------------------------
     "appTitle": ("Peteca", "Peteca", "Peteca"),
+    "betaRibbon": (
+        "BETA · Peteca is still in development. Things may change or break.",
+        "BETA · Peteca todavía está en desarrollo. Algo puede cambiar o fallar.",
+        "BETA · A Peteca ainda está em desenvolvimento. Algo pode mudar ou falhar.",
+    ),
+    "betaShort": ("BETA · in development", "BETA · en desarrollo", "BETA · em desenvolvimento"),
+    "closedBetaTitle": ("Peteca is in closed beta", "Peteca está en beta cerrada", "A Peteca está em beta fechado"),
+    "closedBetaBody": (
+        "We're testing it with a small group before opening it to everyone. Come back soon!",
+        "La estamos probando con un grupo pequeño antes de abrirla a todos. ¡Vuelve pronto!",
+        "Estamos testando com um grupo pequeno antes de abrir para todo mundo. Volte em breve!",
+    ),
     "navSend": ("Send", "Enviar", "Enviar"),
     "navReceive": ("Receive", "Recibir", "Receber"),
     "navDropmail": ("Dropmail", "Dropmail", "Dropmail"),

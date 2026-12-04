@@ -106,6 +106,30 @@ abstract class AppLocalizations {
   /// **'Peteca'**
   String get appTitle;
 
+  /// No description provided for @betaRibbon.
+  ///
+  /// In en, this message translates to:
+  /// **'BETA · Peteca is still in development. Things may change or break.'**
+  String get betaRibbon;
+
+  /// No description provided for @betaShort.
+  ///
+  /// In en, this message translates to:
+  /// **'BETA · in development'**
+  String get betaShort;
+
+  /// No description provided for @closedBetaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Peteca is in closed beta'**
+  String get closedBetaTitle;
+
+  /// No description provided for @closedBetaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'re testing it with a small group before opening it to everyone. Come back soon!'**
+  String get closedBetaBody;
+
   /// No description provided for @navSend.
   ///
   /// In en, this message translates to:
