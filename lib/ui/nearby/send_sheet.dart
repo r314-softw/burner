@@ -15,7 +15,7 @@ import 'nearby_widgets.dart';
 Future<bool> showNearbySendSheet(
   BuildContext context,
   DropRequest request, {
-  String? Function()? ownBeaconId,
+  Set<String> Function()? ownBeaconIds,
 }) async {
   final s = ServicesScope.of(context);
   final l = context.l10n;
@@ -25,7 +25,7 @@ Future<bool> showNearbySendSheet(
     drops: s.drops,
     identity: s.identity,
     describe: (e) => describeError(e, l),
-    ownBeaconId: ownBeaconId,
+    ownBeaconIds: ownBeaconIds,
   );
   final delivered = await showModalBottomSheet<bool>(
     context: context,

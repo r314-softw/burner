@@ -29,7 +29,7 @@ class SendPage extends StatefulWidget {
   const SendPage({
     super.key,
     this.dropEnabled = true,
-    this.ownBeaconId,
+    this.ownBeaconIds,
     this.dropmail,
   });
 
@@ -38,7 +38,7 @@ class SendPage extends StatefulWidget {
   final bool dropEnabled;
 
   /// This device's Nearby beacon, so the nearby scan can skip it.
-  final String? Function()? ownBeaconId;
+  final Set<String> Function()? ownBeaconIds;
 
   /// This device's Dropmail inbox; null hides "To my Dropmail".
   final DropmailInbox? dropmail;
@@ -317,7 +317,7 @@ class _SendPageState extends State<SendPage> {
     final delivered = await showNearbySendSheet(
       context,
       _request(),
-      ownBeaconId: widget.ownBeaconId,
+      ownBeaconIds: widget.ownBeaconIds,
     );
     if (delivered && mounted) {
       _clear();

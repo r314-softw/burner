@@ -212,7 +212,7 @@ void main() {
         drops: laptop.drops,
         identity: laptop.identity,
         describe: describe,
-        ownBeaconId: () => r.beaconId,
+        ownBeaconIds: () => r.ownBeaconIds,
       );
       await s.startScan();
       laptop.radio.sightings
@@ -317,6 +317,78 @@ void main() {
       expect(s.devices.single.deviceName, 'Ana Pixel');
       r.dispose();
       s.dispose();
+    });
+
+    test('a device with several live beacons is listed once', () async {
+      // Bo's PC left beacons behind (renewals, a crash): same name, platform.
+      final pc = await Device.signIn(fb, 'uidLaptop', 'bo@example.com', 'Bo PC');
+      for (var i = 0; i < 3; i++) {
+        await pc.nearby.publishBeacon(
+          beaconId: BeaconPayload.newId(),
+          deviceName: 'Bo PC',
+          platform: 'linux',
+        );
+      }
+      final s = NearbySender(
+        radio: FakeRadio(canScan: false),
+        service: laptop.nearby,
+        drops: laptop.drops,
+        identity: laptop.identity,
+        describe: describe,
+        accountPollEvery: const Duration(milliseconds: 20),
+      );
+      await s.startScan();
+      await until(() => s.devices.isNotEmpty);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(s.devices.map((d) => d.deviceName), ['Bo PC']);
+      s.dispose();
+    });
+
+    test('two devices with the same name are both listed', () async {
+      for (final id in ['AAAAAAAAAAAAAAAAAAAA', 'BBBBBBBBBBBBBBBBBBBB']) {
+        await laptop.nearby.publishBeacon(
+          beaconId: BeaconPayload.newId(),
+          deviceName: 'Ubuntu computer',
+          platform: 'linux',
+          deviceId: id,
+        );
+      }
+      final pc = await Device.signIn(fb, 'uidLaptop', 'bo@example.com', 'Bo PC');
+      final s = NearbySender(
+        radio: FakeRadio(canScan: false),
+        service: pc.nearby,
+        drops: pc.drops,
+        identity: pc.identity,
+        describe: describe,
+        accountPollEvery: const Duration(milliseconds: 20),
+      );
+      await s.startScan();
+      await until(() => s.devices.length == 2);
+      s.dispose();
+    });
+
+    test('a visible device names its install in the beacon', () async {
+      final r = receiver();
+      await r.start();
+      final doc = fb.docs['nearby/${r.beaconId}']!;
+      expect(doc['deviceId'], {'stringValue': phone.identity.installId});
+      expect(phone.identity.installId, matches(RegExp(r'^[A-Za-z0-9]{20}$')));
+      r.dispose();
+    });
+
+    test('beacons left by a run that never stopped are withdrawn on start', () async {
+      SharedPreferences.setMockInitialValues({});
+      final first = receiver();
+      await first.start();
+      final left = first.beaconId!;
+      // The app was killed: no stop(), the beacon is still there.
+      expect(fb.docs['nearby/$left'], isNotNull);
+
+      final again = receiver();
+      await again.start();
+      expect(fb.docs['nearby/$left'], isNull);
+      expect(fb.docs['nearby/${again.beaconId}'], isNotNull);
+      again.dispose();
     });
 
     test('visibility falls back to your own devices if advertising fails', () async {

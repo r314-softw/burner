@@ -149,7 +149,10 @@ Keep it that way unless the app clearly outgrows it.
   rules refuse new drops/handshakes while it is on. Fails open.
 - `nearby/{beaconId}`: `ownerUid`, `ownerEmail` (must equal the auth
   token's email), `deviceName`, `platform`, `createdAt`, `expiresAt` (≤ 10
-  min), optional `deviceId` (the device's `pushTokens` id). Other people's
+  min), optional `deviceId`: the install's id (`DeviceIdentity.installId`,
+  or the `pushTokens` id on Android with push), so `NearbySender.devices`
+  lists one entry per device; a receiver also withdraws beacons a killed
+  run left behind (`burner.nearby.beacons` in prefs). Other people's
   beacons are get-by-id only (knowing the id proves you
   heard the Bluetooth beacon); you may list **your own** (`ownerUid == uid`),
   which is how your devices find each other without Bluetooth (web too).

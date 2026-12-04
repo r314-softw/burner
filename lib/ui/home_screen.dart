@@ -396,7 +396,7 @@ class _HomeScreenState extends State<HomeScreen> {
       children: [
         SendPage(
           dropEnabled: _index == 0,
-          ownBeaconId: () => receiver.beaconId,
+          ownBeaconIds: () => receiver.ownBeaconIds,
           dropmail: _dropmail,
         ),
         ReceivePage(

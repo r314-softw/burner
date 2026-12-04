@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Nearby:** your devices no longer show up several times in the send
+  list (one entry per device, even after it renewed its visibility or the
+  app was closed abruptly).
+
 ## [1.14.0] - 2026-12-04
 
 ### Added

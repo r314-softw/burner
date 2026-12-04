@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/drop_service.dart';
 import 'beacon.dart';
@@ -115,6 +116,10 @@ class NearbyReceiver extends ChangeNotifier {
 
   /// This device's beacon while visible (so its own scan can skip it).
   String? get beaconId => _beaconId;
+
+  /// Every beacon this device still has up: the current one and those
+  /// being retired after a renewal. Senders on this device hide them.
+  Set<String> get ownBeaconIds => {?_beaconId, ..._oldBeacons.keys};
   VisibilityState get state => _state;
   RadioStatus? get radioStatus => _radioStatus;
   String? get error => _error;
@@ -134,15 +139,17 @@ class NearbyReceiver extends ChangeNotifier {
         ? await _radio.prepare(advertise: true)
         : RadioStatus.unsupported;
     _radioStatus = status;
+    await _withdrawLeftovers();
     final id = BeaconPayload.newId();
     try {
       _visibleUntil = await _service.publishBeacon(
         beaconId: id,
         deviceName: _identity.name,
         platform: _identity.platform,
-        deviceId: pushDeviceId?.call(),
+        deviceId: pushDeviceId?.call() ?? _identity.installId,
       );
       _beaconId = id;
+      _remember();
       _accountOnly = true;
       if (status == RadioStatus.ready && (settings?.everyone ?? true)) {
         try {
@@ -192,9 +199,10 @@ class NearbyReceiver extends ChangeNotifier {
         beaconId: id,
         deviceName: _identity.name,
         platform: _identity.platform,
-        deviceId: pushDeviceId?.call(),
+        deviceId: pushDeviceId?.call() ?? _identity.installId,
       );
       _beaconId = id;
+      _remember();
       if (!_accountOnly) {
         await _radio.stopAdvertising();
         await _radio.startAdvertising(id);
@@ -214,6 +222,32 @@ class NearbyReceiver extends ChangeNotifier {
     _oldBeacons.remove(beaconId)?.cancel();
     try {
       await _service.withdrawBeacon(beaconId);
+    } catch (_) {}
+    _remember();
+  }
+
+  static const _beaconsKey = 'burner.nearby.beacons';
+
+  /// Keeps the ids of this device's live beacons, so a run that ended
+  /// without [stop] (killed, crashed) can withdraw them next time.
+  Future<void> _remember() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_beaconsKey, ownBeaconIds.toList());
+    } catch (_) {}
+  }
+
+  Future<void> _withdrawLeftovers() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final left = prefs.getStringList(_beaconsKey) ?? const [];
+      for (final id in left) {
+        if (ownBeaconIds.contains(id)) continue;
+        try {
+          await _service.withdrawBeacon(id);
+        } catch (_) {}
+      }
+      await prefs.remove(_beaconsKey);
     } catch (_) {}
   }
 
@@ -389,6 +423,7 @@ class NearbyReceiver extends ChangeNotifier {
         await _service.withdrawBeacon(beacon);
       } catch (_) {}
     }
+    await _remember();
   }
 
   void _set(VisibilityState s) {
@@ -421,7 +456,7 @@ class NearbySender extends ChangeNotifier {
     required this._describe,
     this.pollEvery = const Duration(milliseconds: 1500),
     this.accountPollEvery = const Duration(seconds: 3),
-    this.ownBeaconId,
+    this.ownBeaconIds,
   });
 
   final NearbyRadio _radio;
@@ -432,8 +467,10 @@ class NearbySender extends ChangeNotifier {
   final Duration pollEvery;
   final Duration accountPollEvery;
 
-  /// This device's own beacon (if it's visible too), hidden from results.
-  final String? Function()? ownBeaconId;
+  /// This device's own beacons (if it's visible too), hidden from results.
+  final Set<String> Function()? ownBeaconIds;
+
+  bool _isOwn(String beaconId) => ownBeaconIds?.call().contains(beaconId) ?? false;
 
   SendStage _stage = SendStage.idle;
   RadioStatus? _radioStatus;
@@ -461,9 +498,27 @@ class NearbySender extends ChangeNotifier {
   NearbyDevice? get target => _target;
   double? get progress => _progress;
 
-  /// Devices heard so far, closest first.
-  List<NearbyDevice> get devices => _devices.values.toList()
-    ..sort((a, b) => (b.rssi ?? -127).compareTo(a.rssi ?? -127));
+  /// Devices heard so far, closest first. A device can have several live
+  /// beacons for a while (renewals, a run that never stopped), so each
+  /// device (account, platform, install, or name on older beacons) is
+  /// listed once: its newest beacon,
+  /// with the best signal any of them had.
+  List<NearbyDevice> get devices {
+    final byDevice = <(String, String, String), NearbyDevice>{};
+    for (final d in _devices.values) {
+      final key = (d.ownerUid, d.platform, d.deviceId ?? d.deviceName);
+      final seen = byDevice[key];
+      if (seen == null) {
+        byDevice[key] = d;
+        continue;
+      }
+      final newest = d.expiresAt.isAfter(seen.expiresAt) ? d : seen;
+      final rssi = [?d.rssi, ?seen.rssi].fold<int?>(null, (a, b) => a == null || b > a ? b : a);
+      byDevice[key] = newest.copyWith(rssi: rssi);
+    }
+    return byDevice.values.toList()
+      ..sort((a, b) => (b.rssi ?? -127).compareTo(a.rssi ?? -127));
+  }
 
   Future<void> startScan() async {
     _error = null;
@@ -511,11 +566,10 @@ class NearbySender extends ChangeNotifier {
   Future<void> _pollAccount() async {
     if (_disposed || _stage != SendStage.scanning) return;
     try {
-      final own = ownBeaconId?.call();
       final mine = await _service.myDevices();
       if (_disposed) return;
       for (final d in mine) {
-        if (d.beaconId == own) continue;
+        if (_isOwn(d.beaconId)) continue;
         final known = _devices[d.beaconId];
         _devices[d.beaconId] = d.copyWith(rssi: known?.rssi);
       }
@@ -532,7 +586,7 @@ class NearbySender extends ChangeNotifier {
   }
 
   Future<void> _onSighting(RadioSighting s) async {
-    if (s.beaconId == ownBeaconId?.call()) return;
+    if (_isOwn(s.beaconId)) return;
     final known = _devices[s.beaconId];
     if (known != null) {
       _devices[s.beaconId] = known.withRssi(s.rssi);
