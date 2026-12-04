@@ -377,7 +377,9 @@ void main() {
       testWidgets('account menu', (tester) async {
         final s = await start(tester);
         await s.pumpApp();
-        await s.tap(find.byTooltip('Account'));
+        await s.tap(find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').startsWith('Account'),
+        ));
         await s.shot('$form-10-account-menu');
         await s.close();
       });
