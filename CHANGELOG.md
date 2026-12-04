@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-04
+
+### Changed
+- Usage analytics and crash reports are now switched on (1.11.0 shipped
+  them turned off). They stay anonymous and can still be turned off in the
+  account menu.
+
 ## [1.11.0] - 2026-12-04
 
 ### Added
