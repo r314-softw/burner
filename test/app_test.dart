@@ -109,6 +109,29 @@ void main() {
         find.text('Drag files here').evaluate().isNotEmpty, isTrue);
   });
 
+  testWidgets('unsent text on Send survives leaving the app', (tester) async {
+    final auth = await pumpApp(tester, const Size(1280, 800));
+    await tester.pump(const Duration(milliseconds: 600));
+    final field = find.byType(TextField).last;
+    await tester.enterText(field, 'note to self');
+    await tester.pump(const Duration(milliseconds: 600)); // debounce
+
+    // A new app instance (reload / reopen) on the same device.
+    await tester.pumpWidget(const SizedBox());
+    final drops = DropService(
+      auth: auth,
+      firestore: FirestoreClient(config, auth.idToken, client: client),
+      storage: StorageClient(config, auth.idToken, client: client),
+      publicFirestore: FirestoreClient.anonymous(config, client: client),
+      publicStorage: StorageClient.anonymous(config, client: client),
+    );
+    await tester.pumpWidget(_app(auth, drops));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('note to self'), findsOneWidget);
+  });
+
   testWidgets('desktop width uses a navigation rail', (tester) async {
     await pumpApp(tester, const Size(1280, 800));
     expect(find.byType(NavigationRail), findsOneWidget);

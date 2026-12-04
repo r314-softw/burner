@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../models/drop.dart';
 import '../services/drop_service.dart';
+import '../services/send_draft.dart';
 import '../services/share_intake.dart';
 import '../util/format.dart';
 import '../config/features.dart';
@@ -52,21 +53,65 @@ class _SendPageState extends State<SendPage> {
   double? _progress;
   Drop? _created;
   ShareIntake? _intake;
+  SendDraft? _draft;
+  AppLifecycleListener? _lifecycle;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_intake == null) {
-      _intake = ServicesScope.of(context).shareIntake..addListener(_takeShared);
-      _takeShared();
+      final s = ServicesScope.of(context);
+      _draft = SendDraft(s.auth.user?.uid);
+      _intake = s.shareIntake;
+      _lifecycle = AppLifecycleListener(onHide: () => _draft?.flush());
+      // Restore the unsent draft first, so shared content is added to it.
+      _restoreDraft().whenComplete(() {
+        if (!mounted) return;
+        _intake!.addListener(_takeShared);
+        _takeShared();
+        _text.addListener(_saveDraft);
+      });
     }
   }
 
   @override
   void dispose() {
     _intake?.removeListener(_takeShared);
+    _lifecycle?.dispose();
+    _draft?.flush();
     _text.dispose();
     super.dispose();
+  }
+
+  Future<void> _restoreDraft() async {
+    final draft = await _draft?.load();
+    if (draft == null || !mounted) return;
+    _text.text = draft.text;
+    setState(() {
+      _ttl = DropLimits.ttlOptions.contains(draft.ttl) ? draft.ttl! : _ttl;
+      _burnAfterRead = draft.burnAfterRead;
+      _public = draft.isPublic;
+    });
+    if (!kIsWeb && draft.filePaths.isNotEmpty) {
+      // Files that were moved or deleted since are skipped quietly.
+      await _addFiles(draft.filePaths.map(XFile.new), quiet: true);
+    }
+  }
+
+  void _saveDraft() => _draft?.save(DraftData(
+        text: _text.text,
+        ttl: _ttl,
+        burnAfterRead: _burnAfterRead,
+        isPublic: _public,
+        filePaths: kIsWeb
+            ? const []
+            : [for (final f in _files) if (f.file.path.isNotEmpty) f.file.path],
+      ));
+
+  /// setState that also saves the draft.
+  void _update(VoidCallback change) {
+    setState(change);
+    _saveDraft();
   }
 
   bool get _hasContent => _files.isNotEmpty || _text.text.trim().isNotEmpty;
@@ -101,7 +146,11 @@ class _SendPageState extends State<SendPage> {
     isPublic: _public,
   );
 
-  Future<void> _addFiles(Iterable<XFile> files, {bool announce = false}) async {
+  Future<void> _addFiles(
+    Iterable<XFile> files, {
+    bool announce = false,
+    bool quiet = false,
+  }) async {
     final added = <_PendingFile>[];
     for (final f in files) {
       // Directories show up as zero-length entries without a usable stream.
@@ -110,10 +159,11 @@ class _SendPageState extends State<SendPage> {
       added.add(_PendingFile(f, size));
     }
     if (!mounted) return;
-    setState(() {
+    _update(() {
       _created = null;
       _files.addAll(added);
     });
+    if (quiet) return;
     final skipped = files.length - added.length;
     if (skipped > 0) {
       showMessage(context, context.l10n.skippedFolders(skipped));
@@ -152,10 +202,13 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
-  void _clear() => setState(() {
-    _files.clear();
-    _text.clear();
-  });
+  void _clear() {
+    setState(() {
+      _files.clear();
+      _text.clear();
+    });
+    _draft?.clear();
+  }
 
   Future<void> _send() async {
     setState(() {
@@ -175,6 +228,7 @@ class _SendPageState extends State<SendPage> {
         _files.clear();
         _text.clear();
       });
+      _draft?.clear();
     } catch (e) {
       if (mounted) {
         showMessage(context, describeError(e, context.l10n), error: true);
@@ -297,7 +351,7 @@ class _SendPageState extends State<SendPage> {
                                 icon: const Icon(Icons.close_rounded),
                                 onPressed: _sending
                                     ? null
-                                    : () => setState(() => _files.remove(f)),
+                                    : () => _update(() => _files.remove(f)),
                               ),
                             ),
                           ),
@@ -321,7 +375,7 @@ class _SendPageState extends State<SendPage> {
                               TextButton(
                                 onPressed: _sending
                                     ? null
-                                    : () => setState(_files.clear),
+                                    : () => _update(_files.clear),
                                 child: Text(l.clearAll),
                               ),
                             ],
@@ -386,7 +440,7 @@ class _SendPageState extends State<SendPage> {
                         selected: {_ttl},
                         onSelectionChanged: _sending
                             ? null
-                            : (s) => setState(() => _ttl = s.first),
+                            : (s) => _update(() => _ttl = s.first),
                       ),
                       const SizedBox(height: Space.sm),
                       _OptionSwitch(
@@ -396,7 +450,7 @@ class _SendPageState extends State<SendPage> {
                         value: _public,
                         onChanged: _sending
                             ? null
-                            : (v) => setState(() => _public = v),
+                            : (v) => _update(() => _public = v),
                       ),
                       _OptionSwitch(
                         icon: Icons.local_fire_department_outlined,
@@ -405,7 +459,7 @@ class _SendPageState extends State<SendPage> {
                         value: _public || _burnAfterRead,
                         onChanged: _sending || _public
                             ? null
-                            : (v) => setState(() => _burnAfterRead = v),
+                            : (v) => _update(() => _burnAfterRead = v),
                       ),
                     ],
                   ),

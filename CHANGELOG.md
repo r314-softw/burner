@@ -6,6 +6,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Drafts are kept:** what you type on Send, the options you picked and
+  (on Ubuntu and Android) the files you chose are still there after you
+  leave the app or reload the page. They're kept only on this device, per
+  account, and cleared once sent.
+
 ### Changed
 - **New look:** Peteca has a new icon, a shuttlecock ("peteca"), on every
   platform. The app follows it: gold buttons and highlights, teal for
