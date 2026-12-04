@@ -91,6 +91,7 @@ once and at most 20 errors, so a crash loop can't flood it.
 | `update_install` | `to_version` | `UpdateController` |
 | `app_exception` | `fatal`, `type`, `where` | `Telemetry.error` |
 | `telemetry_off` | | the opt-out switch (last event sent) |
+| `cookie_choice` | `analytics` (always 1: declining sends nothing) | web cookie banner |
 
 Booleans are sent as 1/0.
 

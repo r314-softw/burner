@@ -6,6 +6,19 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Previews on Send:** pictures you pick show a thumbnail, and every file
+  shows its type (PDF, MP4…) next to its size.
+- **Before your first send**, Peteca explains how your files and text are
+  stored, who can open them and when they're deleted, and asks you to agree
+  (once per account).
+- **Web:** a cookie banner. Usage measurement and error reports start only
+  if you accept; "Essential only" keeps just what's needed to sign in.
+
+### Changed
+- **A livelier loading screen:** the shuttlecock sways while Peteca starts,
+  and the website's loading page matches the app's.
+
 ### Fixed
 - **Nearby:** your devices no longer show up several times in the send
   list (one entry per device, even after it renewed its visibility or the

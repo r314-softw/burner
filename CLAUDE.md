@@ -120,7 +120,9 @@ Keep it that way unless the app clearly outgrows it.
 - `users/{uid}`: usage counters `dropsCreated`, `bytesUploaded`,
   `dropsReceived`, `bytesDownloaded`, `lastActiveAt`. Written with Firestore
   `increment` transforms in the same commit as the drop. Also `termsVersion` +
-  `termsAcceptedAt` (terms of use acceptance register), `windowStartedAt` +
+  `termsAcceptedAt` (terms of use acceptance register), `filesConsentVersion`
+  + `filesConsentAt` (agreeing to how sent files are handled, asked once
+  before the first send by `ensureFilesConsent`), `windowStartedAt` +
   `windowBytes` (the free tier's rolling 24 h sending window, self-reported
   and only enforced client-side) and the plan: `tier` (`dev | clientFree |
   clientPaid`, missing = `clientFree`), `planMb` (80/150/250) and
@@ -253,6 +255,7 @@ Limits are duplicated by necessity (rules can't import Dart):
 | Public download window | `DropService.publicDownloadWindow` | `storage.rules` |
 | Usage fields | `UsageStats` / `DropService` | `counters()` |
 | Terms version | `TermsLimits.current` | `acceptedTerms()` / `acceptsTerms()` |
+| Files consent version | `FilesConsentLimits.current` | `acceptsFilesConsent()` |
 | Drop size per plan (25 / 80-250 / 250 MB) | `TierPolicy`, `AccountProfile.policyAt` | `dropCapBytes()` + `filesBytes()` in `firestore.rules`, `maxFileBytes()` in `storage.rules` |
 | Hard drop cap 250 MB | `DropLimits.maxDropBytes` | the dev branch of the rules above |
 | Premium plans, prices, ids | `PremiumCatalog` | `functions/catalog.js` (checked by tests on both sides) |
@@ -351,7 +354,10 @@ handled errors that `describeError` has no message for are reported too
 (network errors are ignored). Events live in the services (`drop_create`,
 `drop_receive`…) and pages (`screen_view`). Never put the uid, email, codes,
 file names or text in an event. The user can opt out (account menu,
-`telemetry.enabled` in prefs). Config: `PETECA_GA_MEASUREMENT_ID`,
+`telemetry.enabled` in prefs). On the web nothing is sent and no analytics
+id is stored until the visitor answers the cookie banner (`CookieBanner`,
+`Telemetry.load(askFirst: kIsWeb)` / `undecided`); "Essential only" also
+erases the id. The apps start on. Config: `PETECA_GA_MEASUREMENT_ID`,
 `PETECA_GA_API_SECRET`, `PETECA_ERROR_REPORTING` in `config/firebase.env.json`;
 empty = off.
 
