@@ -72,3 +72,8 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
 - Optional end-to-end encryption, with the key carried in the link fragment
 - Re-enable sign-up (`BURNER_SIGNUP_ENABLED`) once there's a plan for abuse
   (invite codes or an allowlist in the rules)
+- Play refunds: Real-time developer notifications (Pub/Sub) so a refunded
+  Google Play purchase takes the months back, like AbacatePay's webhook does
+- Dropmail on Android in the background: a push when an item arrives
+  (reuse `pushTokens` + a function) instead of waiting for the app to open
+- Rules tests for the plan fields, Dropmail and the trial counter
