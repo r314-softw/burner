@@ -4,6 +4,9 @@
 //
 //   flutter test tool/screenshots
 //
+// SHOTS_BRIGHTNESS=light renders the light theme instead, and SHOTS_OUT
+// writes somewhere else (e.g. a scratch folder for a quick look).
+//
 // Not part of the normal `flutter test` run (it lives outside test/).
 
 // ignore_for_file: invalid_use_of_visible_for_testing_member, use_build_context_synchronously
@@ -52,7 +55,10 @@ const config = FirebaseConfig(
   storageBucket: 'b',
   webUrl: 'https://peteca.app',
 );
-const outDir = 'assets/screencapture';
+final outDir = Platform.environment['SHOTS_OUT'] ?? 'assets/screencapture';
+final brightness = Platform.environment['SHOTS_BRIGHTNESS'] == 'light'
+    ? Brightness.light
+    : Brightness.dark;
 final _shotKey = GlobalKey();
 
 /// Logical sizes: a laptop window and a mid-size phone.
@@ -256,7 +262,7 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       tester.view.physicalSize = entry.value * 2;
       tester.view.devicePixelRatio = 2;
-      tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
       // Desktop shots as the Ubuntu app, phone shots as Android.
