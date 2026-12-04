@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-04
+
+### Added
+- **Create an account:** new people can sign up from the sign-in screen.
+- **Continue with Google:** sign in or sign up with your Google account.
+  An existing Peteca account with the same email becomes that account.
+
 ## [1.16.0] - 2026-12-04
 
 ### Added
