@@ -44,7 +44,7 @@ class BurnerTheme {
       tertiary: tokens.success,
       onTertiary: tokens.onAccent,
       error: tokens.danger,
-      onError: Colors.white,
+      onError: dark ? BurnerTheme.brandInk : Colors.white,
       errorContainer: tokens.dangerSoft,
       onErrorContainer: tokens.danger,
       surface: tokens.background,
