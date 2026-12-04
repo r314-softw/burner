@@ -101,6 +101,30 @@
   "signIn": "Sign in",
   "createAccount": "Create account",
   "haveAccount": "Already have an account? Sign in",
+  "tryWithoutAccount": "Try without an account",
+  "tryWithoutAccountHint": "{count, plural, =1{1 free send, no sign-up} other{{count} free sends, no sign-up}}",
+  "@tryWithoutAccountHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialBanner": "{count, plural, =0{Your free tries are used up} =1{Trial: 1 free send left} other{Trial: {count} free sends left}}",
+  "@trialBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trialAccount": "Trying Peteca, no account",
+  "trialLeave": "Leave the trial",
+  "trialUsedUpTitle": "Your free tries are used up",
+  "trialUsedUpBody": "Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.",
+  "notNow": "Not now",
+  "errTrialNeedsAccount": "Public links and Nearby need an account.",
+  "premiumNeedsAccount": "Create an account to buy Premium.",
   "newHere": "New here? Create an account",
   "resetEnterEmail": "Enter your email first, then tap \"Forgot password?\".",
   "resetSent": "Password reset email sent to {email}",

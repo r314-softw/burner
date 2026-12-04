@@ -196,6 +196,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get haveAccount => 'Já tem uma conta? Entre';
 
   @override
+  String get tryWithoutAccount => 'Experimentar sem conta';
+
+  @override
+  String tryWithoutAccountHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count envios grátis, sem cadastro',
+      one: '1 envio grátis, sem cadastro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trialBanner(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Teste: restam $count envios grátis',
+      one: 'Teste: resta 1 envio grátis',
+      zero: 'Seus envios grátis acabaram',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trialAccount => 'Experimentando a Peteca, sem conta';
+
+  @override
+  String get trialLeave => 'Sair do teste';
+
+  @override
+  String get trialUsedUpTitle => 'Seus envios grátis acabaram';
+
+  @override
+  String get trialUsedUpBody =>
+      'Crie uma conta grátis para continuar enviando. O que você enviou fica nela, e o Premium está a um toque.';
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String get errTrialNeedsAccount =>
+      'Links públicos e Por perto precisam de uma conta.';
+
+  @override
+  String get premiumNeedsAccount => 'Crie uma conta para comprar o Premium.';
+
+  @override
   String get newHere => 'Novo por aqui? Crie uma conta';
 
   @override

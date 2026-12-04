@@ -394,6 +394,66 @@ abstract class AppLocalizations {
   /// **'Already have an account? Sign in'**
   String get haveAccount;
 
+  /// No description provided for @tryWithoutAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Try without an account'**
+  String get tryWithoutAccount;
+
+  /// No description provided for @tryWithoutAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 free send, no sign-up} other{{count} free sends, no sign-up}}'**
+  String tryWithoutAccountHint(int count);
+
+  /// No description provided for @trialBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Your free tries are used up} =1{Trial: 1 free send left} other{Trial: {count} free sends left}}'**
+  String trialBanner(int count);
+
+  /// No description provided for @trialAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Trying Peteca, no account'**
+  String get trialAccount;
+
+  /// No description provided for @trialLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the trial'**
+  String get trialLeave;
+
+  /// No description provided for @trialUsedUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your free tries are used up'**
+  String get trialUsedUpTitle;
+
+  /// No description provided for @trialUsedUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.'**
+  String get trialUsedUpBody;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @errTrialNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Public links and Nearby need an account.'**
+  String get errTrialNeedsAccount;
+
+  /// No description provided for @premiumNeedsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account to buy Premium.'**
+  String get premiumNeedsAccount;
+
   /// No description provided for @newHere.
   ///
   /// In en, this message translates to:

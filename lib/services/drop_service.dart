@@ -1,7 +1,9 @@
-import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 
+import 'package:flutter/foundation.dart';
+
+import '../auth/trial_identity.dart';
 import '../models/drop.dart';
 import '../util/codes.dart';
 import 'account_service.dart';
@@ -84,7 +86,13 @@ enum DropProblem {
   tierQuotaExceeded,
 
   /// Dropmail is a Premium feature.
-  dropmailNeedsPremium;
+  dropmailNeedsPremium,
+
+  /// A trial (no account) has used its [TrialLimits.maxSends] sends.
+  trialUsedUp,
+
+  /// Public links need an account (not available in a trial).
+  trialNeedsAccount;
 
   /// Limits that a bigger plan would lift (so the UI can offer the paywall).
   bool get isTierLimit =>
@@ -126,7 +134,14 @@ class DropService {
     required this._publicFirestore,
     required this._publicStorage,
     this._account,
-  });
+    TrialIdentity? trial,
+  }) : _trial = trial ?? TrialIdentity();
+
+  /// Names this device for the trial limit (anonymous accounts only).
+  final TrialIdentity _trial;
+
+  /// Sends left in a trial (no account), once known; null otherwise.
+  final trialLeft = ValueNotifier<int?>(null);
 
   final AuthService _auth;
   final FirestoreClient _firestore;
@@ -187,6 +202,7 @@ class DropService {
         limitBytes: DropLimits.maxDropBytes,
       );
     }
+    final trialId = await _checkTrial(request);
     final window = await _checkTier(total, mailbox: request.mailbox);
     final ttl = request.mailbox ? DropLimits.mailboxTtl : request.ttl;
     final burn = !request.mailbox && (request.isPublic || request.burnAfterRead);
@@ -237,6 +253,7 @@ class DropService {
           isPublic: isPublic,
           mailbox: request.mailbox,
           fromDevice: request.mailbox ? device : null,
+          trialId: trialId,
         );
         try {
           await _firestore.commit([
@@ -254,7 +271,14 @@ class DropService {
               increments: {'dropsCreated': 1, 'bytesUploaded': total},
               serverTimestamps: const ['lastActiveAt'],
             ),
+            if (trialId != null)
+              FirestoreWrite.merge(
+                _firestore.documentName('trials/$trialId'),
+                increments: {'uses': 1},
+                serverTimestamps: const ['updatedAt'],
+              ),
           ]);
+          if (trialId != null) trialLeft.value = (trialLeft.value ?? TrialLimits.maxSends) - 1;
           if (window != null) _account?.noteSent(window.start, window.bytes);
           Telemetry.instance.event('drop_create', {
             'files': uploaded.length,
@@ -283,6 +307,46 @@ class DropService {
       }
       rethrow;
     }
+  }
+
+  /// During a trial: refuses what needs an account and sends past the limit.
+  /// Returns this device's trial id to record the send against, or null for
+  /// a real account.
+  Future<String?> _checkTrial(DropRequest request) async {
+    if (!(_auth.user?.isAnonymous ?? false)) return null;
+    if (request.isPublic) {
+      throw const DropValidationException(
+        DropProblem.trialNeedsAccount,
+        'Public links need an account.',
+      );
+    }
+    final left = await trialRemaining();
+    if (left <= 0) {
+      throw const DropValidationException(
+        DropProblem.trialUsedUp,
+        'Your free tries are used up. Create an account to keep sending.',
+      );
+    }
+    return _trial.id();
+  }
+
+  /// Sends left in this trial: the stricter of the account's count and the
+  /// device's. Also updates [trialLeft].
+  Future<int> trialRemaining() async {
+    final id = await _trial.id();
+    var used = 0;
+    try {
+      final device = await _firestore.get('trials/$id');
+      used = (device?.data['uses'] as num?)?.toInt() ?? 0;
+    } catch (_) {}
+    try {
+      final profile = await _firestore.get('users/$_uid');
+      final own = (profile?.data['dropsCreated'] as num?)?.toInt() ?? 0;
+      if (own > used) used = own;
+    } catch (_) {}
+    final left = (TrialLimits.maxSends - used).clamp(0, TrialLimits.maxSends);
+    trialLeft.value = left;
+    return left;
   }
 
   /// Applies the user's tier limits. Returns the sending window to store

@@ -18,6 +18,9 @@ class FakeFirebase {
   /// Accounts deleted through `accounts:delete`.
   final deletedAccounts = <String>[];
 
+  /// Trial accounts given an email through `accounts:update`.
+  final upgradedAccounts = <String>[];
+
   /// HTTP client acting as the account [uid] / [email].
   http.Client clientFor(String uid, String email) => MockClient((request) async {
         final url = request.url.toString();
@@ -27,6 +30,28 @@ class FakeFirebase {
             'email': email,
             'idToken': 'token-$uid',
             'refreshToken': 'refresh-$uid',
+            'expiresIn': '3600',
+          });
+        }
+        if (url.contains('accounts:signUp')) {
+          // Without an email: an anonymous (trial) account.
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          return _json({
+            'localId': uid,
+            if (body['email'] != null) 'email': body['email'],
+            'idToken': 'token-$uid',
+            'refreshToken': 'refresh-$uid',
+            'expiresIn': '3600',
+          });
+        }
+        if (url.contains('accounts:update')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          upgradedAccounts.add(uid);
+          return _json({
+            'localId': uid,
+            'email': body['email'],
+            'idToken': 'token2-$uid',
+            'refreshToken': 'refresh2-$uid',
             'expiresIn': '3600',
           });
         }

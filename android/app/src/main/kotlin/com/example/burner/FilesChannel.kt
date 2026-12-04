@@ -33,6 +33,12 @@ class FilesChannel(private val context: Context, messenger: BinaryMessenger) {
                 "saveToDownloads" -> saveToDownloads(call.argument("path"), call.argument("name"), call.argument("mimeType"), result)
                 "revealDownloads" -> result.success(revealDownloads())
                 "cacheDir" -> result.success(context.cacheDir.absolutePath)
+                // Stable per device, app signing key and user; only its hash
+                // leaves the device (the trial limit, lib/auth/trial_identity.dart).
+                "deviceId" -> result.success(
+                    android.provider.Settings.Secure.getString(
+                        context.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+                )
                 else -> result.notImplemented()
             }
         }

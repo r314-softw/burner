@@ -109,6 +109,38 @@ STRINGS = {
         "¿Ya tienes cuenta? Inicia sesión",
         "Já tem uma conta? Entre",
     ),
+    "tryWithoutAccount": ("Try without an account", "Probar sin cuenta", "Experimentar sem conta"),
+    "tryWithoutAccountHint": (
+        "{count, plural, =1{1 free send, no sign-up} other{{count} free sends, no sign-up}}",
+        "{count, plural, =1{1 envío gratis, sin registro} other{{count} envíos gratis, sin registro}}",
+        "{count, plural, =1{1 envio grátis, sem cadastro} other{{count} envios grátis, sem cadastro}}",
+        {"count": I},
+    ),
+    "trialBanner": (
+        "{count, plural, =0{Your free tries are used up} =1{Trial: 1 free send left} other{Trial: {count} free sends left}}",
+        "{count, plural, =0{Se acabaron tus envíos gratis} =1{Prueba: te queda 1 envío gratis} other{Prueba: te quedan {count} envíos gratis}}",
+        "{count, plural, =0{Seus envios grátis acabaram} =1{Teste: resta 1 envio grátis} other{Teste: restam {count} envios grátis}}",
+        {"count": I},
+    ),
+    "trialAccount": ("Trying Peteca, no account", "Probando Peteca, sin cuenta", "Experimentando a Peteca, sem conta"),
+    "trialLeave": ("Leave the trial", "Salir de la prueba", "Sair do teste"),
+    "trialUsedUpTitle": ("Your free tries are used up", "Se acabaron tus envíos gratis", "Seus envios grátis acabaram"),
+    "trialUsedUpBody": (
+        "Create a free account to keep sending. What you sent stays with it, and Premium is one tap away.",
+        "Crea una cuenta gratis para seguir enviando. Lo que enviaste se queda en ella, y Premium está a un toque.",
+        "Crie uma conta grátis para continuar enviando. O que você enviou fica nela, e o Premium está a um toque.",
+    ),
+    "notNow": ("Not now", "Ahora no", "Agora não"),
+    "errTrialNeedsAccount": (
+        "Public links and Nearby need an account.",
+        "Los enlaces públicos y Cercanos necesitan una cuenta.",
+        "Links públicos e Por perto precisam de uma conta.",
+    ),
+    "premiumNeedsAccount": (
+        "Create an account to buy Premium.",
+        "Crea una cuenta para comprar Premium.",
+        "Crie uma conta para comprar o Premium.",
+    ),
     "newHere": ("New here? Create an account", "¿Eres nuevo? Crea una cuenta", "Novo por aqui? Crie uma conta"),
     "resetEnterEmail": (
         "Enter your email first, then tap \"Forgot password?\".",

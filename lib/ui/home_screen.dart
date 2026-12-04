@@ -31,6 +31,7 @@ import 'dropmail_page.dart';
 import 'help_page.dart';
 import 'paywall_sheet.dart';
 import 'splash_screen.dart';
+import 'trial.dart';
 import 'update_banner.dart';
 import 'theme.dart';
 import 'widgets/ui_kit.dart';
@@ -119,36 +120,45 @@ class _HomeScreenState extends State<HomeScreen> {
       )..start();
       // Plug and play: be ready to receive without opening Receive first.
       // Register for pushed requests first so the beacon names this device.
-      final push = s.push;
+      // A trial (no account) can't use Nearby: its beacons and requests
+      // need an email (firestore.rules).
+      final trial = s.auth.isTrial;
+      final push = trial ? null : s.push;
       final ready = push == null
           ? Future<void>.value()
           : push.register().catchError((_) {});
-      if (s.nearbySettings?.stayVisible ?? false) {
+      if (!trial && (s.nearbySettings?.stayVisible ?? false)) {
         ready.whenComplete(receiver.start);
       }
+      if (trial) s.drops.trialRemaining().catchError((_) => 0);
 
       s.updates?.start();
       _intake = s.shareIntake..addListener(_onShared);
       if (s.shareIntake.pending != null) _index = 0;
 
       // Dropmail: on for Premium/dev accounts, following the profile.
-      final dropmail = _dropmail = DropmailInbox(drops: s.drops, uid: s.auth.user!.uid)
-        ..onArrived = _onDropmailArrived
-        ..addListener(_onDropmailChanged);
+      final dropmail = _dropmail =
+          DropmailInbox(drops: s.drops, uid: s.auth.user!.uid)
+            ..onArrived = _onDropmailArrived
+            ..addListener(_onDropmailChanged);
       _account = s.account?..addListener(_syncDropmail);
       _syncDropmail();
       s.account?.load().catchError((_) => const AccountProfile());
-      _subs.add((s.notifier ?? NoNotifier()).events.listen((e) {
-        if (e.id != 'dropmail' || !mounted) return;
-        _desktop?.showWindow();
-        _select(3);
-      }));
+      _subs.add(
+        (s.notifier ?? NoNotifier()).events.listen((e) {
+          if (e.id != 'dropmail' || !mounted) return;
+          _desktop?.showWindow();
+          _select(3);
+        }),
+      );
       dropmail.setForeground(true);
 
       final checkout = widget.initialCheckout;
       if (checkout != null && s.premium != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) showPaywall(context, reason: 'checkout_return', watchOrder: checkout);
+          if (mounted) {
+            showPaywall(context, reason: 'checkout_return', watchOrder: checkout);
+          }
         });
       }
 
@@ -280,11 +290,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || _inForeground()) return;
     final l = context.l10n;
     final from = arrived.first.fromDevice;
-    await ServicesScope.of(context).notifier?.show(AppNotification(
-          id: 'dropmail',
-          title: l.notifDropmailTitle(arrived.length),
-          body: l.notifDropmailBody((from ?? '').isEmpty ? l.appTitle : from!),
-        ));
+    await ServicesScope.of(context).notifier?.show(
+      AppNotification(
+        id: 'dropmail',
+        title: l.notifDropmailTitle(arrived.length),
+        body: l.notifDropmailBody((from ?? '').isEmpty ? l.appTitle : from!),
+      ),
+    );
   }
 
   void _onLifecycle(AppLifecycleState state) {
@@ -371,7 +383,8 @@ class _HomeScreenState extends State<HomeScreen> {
       (icon: Icons.send, label: l.navSend),
       (icon: Icons.download_sharp, label: l.navReceive),
       (icon: Icons.history_rounded, label: l.navMyDrops),
-      if (_showDropmail) (icon: Icons.markunread_mailbox_outlined, label: l.navDropmail),
+      if (_showDropmail)
+        (icon: Icons.markunread_mailbox_outlined, label: l.navDropmail),
     ];
     final unseen = _dropmail?.unseen ?? 0;
     // Dropmail's icon carries the number of items new on this device.
@@ -398,6 +411,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final body = Column(
       children: [
+        ListenableBuilder(
+          listenable: ServicesScope.of(context).auth,
+          builder: (context, _) => ServicesScope.of(context).auth.isTrial
+              ? const TrialBanner()
+              : const SizedBox.shrink(),
+        ),
         UpdateBanner(controller: ServicesScope.of(context).updates),
         Expanded(child: pages),
       ],
@@ -557,7 +576,10 @@ class _AccountMenu extends StatelessWidget {
                   context,
                 ).textTheme.labelSmall?.copyWith(color: c.textFaint),
               ),
-              Text(email, style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                auth.isTrial ? l.trialAccount : email,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
         ),
@@ -589,7 +611,8 @@ class _AccountMenu extends StatelessWidget {
           onPressed: () => HelpPage.open(context),
           child: Text(l.help),
         ),
-        if (Features.paywallEnabled && ServicesScope.of(context).premium != null)
+        if (Features.paywallEnabled &&
+            ServicesScope.of(context).premium != null)
           MenuItemButton(
             leadingIcon: const Icon(Icons.workspace_premium_rounded),
             onPressed: () => showPaywall(context),
@@ -628,18 +651,25 @@ class _AccountMenu extends StatelessWidget {
               child: Text(l.shareDiagnostics),
             ),
           ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.person_remove_outlined),
-          onPressed: () => showDeleteAccountDialog(context),
-          child: Text(l.deleteAccount),
-        ),
+        if (auth.isTrial)
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.person_add_alt_1_rounded),
+            onPressed: () => openCreateAccount(context, reason: 'menu'),
+            child: Text(l.createAccount),
+          )
+        else
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.person_remove_outlined),
+            onPressed: () => showDeleteAccountDialog(context),
+            child: Text(l.deleteAccount),
+          ),
         MenuItemButton(
           leadingIcon: const Icon(Icons.logout_rounded),
           onPressed: () async {
             await ServicesScope.of(context).push?.unregister();
             await auth.signOut();
           },
-          child: Text(l.signOut),
+          child: Text(auth.isTrial ? l.trialLeave : l.signOut),
         ),
       ],
     );

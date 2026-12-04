@@ -9,6 +9,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Trying Peteca without an account (Firebase anonymous auth).
+    function isTrial() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+
     // config/app: the owner's maintenance switch, edited in the console.
     // Anyone can read it (the pause screen shows before sign-in); nobody can
     // write it from a client.
@@ -108,7 +113,29 @@ service cloud.firestore {
       // Optional fields: only Dropmail items carry them. Keep in sync with
       // Drop.toCreateMap in lib/models/drop.dart.
       function optionalFields() {
-        return ['mailbox', 'fromDevice'];
+        return ['mailbox', 'fromDevice', 'trialId'];
+      }
+
+      // A trial account sends at most 3 drops (TrialLimits.maxSends), and so
+      // does a device: the drop names the device's trials/{trialId}, whose
+      // `uses` must go up by one in the same commit. Only private drops.
+      function trialCounted(trialId) {
+        let trial = /databases/$(database)/documents/trials/$(trialId);
+        return getAfter(trial).data.uses
+            == (exists(trial) ? get(trial).data.uses + 1 : 1)
+          && getAfter(trial).data.uses <= 3;
+      }
+
+      function validTrial() {
+        let d = request.resource.data;
+        return !isTrial()
+          ? !('trialId' in d)
+          : ('trialId' in d
+             && d.trialId is string
+             && d.trialId.matches('^[0-9a-f]{64}$')
+             && d.public == false
+             && myProfile().get('dropsCreated', 0) < 3
+             && trialCounted(d.trialId));
       }
 
       function validMailbox() {
@@ -158,6 +185,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(dropFields().concat(optionalFields()))
         && request.resource.data.keys().hasAll(dropFields())
         && validMailbox()
+        && validTrial()
         && request.resource.data.public is bool
         && validId()
         && request.resource.data.ownerUid == request.auth.uid
@@ -420,6 +448,26 @@ service cloud.firestore {
         && request.resource.data.appVersion.size() <= 32
         && request.resource.data.status == 'open'
         && request.resource.data.createdAt == request.time;
+    }
+
+    // trials/{id}: sends made by trial accounts on one device (the id is a
+    // hash of the device, see TrialIdentity). Only counts up, by one, with
+    // each trial drop; never deleted, so a new trial on the same device
+    // doesn't start over. Keep in sync with TrialLimits.
+    match /trials/{id} {
+      function validTrialDoc() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['uses', 'updatedAt'])
+          && d.uses is int
+          && d.uses <= 3
+          && d.updatedAt == request.time;
+      }
+
+      allow get: if isTrial();
+      allow create: if isTrial() && id.matches('^[0-9a-f]{64}$')
+        && validTrialDoc() && request.resource.data.uses == 1;
+      allow update: if isTrial() && validTrialDoc()
+        && request.resource.data.uses == resource.data.uses + 1;
     }
 
     // orders/{id}: Premium purchases, written only by the payment functions

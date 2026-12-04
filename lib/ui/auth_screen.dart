@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../auth/trial_identity.dart';
 import '../config/features.dart';
 import 'errors.dart';
 import 'services_scope.dart';
@@ -12,7 +13,10 @@ import '../telemetry/telemetry.dart';
 
 /// Email + password sign in / sign up.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.upgrade = false});
+
+  /// Opened from a trial to create the account (pops with true when done).
+  final bool upgrade;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -22,7 +26,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  bool _signUp = false;
+  late bool _signUp = widget.upgrade;
   bool _busy = false;
   bool _obscure = true;
   String? _error;
@@ -49,12 +53,32 @@ class _AuthScreenState extends State<AuthScreen> {
     final auth = ServicesScope.of(context).auth;
     try {
       if (_signUp) {
+        final fromTrial = auth.isTrial;
         await auth.signUp(_email.text, _password.text);
-        Telemetry.instance.event('sign_up', {'method': 'password'});
+        Telemetry.instance.event('sign_up', {'method': 'password', 'from_trial': fromTrial});
+        if (widget.upgrade && mounted) {
+          Navigator.of(context).pop(true);
+          return;
+        }
       } else {
         await auth.signIn(_email.text, _password.text);
         Telemetry.instance.event('login', {'method': 'password'});
       }
+    } catch (e) {
+      if (mounted) setState(() => _error = describeError(e, context.l10n));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _startTrial() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await ServicesScope.of(context).auth.startTrial();
+      Telemetry.instance.event('trial_start');
     } catch (e) {
       if (mounted) setState(() => _error = describeError(e, context.l10n));
     } finally {
@@ -109,6 +133,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   right: Space.sm,
                   child: LanguageMenuButton(),
                 ),
+                if (widget.upgrade)
+                  const Positioned(top: Space.sm, left: Space.sm, child: CloseButton()),
               ],
             ),
           ),
@@ -139,6 +165,8 @@ class _AuthScreenState extends State<AuthScreen> {
                     right: Space.md,
                     child: LanguageMenuButton(),
                   ),
+                  if (widget.upgrade)
+                    const Positioned(top: Space.md, left: Space.md, child: CloseButton()),
                 ],
               ),
             ),
@@ -264,7 +292,23 @@ class _AuthScreenState extends State<AuthScreen> {
               icon: Icons.login,
               onPressed: _submit,
             ),
-            if (Features.signUpEnabled)
+            if (Features.trialEnabled && !widget.upgrade) ...[
+              const SizedBox(height: Space.md),
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _startTrial,
+                icon: const Icon(Icons.rocket_launch_outlined),
+                label: Text(l.tryWithoutAccount),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: Space.xs),
+                child: Text(
+                  l.tryWithoutAccountHint(TrialLimits.maxSends),
+                  style: t.bodySmall?.copyWith(color: c.textMuted),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+            if (Features.signUpEnabled && !widget.upgrade)
               Padding(
                 padding: const EdgeInsets.only(top: Space.md),
                 child: TextButton(

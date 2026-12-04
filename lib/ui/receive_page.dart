@@ -222,7 +222,7 @@ class _ReceivePageState extends State<ReceivePage> {
                         ),
                       ),
               ),
-              if (receiver != null) ...[
+              if (receiver != null && !ServicesScope.of(context).auth.isTrial) ...[
                 const SizedBox(height: Space.xl),
                 SectionLabel(l.sectionNearby),
                 NearbyVisibilityCard(receiver: receiver),

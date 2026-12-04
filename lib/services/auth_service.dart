@@ -11,10 +11,15 @@ import 'firebase_exception.dart';
 
 /// The signed-in Firebase user.
 class AuthUser {
-  const AuthUser({required this.uid, required this.email});
+  const AuthUser({required this.uid, required this.email, this.isAnonymous = false});
 
   final String uid;
+
+  /// Empty for a trial (anonymous) user.
   final String email;
+
+  /// Trying Peteca without an account ([AuthService.startTrial]).
+  final bool isAnonymous;
 }
 
 /// Firebase Authentication (email + password) over the Identity Toolkit REST
@@ -61,6 +66,7 @@ class AuthService extends ChangeNotifier {
       _user = AuthUser(
         uid: data['uid'] as String,
         email: data['email'] as String? ?? '',
+        isAnonymous: data['anonymous'] == true,
       );
       // Validate the refresh token now so a revoked session signs out early.
       await idToken();
@@ -80,8 +86,54 @@ class AuthService extends ChangeNotifier {
   Future<void> signIn(String email, String password) =>
       _passwordAuth('accounts:signInWithPassword', BotAction.signIn, email, password);
 
-  Future<void> signUp(String email, String password) =>
-      _passwordAuth('accounts:signUp', BotAction.signUp, email, password);
+  /// Creates an account. During a trial this turns the trial account into
+  /// a real one (same uid), so what was sent and the terms stay with it.
+  Future<void> signUp(String email, String password) {
+    if (_user?.isAnonymous ?? false) return _upgradeTrial(email, password);
+    return _passwordAuth('accounts:signUp', BotAction.signUp, email, password);
+  }
+
+  bool get isTrial => _user?.isAnonymous ?? false;
+
+  /// Signs in without an account (Firebase anonymous auth) to try Peteca.
+  /// The rules limit what a trial account can do (see `firestore.rules`).
+  Future<void> startTrial() async {
+    final data = await _postJson(
+      Uri.parse('$_identityBase/accounts:signUp?key=${_config.apiKey}'),
+      {'returnSecureToken': true},
+    );
+    _setSession(data, email: '', anonymous: true);
+    await _persist();
+    notifyListeners();
+  }
+
+  /// Adds an email and password to the trial account.
+  Future<void> _upgradeTrial(String email, String password) async {
+    final data = await _postJson(
+      Uri.parse('$_identityBase/accounts:update?key=${_config.apiKey}'),
+      {
+        'idToken': await idToken(),
+        'email': email.trim(),
+        'password': password,
+        'returnSecureToken': true,
+      },
+    );
+    _setSession(data, email: data['email'] as String? ?? email.trim(), anonymous: false);
+    await _persist();
+    notifyListeners();
+  }
+
+  void _setSession(Map<String, dynamic> data, {required String email, required bool anonymous}) {
+    _user = AuthUser(
+      uid: data['localId'] as String,
+      email: email,
+      isAnonymous: anonymous,
+    );
+    _idToken = data['idToken'] as String;
+    _refreshToken = data['refreshToken'] as String;
+    _expiresAt = DateTime.now()
+        .add(Duration(seconds: int.parse(data['expiresIn'] as String)));
+  }
 
   Future<void> sendPasswordReset(String email) async {
     await _postChecked(
@@ -165,14 +217,7 @@ class AuthService extends ChangeNotifier {
         'returnSecureToken': true,
       },
     );
-    _user = AuthUser(
-      uid: data['localId'] as String,
-      email: data['email'] as String? ?? email.trim(),
-    );
-    _idToken = data['idToken'] as String;
-    _refreshToken = data['refreshToken'] as String;
-    _expiresAt = DateTime.now()
-        .add(Duration(seconds: int.parse(data['expiresIn'] as String)));
+    _setSession(data, email: data['email'] as String? ?? email.trim(), anonymous: false);
     await _persist();
     notifyListeners();
   }
@@ -213,6 +258,7 @@ class AuthService extends ChangeNotifier {
         'uid': user.uid,
         'email': user.email,
         'refreshToken': _refreshToken,
+        if (user.isAnonymous) 'anonymous': true,
       }),
     );
   }

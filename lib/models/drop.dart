@@ -46,6 +46,7 @@ class Drop {
     this.downloads = 0,
     this.mailbox = false,
     this.fromDevice,
+    this.trialId,
   });
 
   final String code;
@@ -72,6 +73,10 @@ class Drop {
   /// Name of the device a Dropmail item was sent from ("Ana's laptop").
   final String? fromDevice;
 
+  /// Set on drops sent during a trial (no account): the device's
+  /// `trials/{id}`, which the rules use to cap trial sends per device.
+  final String? trialId;
+
   bool get hasText => text.isNotEmpty;
   bool get hasFiles => files.isNotEmpty;
   int get totalBytes => files.fold(0, (sum, f) => sum + f.size);
@@ -93,6 +98,7 @@ class Drop {
         'downloads': 0,
         if (mailbox) 'mailbox': true,
         if (mailbox) 'fromDevice': fromDevice ?? '',
+        if (trialId != null) 'trialId': trialId,
       };
 
   factory Drop.fromMap(String code, Map<String, dynamic> map) => Drop(

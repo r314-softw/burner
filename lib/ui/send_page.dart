@@ -14,6 +14,7 @@ import '../util/format.dart';
 import '../config/features.dart';
 import 'errors.dart';
 import 'paywall_sheet.dart';
+import 'trial.dart';
 import 'nearby/send_sheet.dart';
 import 'services_scope.dart';
 import 'locale_controller.dart';
@@ -25,7 +26,12 @@ import 'widgets/ui_kit.dart';
 /// app), add text, choose expiry, then get a code/link or send it to a
 /// nearby device.
 class SendPage extends StatefulWidget {
-  const SendPage({super.key, this.dropEnabled = true, this.ownBeaconId, this.dropmail});
+  const SendPage({
+    super.key,
+    this.dropEnabled = true,
+    this.ownBeaconId,
+    this.dropmail,
+  });
 
   /// Disable the drop target while another page is in front (desktop_drop
   /// keeps receiving events for hidden targets otherwise).
@@ -103,15 +109,20 @@ class _SendPageState extends State<SendPage> {
     }
   }
 
-  void _saveDraft() => _draft?.save(DraftData(
-        text: _text.text,
-        ttl: _ttl,
-        burnAfterRead: _burnAfterRead,
-        isPublic: _public,
-        filePaths: kIsWeb
-            ? const []
-            : [for (final f in _files) if (f.file.path.isNotEmpty) f.file.path],
-      ));
+  void _saveDraft() => _draft?.save(
+    DraftData(
+      text: _text.text,
+      ttl: _ttl,
+      burnAfterRead: _burnAfterRead,
+      isPublic: _public,
+      filePaths: kIsWeb
+          ? const []
+          : [
+              for (final f in _files)
+                if (f.file.path.isNotEmpty) f.file.path,
+            ],
+    ),
+  );
 
   /// setState that also saves the draft.
   void _update(VoidCallback change) {
@@ -235,7 +246,11 @@ class _SendPageState extends State<SendPage> {
       });
       _draft?.clear();
     } catch (e) {
-      if (mounted) {
+      if (mounted &&
+          e is DropValidationException &&
+          e.problem == DropProblem.trialUsedUp) {
+        showTrialEnded(context);
+      } else if (mounted) {
         showMessage(context, describeError(e, context.l10n), error: true);
         if (Features.paywallEnabled &&
             e is DropValidationException &&
@@ -283,7 +298,9 @@ class _SendPageState extends State<SendPage> {
     } catch (e) {
       if (!mounted) return;
       showMessage(context, describeError(e, context.l10n), error: true);
-      if (Features.paywallEnabled && e is DropValidationException && e.problem.isTierLimit) {
+      if (Features.paywallEnabled &&
+          e is DropValidationException &&
+          e.problem.isTierLimit) {
         showPaywall(context, reason: e.problem.name);
       }
     } finally {
@@ -315,6 +332,8 @@ class _SendPageState extends State<SendPage> {
     final isMobile = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     final totalBytes = _files.fold(0, (s, f) => s + f.size);
     final l = context.l10n;
+    // No public links, Nearby or Dropmail without an account.
+    final trial = ServicesScope.of(context).auth.isTrial;
 
     return DropTarget(
       enable: widget.dropEnabled && !_sending,
@@ -491,15 +510,16 @@ class _SendPageState extends State<SendPage> {
                             : (s) => _update(() => _ttl = s.first),
                       ),
                       const SizedBox(height: Space.sm),
-                      _OptionSwitch(
-                        icon: Icons.public_rounded,
-                        title: l.publicLink,
-                        subtitle: l.publicLinkHint,
-                        value: _public,
-                        onChanged: _sending
-                            ? null
-                            : (v) => _update(() => _public = v),
-                      ),
+                      if (!trial)
+                        _OptionSwitch(
+                          icon: Icons.public_rounded,
+                          title: l.publicLink,
+                          subtitle: l.publicLinkHint,
+                          value: _public,
+                          onChanged: _sending
+                              ? null
+                              : (v) => _update(() => _public = v),
+                        ),
                       _OptionSwitch(
                         icon: Icons.local_fire_department_outlined,
                         title: l.burnAfterOpen,
@@ -534,22 +554,26 @@ class _SendPageState extends State<SendPage> {
                   onPressed: _canSend ? _send : null,
                 ),
                 const SizedBox(height: Space.md),
-                OutlinedButton.icon(
-                  onPressed: _canSend && !_public ? _sendNearby : null,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(52),
+                if (!trial)
+                  OutlinedButton.icon(
+                    onPressed: _canSend && !_public ? _sendNearby : null,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                    icon: const Icon(
+                      Icons.bluetooth_searching_rounded,
+                      color: BurnerTheme.nearby,
+                    ),
+                    label: Text(l.sendNearby),
                   ),
-                  icon: const Icon(
-                    Icons.bluetooth_searching_rounded,
-                    color: BurnerTheme.nearby,
-                  ),
-                  label: Text(l.sendNearby),
-                ),
                 if (widget.dropmail case final inbox?
-                    when Features.paywallEnabled || inbox.enabled) ...[
+                    when !trial &&
+                        (Features.paywallEnabled || inbox.enabled)) ...[
                   const SizedBox(height: Space.sm),
                   OutlinedButton.icon(
-                    onPressed: _canSend && !_public ? () => _sendToDropmail(inbox) : null,
+                    onPressed: _canSend && !_public
+                        ? () => _sendToDropmail(inbox)
+                        : null,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                     ),
@@ -638,7 +662,8 @@ class _DropZone extends StatelessWidget {
     // The user's own per-drop limit (free 25 MB, Premium 80-250 MB); the
     // free limit until the profile has loaded.
     final account = ServicesScope.of(context).account;
-    final policy = account?.cached?.policyAt(account.now) ?? TierPolicy.clientFree;
+    final policy =
+        account?.cached?.policyAt(account.now) ?? TierPolicy.clientFree;
     final maxMb = policy.maxDropMb;
     final icon = AnimatedScale(
       duration: Motion.of(context, Motion.medium),
