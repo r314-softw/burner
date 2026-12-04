@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-04
+
 ### Added
 - **Previews on Send:** pictures you pick show a thumbnail, and every file
   shows its type (PDF, MP4…) next to its size.
