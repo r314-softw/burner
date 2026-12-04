@@ -565,7 +565,10 @@ is the template. Without it the app shows `SetupRequiredApp`.
 - BLE advertisement uses company id 0xFFFF (reserved for testing) + magic
   `BR` + version byte. Keep the payload ≤ 31 bytes (legacy advertising).
 - Tests use `MockClient` from `package:http/testing.dart`; services take an
-  optional `http.Client` for that reason. Rules are not covered by tests yet
-  (needs the Firebase emulator + Java).
+  optional `http.Client` for that reason. Rules have emulator tests in
+  `test/rules/` (Node + Java): `(cd test/rules && npm install)` then
+  `firebase emulators:exec --only firestore,storage --project demo-peteca "npm --prefix test/rules test"`.
+  They cover plans, Dropmail, the trial, orders and Storage sizes, not
+  Nearby yet. Run them after changing either rules file.
 - Commit messages and code comments in English. Run `flutter analyze` and
   `flutter test` before committing.

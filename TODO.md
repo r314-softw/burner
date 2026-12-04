@@ -68,7 +68,6 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
 
 - Google sign-in (needs a desktop OAuth flow on Linux)
 - Folder drops (zip on the fly)
-- Rules unit tests with the Firebase emulator (needs Java)
 - Optional end-to-end encryption, with the key carried in the link fragment
 - Re-enable sign-up (`BURNER_SIGNUP_ENABLED`) once there's a plan for abuse
   (invite codes or an allowlist in the rules)
@@ -76,4 +75,4 @@ Nearby shipped in 1.2.0 (Bluetooth LE discovery + Firestore handshake). Next:
   Google Play purchase takes the months back, like AbacatePay's webhook does
 - Dropmail on Android in the background: a push when an item arrives
   (reuse `pushTokens` + a function) instead of waiting for the app to open
-- Rules tests for the plan fields, Dropmail and the trial counter
+- Rules tests for Nearby (beacons, handshakes) and tickets in `test/rules/`
