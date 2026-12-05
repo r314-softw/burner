@@ -6,6 +6,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-05
+
+### Added
+- **Plans (test payments):** Peteca Premium appears in the account menu,
+  on Dropmail and when a drop is over the free limit. Payments run in the
+  AbacatePay sandbox for now, open to testers only.
+
 ## [1.17.0] - 2026-12-04
 
 ### Added
